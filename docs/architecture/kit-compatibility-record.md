@@ -23,11 +23,11 @@ its own `pin-check` extension.
 
 | Deployment host | Forum-kit SHA | Kit branch/tag at pin | Consumption tier | Canonical for pin-check |
 |---|---|---|---|---|
-| `dreamlab-ai.com` (+ mirror `thedreamlab.uk`) | `4e5ee50a0585be1c3452e450b95b4e9ebad5d9ee` | kit `main` at 4e5ee50 (kit #132, ADR-2037: a zone may pin an existing section with `channels = [<kind-40 id>]`; the relay consults the pin before its database and clients route the section by the pinning zone. Used here for the `chat-with-agents` zone. Also for every section: a non-admin rename needs write access to the section's zone, and an edit must be in the same section as its target. Previous pin: 416534e) | `integrated` | ✔ |
+| `dreamlab-ai.com` (+ mirror `thedreamlab.uk`) | `5f3687c28a618e7a8e4e381efcf7c3aac7b6c0d9` | kit `main` at 5f3687c (kit #130 topic lists hold their order once painted; kit #134, ADR-2038: relay verb `SECTION-STATS` returns every topic's last activity and reply count for a section in one answer, advertised in NIP-11 `nostr_bbs.section_stats`, and both clients use it to paint lists in true order; kit #131/#133 thread subscriptions in forum and BBS: subscribe from the topic list by button or swipe, a subscribed-topics panel with unread counts, synced per member as an encrypted kind 30078. Relay worker and both clients changed; the relay worker must be redeployed; one additive relay D1 index (migration 0017, optional, the relay falls back without it); no new secret and no new config key. Previous pin: 4e5ee50) | `integrated` | ✔ |
 
 <!-- pin-check:canonical-kit-sha -->
 ```
-CANONICAL_KIT_SHA=4e5ee50a0585be1c3452e450b95b4e9ebad5d9ee
+CANONICAL_KIT_SHA=5f3687c28a618e7a8e4e381efcf7c3aac7b6c0d9
 CANONICAL_KIT_VERSION=1.0.0-beta.20
 ```
 
