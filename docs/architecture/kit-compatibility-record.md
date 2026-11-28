@@ -23,11 +23,11 @@ its own `pin-check` extension.
 
 | Deployment host | Forum-kit SHA | Kit branch/tag at pin | Consumption tier | Canonical for pin-check |
 |---|---|---|---|---|
-| `dreamlab-ai.com` (+ mirror `thedreamlab.uk`) | `5f3687c28a618e7a8e4e381efcf7c3aac7b6c0d9` | kit `main` at 5f3687c (kit #130 topic lists hold their order once painted; kit #134, ADR-2038: relay verb `SECTION-STATS` returns every topic's last activity and reply count for a section in one answer, advertised in NIP-11 `nostr_bbs.section_stats`, and both clients use it to paint lists in true order; kit #131/#133 thread subscriptions in forum and BBS: subscribe from the topic list by button or swipe, a subscribed-topics panel with unread counts, synced per member as an encrypted kind 30078. Relay worker and both clients changed; the relay worker must be redeployed; one additive relay D1 index (migration 0017, optional, the relay falls back without it); no new secret and no new config key. Previous pin: 4e5ee50) | `integrated` | ✔ |
+| `dreamlab-ai.com` (+ mirror `thedreamlab.uk`) | `22e0cf11f0deaa06620a995e7823ba4c8da10cb7` | kit `main` at 22e0cf1 (kit #135 BBS topic rows: title on its own line, lock and subscribe toggle stacked in the gutter; kit #130 topic lists hold their order once painted; kit #134, ADR-2038: relay verb `SECTION-STATS` returns every topic's last activity and reply count for a section in one answer, advertised in NIP-11 `nostr_bbs.section_stats`, and both clients use it to paint lists in true order; kit #131/#133 thread subscriptions in forum and BBS: subscribe from the topic list by button or swipe, a subscribed-topics panel with unread counts, synced per member as an encrypted kind 30078. Relay worker and both clients changed; the relay worker must be redeployed; one additive relay D1 index (migration 0017, optional, the relay falls back without it); no new secret and no new config key. Previous pin: 4e5ee50) | `integrated` | ✔ |
 
 <!-- pin-check:canonical-kit-sha -->
 ```
-CANONICAL_KIT_SHA=5f3687c28a618e7a8e4e381efcf7c3aac7b6c0d9
+CANONICAL_KIT_SHA=22e0cf11f0deaa06620a995e7823ba4c8da10cb7
 CANONICAL_KIT_VERSION=1.0.0-beta.20
 ```
 
