@@ -336,7 +336,14 @@ allowed_hosts = [
   # social
   "twitter.com", "x.com", "linkedin.com", "reddit.com",
   # news and writing
-  "bbc.co.uk", "theguardian.com", "medium.com", "substack.com",
+  "bbc.co.uk", "theguardian.com", "medium.com", "substack.com", "ft.com",
+  "nature.com", "petapixel.com",
+  # more social (added 2026-11-28: members' links showed no preview)
+  "instagram.com", "bsky.app",
+  # archive.is answers from any of its three names
+  "archive.is", "archive.ph", "archive.today",
+  # sites members have linked
+  "whoi.edu", "meow.camera", "featherbase.info", "surepetcare.com", "teepublic.com",
 ]
 
 # ─── Registered agents ───────────────────────────────────────────────────────
