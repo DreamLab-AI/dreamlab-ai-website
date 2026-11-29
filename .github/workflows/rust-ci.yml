@@ -17,7 +17,7 @@ env:
   KIT_REPO: 'https://github.com/DreamLab-AI/nostr-rust-forum.git'
   # Pinned kit SHA — keep in lockstep with workers-deploy.yml/deploy.yml KIT_REF.
   # Cutover provenance: docs/architecture/kit-compatibility-record.md.
-  KIT_REF: 'a9f28a3eae6eb339cdca882746c1a95686af7a48'
+  KIT_REF: 'fda6c421adc9c5d61982cac3c41d87ec08225b34'
 
 jobs:
   fmt:
