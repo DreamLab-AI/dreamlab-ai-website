@@ -32,8 +32,15 @@ ADMIN_PUBKEYS = "bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a45
 INGRESS_RECIPIENTS = '[{"label":"site-inbox","pubkey":"bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a452","role":"primary","authorised_by":"6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a"},{"label":"junkiejarvis","pubkey":"2de44d5622eef79519ac078f6e227a85aecbaefd561e4e50c5f51dfadbf916e9","role":"agent","authorised_by":"6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a"},{"label":"website-info","pubkey":"4ed429aa7f30d6e63c41be50685cffeb03cd7b07e37d37a0c4ae5321e642aad7","role":"copy","authorised_by":"6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a"}]'
 DEVICE_KEYS_ENABLED = "false"
 AUTH_MODE = "nip42"
-# Web Push off for the test (no subscriptions migrate). To enable: same VAPID pair as live (VAPID_PRIVATE_KEY secret) + these vars.
-PUSH_ENABLED = "false"
+# Content-free Web Push (kit ADR-2023). ON since 2026-11-29 (operator: "re-enable push").
+# Same VAPID pair as the pre-v2 relay (minted 2026-10-19): public half below, private half
+# is the GH repo secret VAPID_PRIVATE_KEY, written to this worker by the website workflow
+# set-relay-vapid-secret.yml (the container's deploy token cannot write Worker secrets).
+# The relay refuses to enable push if the two halves do not match.
+PUSH_ENABLED = "true"
+VAPID_PUBLIC_KEY = "BC5a71MVFJRPLatv-Esa4Fn0IboEYgFJ4YXrw87VUSrokziyZw00yJ6n1a4vzmRxv_26boulvtnAZwHxm35jSgE"
+VAPID_SUBJECT = "https://dreamlab-ai.com"
+PUSH_MAX_FANOUT = "100"
 MESH_MODE = "standalone"
 MESH_PEER_RELAYS = ""
 MESH_FEDERATED_KINDS = "1,1059,30001,30050,30910,31400,31401,31402,31403,31404,31405"
