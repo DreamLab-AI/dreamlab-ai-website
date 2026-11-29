@@ -23,11 +23,11 @@ its own `pin-check` extension.
 
 | Deployment host | Forum-kit SHA | Kit branch/tag at pin | Consumption tier | Canonical for pin-check |
 |---|---|---|---|---|
-| `dreamlab-ai.com` (+ mirror `thedreamlab.uk`) | `43074981db972b19509420344caaaabf263bfab4` | kit `main` at 4307498 (kit #137 typed recovery key accepted in capitals or groups, bad key explained; kit #136 forum stays signed in by default, opt-out per device; kit #135 BBS topic rows: title on its own line, lock and subscribe toggle stacked in the gutter; kit #130 topic lists hold their order once painted; kit #134, ADR-2038: relay verb `SECTION-STATS` returns every topic's last activity and reply count for a section in one answer, advertised in NIP-11 `nostr_bbs.section_stats`, and both clients use it to paint lists in true order; kit #131/#133 thread subscriptions in forum and BBS: subscribe from the topic list by button or swipe, a subscribed-topics panel with unread counts, synced per member as an encrypted kind 30078. Relay worker and both clients changed; the relay worker must be redeployed; one additive relay D1 index (migration 0017, optional, the relay falls back without it); no new secret and no new config key. Previous pin: 4e5ee50) | `integrated` | ✔ |
+| `dreamlab-ai.com` (+ mirror `thedreamlab.uk`) | `b9168611b2df013dcfd350c6f147d90862b3b753` | kit `main` at b916861 (kit #138 notifications panel has a solid background; kit #137 typed recovery key accepted in capitals or groups, bad key explained; kit #136 forum stays signed in by default, opt-out per device; kit #135 BBS topic rows: title on its own line, lock and subscribe toggle stacked in the gutter; kit #130 topic lists hold their order once painted; kit #134, ADR-2038: relay verb `SECTION-STATS` returns every topic's last activity and reply count for a section in one answer, advertised in NIP-11 `nostr_bbs.section_stats`, and both clients use it to paint lists in true order; kit #131/#133 thread subscriptions in forum and BBS: subscribe from the topic list by button or swipe, a subscribed-topics panel with unread counts, synced per member as an encrypted kind 30078. Relay worker and both clients changed; the relay worker must be redeployed; one additive relay D1 index (migration 0017, optional, the relay falls back without it); no new secret and no new config key. Previous pin: 4e5ee50) | `integrated` | ✔ |
 
 <!-- pin-check:canonical-kit-sha -->
 ```
-CANONICAL_KIT_SHA=43074981db972b19509420344caaaabf263bfab4
+CANONICAL_KIT_SHA=b9168611b2df013dcfd350c6f147d90862b3b753
 CANONICAL_KIT_VERSION=1.0.0-beta.20
 ```
 
