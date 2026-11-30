@@ -81,6 +81,13 @@ of a cohort, at an admin's sign-in to every eligible member not yet granted, or
 from Admin → Encryption (kit ADR-2016). WebAuthn RP is pinned to `dreamlab-ai.com`
 (`dreamlab.toml:15-16`).
 
+Link cards in encrypted zones (kit ADR-2016, 2026-11-30): an encrypted post gets
+a card only when its link's site is on `[preview].allowed_hosts`. `deploy.yml`
+projects that list into the forum's `window.__ENV__.PREVIEW_ALLOWED_HOSTS`, and the
+client checks it before sending any URL to the preview worker. An unlisted link never
+leaves the zone, and without the list encrypted zones show no cards. A card's
+image still loads from the linked site in each viewer's browser.
+
 ### Admin & agent roster — trust-domain separation, one unsplit key
 
 Four trust domains hold distinct key material (`forum-config/README.md`):
