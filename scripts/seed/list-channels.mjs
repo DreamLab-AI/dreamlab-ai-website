@@ -3,8 +3,9 @@
 //   node scripts/seed/list-channels.mjs
 import { readFileSync } from 'node:fs';
 import { finalizeEvent } from 'nostr-tools/pure';
+import { RELAY_URL } from './lib/endpoints.mjs';
 
-const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY_WS = RELAY_URL;
 const env = readFileSync('/home/devuser/workspace/project/agentbox/.env', 'utf8');
 const sk = Uint8Array.from(Buffer.from(env.match(/^AGENTBOX_PRIVKEY_HEX=["']?([0-9a-f]{64})/m)[1], 'hex'));
 const now = () => Math.floor(Date.now() / 1000);

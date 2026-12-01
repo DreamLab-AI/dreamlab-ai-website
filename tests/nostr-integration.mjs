@@ -6,6 +6,7 @@
 import { generateSecretKey, getPublicKey, finalizeEvent } from 'nostr-tools/pure';
 import * as nip04 from 'nostr-tools/nip04';
 import WebSocket from 'ws';
+import { RELAY_URL } from '../scripts/seed/lib/endpoints.mjs';
 
 function hexToBytes(hex) {
   const bytes = new Uint8Array(hex.length / 2);
@@ -17,7 +18,6 @@ function bytesToHex(bytes) {
   return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-const RELAY_URL = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
 // SECURITY: This is a throwaway test-only keypair generated locally for fixtures.
 // It MUST NEVER reuse a live operator identity (e.g. operator-jjohare in
 // dreamlab.toml). A prior revision embedded the live admin private key here,

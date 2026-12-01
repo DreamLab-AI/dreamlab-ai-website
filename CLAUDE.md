@@ -204,11 +204,11 @@ Keep `public/sitemap.xml` in sync with this table when routes change.
 Main site `.env` (never commit; see `.env.example`):
 
 ```
-VITE_AUTH_API_URL=https://dreamlab-auth-api.solitary-paper-764d.workers.dev
-VITE_POD_API_URL=https://dreamlab-pod-api.solitary-paper-764d.workers.dev
-VITE_SEARCH_API_URL=https://dreamlab-search-api.solitary-paper-764d.workers.dev
-VITE_RELAY_URL=wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev
-VITE_LINK_PREVIEW_API_URL=https://dreamlab-link-preview.solitary-paper-764d.workers.dev
+VITE_AUTH_API_URL=https://dreamlab-auth-api-v2.solitary-paper-764d.workers.dev
+VITE_POD_API_URL=https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev
+VITE_SEARCH_API_URL=https://dreamlab-search-api-v2.solitary-paper-764d.workers.dev
+VITE_RELAY_URL=wss://dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev
+VITE_LINK_PREVIEW_API_URL=https://dreamlab-link-preview-v2.solitary-paper-764d.workers.dev
 VITE_ADMIN_PUBKEY=11ed64225dd5e2c5e18f61ad43d5ad9272d08739d3a20dd25886197b0738663c
 VITE_JARVIS_PUBKEY=2de44d5622eef79519ac078f6e227a85aecbaefd561e4e50c5f51dfadbf916e9
 VITE_REPLY_RELAYS=wss://relay.damus.io,wss://relay.primal.net

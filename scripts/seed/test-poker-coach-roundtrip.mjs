@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { wrapEvent, unwrapEvent } from 'nostr-tools/nip59';
-const PRIMARY = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+import { RELAY_URL } from './lib/endpoints.mjs';
+const PRIMARY = RELAY_URL;
 const OPEN = ['wss://relay.damus.io', 'wss://relay.primal.net'];
 const JARVIS = process.env.TARGET || '2de44d5622eef79519ac078f6e227a85aecbaefd561e4e50c5f51dfadbf916e9';
 const ADMIN_PUB = '11ed64225dd5e2c5e18f61ad43d5ad9272d08739d3a20dd25886197b0738663c';

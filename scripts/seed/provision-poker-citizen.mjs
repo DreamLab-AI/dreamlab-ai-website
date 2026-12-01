@@ -20,8 +20,9 @@
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { decode } from 'nostr-tools/nip19';
+import { RELAY_URL } from './lib/endpoints.mjs';
 
-const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY_WS = RELAY_URL;
 const keyFile = process.env.POKER_CITIZEN_KEY_FILE
   || `${process.env.HOME}/workspace/sidestr/agents/poker-citizen.key`;
 

@@ -21,9 +21,10 @@
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import WebSocket from 'ws';
+import { RELAY_URL } from './lib/endpoints.mjs';
 
 const APPLY = process.argv.includes('--apply');
-const RELAY = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY = RELAY_URL;
 const CHANNEL = '04d6fd408977bdd1fb515b4bd97881da1ac7f27291b9539184e12ca974b1bf2f';
 const ENV_FILE = '/home/devuser/workspace/project/agentbox/.env';
 const now = () => Math.floor(Date.now() / 1000);

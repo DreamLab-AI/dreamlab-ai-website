@@ -33,8 +33,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+import { POD_API_URL } from './lib/endpoints.mjs';
 
-const POD = process.env.POD_BASE || 'https://dreamlab-pod-api.solitary-paper-764d.workers.dev';
+const POD = process.env.POD_BASE || POD_API_URL;
 
 const k = JSON.parse(readFileSync(new URL('./.test-keys.json', import.meta.url), 'utf8'));
 const ownerSk = Uint8Array.from(Buffer.from(k['friends-carol'].privkey, 'hex'));

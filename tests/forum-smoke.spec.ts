@@ -1,11 +1,11 @@
 import { test, expect } from 'playwright/test';
 
 const FORUM_URL = 'https://dreamlab-ai.com/community/';
-const RELAY_URL = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-const AUTH_API = 'https://dreamlab-auth-api.solitary-paper-764d.workers.dev';
-const POD_API = 'https://dreamlab-pod-api.solitary-paper-764d.workers.dev';
-const SEARCH_API = 'https://dreamlab-search-api.solitary-paper-764d.workers.dev';
-const LINK_PREVIEW_API = 'https://dreamlab-link-preview.solitary-paper-764d.workers.dev';
+const RELAY_URL = 'wss://dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev';
+const AUTH_API = 'https://dreamlab-auth-api-v2.solitary-paper-764d.workers.dev';
+const POD_API = 'https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev';
+const SEARCH_API = 'https://dreamlab-search-api-v2.solitary-paper-764d.workers.dev';
+const LINK_PREVIEW_API = 'https://dreamlab-link-preview-v2.solitary-paper-764d.workers.dev';
 // SECURITY: throwaway test-only secret key (hex), generated locally. MUST NEVER
 // reuse a live operator identity (e.g. operator-jjohare in dreamlab.toml). A
 // prior revision embedded the live admin private key here; do not reintroduce it.

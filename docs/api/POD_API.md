@@ -21,7 +21,7 @@
 
 Per-user Solid pod storage backed by Cloudflare R2 with Web Access Control (WAC). All write operations require NIP-98 authentication. Rust Worker using `worker` 0.7.5.
 
-**Base URL:** `https://dreamlab-pod-api.solitary-paper-764d.workers.dev` (live; matches the deployed `POD_BASE_URL` var). The branded `https://pods.dreamlab-ai.com` is the documented end-state but is not provisioned in DNS.
+**Base URL:** `https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev` (live; matches the deployed `POD_BASE_URL` var). The branded `https://pods.dreamlab-ai.com` is the documented end-state but is not provisioned in DNS.
 
 ---
 
@@ -179,7 +179,7 @@ Content-Type: image/webp
 
 The uploaded file is publicly readable at:
 ```
-https://dreamlab-pod-api.solitary-paper-764d.workers.dev/pods/11ed6422.../media/public/avatar.webp
+https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev/pods/11ed6422.../media/public/avatar.webp
 ```
 
 This works because the default ACL grants `foaf:Agent` (anyone) Read access on `./media/public/`.
@@ -195,7 +195,7 @@ This works because the default ACL grants `foaf:Agent` (anyone) Read access on `
 | `ADMIN_KV_RO` | KVNamespace | Read-only view of admin flags (auth-worker is the write authority) |
 | `REPLAY_DB` | D1Database | `dreamlab-auth` -- shared NIP-98 replay table + payment/quota tables |
 | `EXPECTED_ORIGIN` | [vars] | `https://dreamlab-ai.com` (browser CORS origin) |
-| `POD_BASE_URL` | [vars] | `https://dreamlab-pod-api.solitary-paper-764d.workers.dev` (public WebID/pod URI origin) |
+| `POD_BASE_URL` | [vars] | `https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev` (public WebID/pod URI origin) |
 | `PAY_ENABLED` / `PAY_COST_SATS` / `PAY_TOKEN_*` | [vars] | Micropayment / quota configuration |
 
 Source: `forum-config/deploy/pod-worker.wrangler.toml`.

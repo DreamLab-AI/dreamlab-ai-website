@@ -20,7 +20,7 @@
 
 WebAuthn registration/authentication with PRF extension, NIP-98 verification, and Solid pod provisioning. Rust Worker using `worker` 0.7.5 and `passkey-rs` 0.3.x.
 
-**Base URL:** `https://dreamlab-auth-api.solitary-paper-764d.workers.dev` (live). The branded `https://api.dreamlab-ai.com` is the documented end-state but is not provisioned in DNS.
+**Base URL:** `https://dreamlab-auth-api-v2.solitary-paper-764d.workers.dev` (live). The branded `https://api.dreamlab-ai.com` is the documented end-state but is not provisioned in DNS.
 
 ---
 

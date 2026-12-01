@@ -7,11 +7,12 @@ import { readFileSync } from 'node:fs';
 import { getPublicKey, finalizeEvent } from 'nostr-tools/pure';
 import { nip04, nip44 } from 'nostr-tools';
 import WebSocket from 'ws';
+import { RELAY_URL } from './lib/endpoints.mjs';
 
 const CDP = process.env.BROWSER_CDP || 'browsercontainer:9223';
 const ORIGIN = process.env.FORUM_ORIGIN || 'https://dreamlab-ai.com/community/';
 const ENV_FILE = '/home/devuser/workspace/project/agentbox/.env';
-const RELAY = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY = RELAY_URL;
 const CHANNEL = '04d6fd408977bdd1fb515b4bd97881da1ac7f27291b9539184e12ca974b1bf2f';
 
 const env = readFileSync(ENV_FILE, 'utf8');

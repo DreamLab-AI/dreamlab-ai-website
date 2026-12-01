@@ -2,7 +2,8 @@
 // JunkieJarvis, then listen for his kind-42 reply.
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
-const RELAY = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+import { RELAY_URL } from './lib/endpoints.mjs';
+const RELAY = RELAY_URL;
 const JJ = '2de44d5622eef79519ac078f6e227a85aecbaefd561e4e50c5f51dfadbf916e9';
 const CH = '0bf49b70d978d50a9a6679e8ebff85f163d84e8641ff6b9cd7d42897f4d977b9'; // friends channel
 const keys = JSON.parse(readFileSync(new URL('./.test-keys.json', import.meta.url), 'utf8'));

@@ -4,9 +4,10 @@
 import { createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey, generateSecretKey } from 'nostr-tools/pure';
 import * as nip19 from 'nostr-tools/nip19';
+import { RELAY_HTTP, RELAY_URL } from '../../seed/lib/endpoints.mjs';
 
-export const RELAY_HTTP = 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-export const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+export { RELAY_HTTP };
+export const RELAY_WS = RELAY_URL;
 
 export const nowSec = () => Math.floor(Date.now() / 1000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

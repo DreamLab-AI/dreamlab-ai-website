@@ -240,6 +240,8 @@ jobs:
           node-version: '20'
       - name: Validate effective endpoints for React + forum + BBS
         run: node scripts/check-effective-endpoints.mjs --github
+      - name: No retired v1 worker endpoints in tracked files
+        run: node scripts/check-no-v1-endpoints.mjs
 
   # ---------------------------------------------------------------------------
   # Config mirrors — ADR-2005 accepts hand-synced mirrors instead of a

@@ -4,8 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+import { RELAY_HTTP } from './lib/endpoints.mjs';
 
-const HTTP = 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const HTTP = RELAY_HTTP;
 const env = readFileSync('/home/devuser/workspace/project/agentbox/.env', 'utf8');
 const sk = Uint8Array.from(Buffer.from(env.match(/^AGENTBOX_PRIVKEY_HEX=["']?([0-9a-f]{64})/m)[1], 'hex'));
 const now = () => Math.floor(Date.now() / 1000);
