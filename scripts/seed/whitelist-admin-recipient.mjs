@@ -42,8 +42,8 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+import { RELAY_HTTP } from './lib/endpoints.mjs';
 
-const RELAY_HTTP = 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
 // operator-jjohare — human admin; the post-split VITE_ADMIN_PUBKEY target (ADR-041 Decision 5)
 const DEFAULT_RECIPIENT = '6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a';
 

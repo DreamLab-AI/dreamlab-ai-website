@@ -24,7 +24,7 @@ Private whitelist-only Nostr relay on Cloudflare Workers with Durable Objects fo
 
 **Source:** `nostr-rust-forum/crates/nostr-bbs-relay-worker/` (the legacy `community-forum-rs` tree is superseded by the kit)
 
-**WebSocket:** `wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev` (live). The branded `relay.dreamlab-ai.com` route is the documented end-state but is not provisioned in DNS.
+**WebSocket:** `wss://dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev` (live). The branded `relay.dreamlab-ai.com` route is the documented end-state but is not provisioned in DNS.
 
 ---
 

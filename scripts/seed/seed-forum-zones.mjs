@@ -9,10 +9,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+import { RELAY_HTTP, RELAY_URL, SEARCH_API_URL } from './lib/endpoints.mjs';
 
-const RELAY_HTTP = 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-const SEARCH = 'https://dreamlab-search-api.solitary-paper-764d.workers.dev';
+const RELAY_WS = RELAY_URL;
+const SEARCH = SEARCH_API_URL;
 
 const envText = readFileSync('/home/devuser/workspace/project/agentbox/.env', 'utf8');
 const adminSk = Uint8Array.from(Buffer.from(envText.match(/^AGENTBOX_PRIVKEY_HEX=["']?([0-9a-f]{64})/m)[1], 'hex'));

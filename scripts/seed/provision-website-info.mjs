@@ -20,6 +20,7 @@
 // the whitelist and registry rows; the nightly inbox watch flags both.
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+import { AUTH_API_URL, RELAY_HTTP, RELAY_URL } from './lib/endpoints.mjs';
 import {
   buildProfileContent,
   buildRegisterBody,
@@ -28,9 +29,8 @@ import {
   privilegeProblem,
 } from '../lib/website-info.mjs';
 
-const RELAY_HTTP = 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-const AUTH_API = 'https://dreamlab-auth-api.solitary-paper-764d.workers.dev';
+const RELAY_WS = RELAY_URL;
+const AUTH_API = AUTH_API_URL;
 const WATCH_DIR = process.env.INBOX_WATCH_DIR || '/home/devuser/workspace/.agentbox/inbox-watch';
 const ADMIN_ENV = process.env.AGENTBOX_ENV_FILE || '/home/devuser/workspace/project/agentbox/.env';
 const dryRun = process.argv.includes('--dry-run');

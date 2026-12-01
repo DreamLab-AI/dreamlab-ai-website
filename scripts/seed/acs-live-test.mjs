@@ -7,11 +7,12 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+import { RELAY_URL } from './lib/endpoints.mjs';
 
 const require = createRequire('/home/devuser/workspace/project/agentbox/management-api/lib/');
 const acs = require('/home/devuser/workspace/project/agentbox/management-api/lib/agent-control-surface.js');
 
-const RELAY = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY = RELAY_URL;
 const envText = readFileSync('/home/devuser/workspace/project/agentbox/.env', 'utf8');
 const sk = Uint8Array.from(Buffer.from(envText.match(/^AGENTBOX_PRIVKEY_HEX=["']?([0-9a-f]{64})/m)[1], 'hex'));
 const pk = getPublicKey(sk);

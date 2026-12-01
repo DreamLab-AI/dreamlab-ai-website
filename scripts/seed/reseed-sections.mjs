@@ -13,9 +13,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+import { RELAY_HTTP, RELAY_URL } from './lib/endpoints.mjs';
 
-const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-const RELAY_HTTP = 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY_WS = RELAY_URL;
 
 const env = readFileSync('/home/devuser/workspace/project/agentbox/.env', 'utf8');
 const adminSk = Uint8Array.from(

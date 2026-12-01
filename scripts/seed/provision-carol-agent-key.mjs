@@ -1,9 +1,9 @@
 import { readFileSync, appendFileSync } from 'node:fs';
 import { randomBytes, createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
+import { RELAY_HTTP, RELAY_URL } from './lib/endpoints.mjs';
 const ENV = '/home/devuser/workspace/project/agentbox/.env';
-const RELAY_HTTP = 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY_WS = RELAY_URL;
 const env = readFileSync(ENV, 'utf8');
 const now = () => Math.floor(Date.now() / 1000);
 // generate carol's agent key (privkey never printed), persist to .env

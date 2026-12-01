@@ -231,7 +231,7 @@ rate_limit_per_min       = 6                # per-IP; export is bandwidth-heavy
 enabled        = false                  # CF Workers limitation; flip for native deploys
 auto_init      = true                   # informational; takes effect when enabled = true
 default_branch = "main"                 # pinned per JSS #471
-clone_url_base = "https://dreamlab-pod-api.solitary-paper-764d.workers.dev"  # surfaces in forum-client
+clone_url_base = "https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev"  # surfaces in forum-client
 
 # ─── Native pod server (agentbox tier, solid-pod-rs =0.5.0-alpha.4) ─────────
 # When enabled, the forum pod browser shows a SECOND pod card for the native
@@ -264,7 +264,7 @@ kinds_hi      = 31405
 
 # Relay for governance events. Uses the main relay by default; set to a
 # separate endpoint if governance traffic should be isolated.
-relay_url     = "wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev"
+relay_url     = "wss://dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev"
 
 # Agent pubkeys allowed to publish control surface events (kinds 31400-31405).
 agent_pubkeys = [

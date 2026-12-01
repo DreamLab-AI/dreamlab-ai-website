@@ -9,8 +9,9 @@
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import WebSocket from 'ws';
+import { RELAY_URL } from './lib/endpoints.mjs';
 
-const RELAY = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY = RELAY_URL;
 const now = () => Math.floor(Date.now() / 1000);
 
 // Channel root ids (full) keyed by 12-char prefix from list-channels.mjs.

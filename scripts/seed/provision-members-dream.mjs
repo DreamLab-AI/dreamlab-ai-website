@@ -20,8 +20,9 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { hexToBytes } from '@noble/hashes/utils.js';
 import { nip19 } from 'nostr-tools';
+import { RELAY_HTTP } from './lib/endpoints.mjs';
 
-const RELAY_API = process.env.RELAY_API || 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY_API = process.env.RELAY_API || RELAY_HTTP;
 const PRODUCER = process.env.SIDESTR_URL || 'http://127.0.0.1:3450';
 const TREASURY_KEY = process.env.TREASURY_KEY_FILE || `${process.env.HOME}/workspace/sidestr/agents/treasury.key`;
 const LEDGER = process.env.PROVISION_LEDGER || `${process.env.HOME}/workspace/sidestr/agents/provision-members.json`;

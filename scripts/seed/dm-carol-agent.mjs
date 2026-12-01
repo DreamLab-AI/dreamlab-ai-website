@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { wrapEvent, unwrapEvent } from 'nostr-tools/nip59';
-const RELAY = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+import { RELAY_URL } from './lib/endpoints.mjs';
+const RELAY = RELAY_URL;
 const CAROL_AGENT = 'f8c798c686428606c71cf3348a401c7d90b25633d6c818b08e30d473f4082533';
 const k = JSON.parse(readFileSync(new URL('./.test-keys.json', import.meta.url), 'utf8'));
 const sk = Uint8Array.from(Buffer.from(k['friends-carol'].privkey, 'hex')); // carol DMs her own agent

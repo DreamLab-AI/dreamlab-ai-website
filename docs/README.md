@@ -436,11 +436,11 @@ subdomains below are the documented end-state but are **not provisioned in DNS**
 
 | Live host (workers.dev) | Planned subdomain | Worker |
 |-----------|-----------|--------|
-| `dreamlab-auth-api.solitary-paper-764d.workers.dev` | `api.dreamlab-ai.com` | auth-worker (Rust) |
-| `dreamlab-pod-api.solitary-paper-764d.workers.dev` | `pods.dreamlab-ai.com` | pod-worker (Rust) |
-| `dreamlab-search-api.solitary-paper-764d.workers.dev` | `search.dreamlab-ai.com` | search-worker (Rust) |
-| `dreamlab-link-preview.solitary-paper-764d.workers.dev` | `preview.dreamlab-ai.com` | preview-worker (Rust) |
-| `dreamlab-nostr-relay.solitary-paper-764d.workers.dev` | `relay.dreamlab-ai.com` | relay-worker (Rust, DO) |
+| `dreamlab-auth-api-v2.solitary-paper-764d.workers.dev` | `api.dreamlab-ai.com` | auth-worker (Rust) |
+| `dreamlab-pod-api-v2.solitary-paper-764d.workers.dev` | `pods.dreamlab-ai.com` | pod-worker (Rust) |
+| `dreamlab-search-api-v2.solitary-paper-764d.workers.dev` | `search.dreamlab-ai.com` | search-worker (Rust) |
+| `dreamlab-link-preview-v2.solitary-paper-764d.workers.dev` | `preview.dreamlab-ai.com` | preview-worker (Rust) |
+| `dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev` | `relay.dreamlab-ai.com` | relay-worker (Rust, DO) |
 
 ### Development URLs
 

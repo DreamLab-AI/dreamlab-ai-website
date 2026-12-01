@@ -94,7 +94,7 @@ sequenceDiagram
     GH->>GH: Merge outputs: cp kit/dist/* dist/community/<br/>deploy.yml:173-187
 
     GH->>GH: Inject runtime env into dist/community/index.html<br/>deploy.yml:183-187
-    Note right of GH: Prepends <script> before </head>:<br/>  window.__ENV__ = {<br/>    VITE_RELAY_URL: "wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev",<br/>    VITE_AUTH_API_URL: "https://dreamlab-auth-api.solitary-paper-764d.workers.dev",<br/>    VITE_POD_API_URL: "https://dreamlab-pod-api.solitary-paper-764d.workers.dev",<br/>    VITE_SEARCH_API_URL: "https://dreamlab-search-api.solitary-paper-764d.workers.dev",<br/>    VITE_LINK_PREVIEW_API_URL: "https://dreamlab-link-preview.solitary-paper-764d.workers.dev",<br/>    ZONE_CONFIG: [4 zones from ZONE_CONFIG_JSON env var]<br/>  }
+    Note right of GH: Prepends <script> before </head>:<br/>  window.__ENV__ = {<br/>    VITE_RELAY_URL: "wss://dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev",<br/>    VITE_AUTH_API_URL: "https://dreamlab-auth-api-v2.solitary-paper-764d.workers.dev",<br/>    VITE_POD_API_URL: "https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev",<br/>    VITE_SEARCH_API_URL: "https://dreamlab-search-api-v2.solitary-paper-764d.workers.dev",<br/>    VITE_LINK_PREVIEW_API_URL: "https://dreamlab-link-preview-v2.solitary-paper-764d.workers.dev",<br/>    ZONE_CONFIG: [4 zones from ZONE_CONFIG_JSON env var]<br/>  }
 
     GH->>GH: Create SPA routing: dist/404.html redirect + dist/community/404.html<br/>deploy.yml:189-215
 

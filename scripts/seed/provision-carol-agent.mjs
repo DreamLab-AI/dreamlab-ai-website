@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
-const POD = 'https://dreamlab-pod-api.solitary-paper-764d.workers.dev';
+import { POD_API_URL } from './lib/endpoints.mjs';
+const POD = POD_API_URL;
 const k = JSON.parse(readFileSync(new URL('./.test-keys.json', import.meta.url), 'utf8'));
 const sk = Uint8Array.from(Buffer.from(k['friends-carol'].privkey, 'hex'));
 const pk = getPublicKey(sk);

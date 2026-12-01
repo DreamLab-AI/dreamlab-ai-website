@@ -15,8 +15,9 @@ import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { nip59 } from 'nostr-tools';
+import { RELAY_URL } from './lib/endpoints.mjs';
 
-const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY_WS = RELAY_URL;
 const RUMOR_KIND = 20779;
 const VERSION = 1;
 const arg = (name, dflt) => {

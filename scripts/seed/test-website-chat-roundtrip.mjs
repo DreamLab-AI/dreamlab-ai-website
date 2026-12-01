@@ -14,9 +14,10 @@
 import { generateSecretKey, getPublicKey, finalizeEvent } from "nostr-tools/pure";
 import * as nip17 from "nostr-tools/nip17";
 import * as nip59 from "nostr-tools/nip59";
+import { RELAY_URL } from './lib/endpoints.mjs';
 
 const RELAY =
-  process.env.RELAY_URL || "wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev";
+  process.env.RELAY_URL || RELAY_URL;
 const REPLY_RELAYS = (process.env.REPLY_RELAYS || "wss://relay.damus.io,wss://relay.primal.net")
   .split(",")
   .map((u) => u.trim())

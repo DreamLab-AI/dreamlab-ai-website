@@ -8,10 +8,10 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { finalizeEvent } from 'nostr-tools/pure';
+import { RELAY_HTTP, RELAY_URL } from './lib/endpoints.mjs';
 
 const APPLY = process.argv.includes('--apply');
-const RELAY_WS = 'wss://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
-const RELAY_HTTP = 'https://dreamlab-nostr-relay.solitary-paper-764d.workers.dev';
+const RELAY_WS = RELAY_URL;
 const env = readFileSync('/home/devuser/workspace/project/agentbox/.env', 'utf8');
 const sk = Uint8Array.from(Buffer.from(env.match(/^AGENTBOX_PRIVKEY_HEX=["']?([0-9a-f]{64})/m)[1], 'hex'));
 const now = () => Math.floor(Date.now() / 1000);
