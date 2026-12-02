@@ -42,6 +42,8 @@ const send = (msg) => {
 };
 let nonce = null;
 let commitInPlay = null;
+let latestOffer = null;
+let sitTimer = null;
 let hands = 0;
 const seen = new Set();
 const deadline = setTimeout(() => { console.error('FAIL: timed out'); process.exit(2); }, 90_000);
@@ -83,10 +85,18 @@ function handle(msg) {
     case 'offer': {
       console.log(`← offer from ${msg.name} (${msg.profile}); tables ${msg.tables.map((t) => t.label).join(' ')}; present ${msg.present.length}; owed ${msg.owed.length}; cap left ${msg.daily_cap_left}`);
       if (hands >= 1) { console.log('PASS: one hand played and settled'); clearTimeout(deadline); ws.close(); process.exit(0); }
-      nonce = randomBytes(32).toString('hex');
-      commitInPlay = msg.commit;
-      send({ t: 'sit', v: VERSION, commit: msg.commit, asset: 'dream', bb: BB, nonce });
-      console.log('→ sit', BB);
+      // Sit once, on the newest offer: the inbox replays recent offers (gift
+      // wraps backdate created_at), and sitting on each would answer stale
+      // commitments, each answer bringing a new offer that stales the last.
+      latestOffer = msg;
+      if (commitInPlay) break;
+      clearTimeout(sitTimer);
+      sitTimer = setTimeout(() => {
+        nonce = randomBytes(32).toString('hex');
+        commitInPlay = latestOffer.commit;
+        send({ t: 'sit', v: VERSION, commit: latestOffer.commit, asset: 'dream', bb: BB, nonce });
+        console.log('→ sit', BB);
+      }, 2500);
       break;
     }
     case 'state': {
@@ -116,6 +126,7 @@ function handle(msg) {
       break;
     case 'error':
       console.error('← error:', msg.message);
+      if (/expired/.test(msg.message)) commitInPlay = null; // sit again on the fresh offer that follows
       if (/buy-in|owe|protocol|cannot cover|daily limit/.test(msg.message)) { console.error('FAIL'); process.exit(1); }
       break;
     default:
