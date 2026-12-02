@@ -48,7 +48,8 @@ describe("check-no-v1-endpoints", () => {
     const files = ["docs/archive/x.md", "docs/sprint/x.md", "docs/estate-closeout/x.json", "docs/prd/x.md", "docs/security/audit-2026-11-26/x.md", "b.toml", "deploy.yml"];
     expect(findV1References(root, files)).toEqual([]);
   });
+  // reads every tracked file (about 4 s locally), so past Vitest's 5 s default on a slow runner
   it("passes on the shipped tree", () => {
     expect(findV1References(REPO, trackedFiles(REPO))).toEqual([]);
-  });
+  }, 30_000);
 });

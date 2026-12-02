@@ -314,12 +314,15 @@ coach_pubkey   = "032f0527f308f4b3336f3335a8a106277799af864dd0b0122f26ed4a06f0ea
 # Mirror any change into deploy.yml POKER_CONFIG_JSON.
 citizens       = { "sidestr:dreamlab" = "d4bda43addb1419ad2930401322403c774bc30a141a6eb8fdba0314ee4086df9", "sidestr:dreamlab-txbt4" = "bc86ce5f26997fa57d8cadae14fc438082ab01375eae8c02a21fc4d8a7c2a17f" }
 
-# Group no-limit hold'em at the practice table (kit ADR-2041): "No-limit, N
-# seats" for N from 3 to max_seats, the member and a house bot in every other
-# seat, practice chips only. Money tables stay heads-up limit. Mirror any
+# Group no-limit hold'em (kit ADR-2041, ADR-2042). practice: "No-limit, N
+# seats" at the practice table, the member and house bots, practice chips.
+# money: group tables at the DREAM table too, 3 to 6 members, the house dealing
+# with no seat; shown only while the DREAM house seat runs with
+# --group-max-seats (POKER_GROUP_MAX_SEATS) and its offer says so. Mirror any
 # change into deploy.yml POKER_CONFIG_JSON (its "group" key).
 [poker.group]
 practice  = true
+money     = true
 max_seats = 6
 
 # ─── Link previews ───────────────────────────────────────────────────────────

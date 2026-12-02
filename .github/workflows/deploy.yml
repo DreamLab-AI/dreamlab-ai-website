@@ -107,7 +107,7 @@ env:
   # ZONE_CONFIG_JSON below) in the exact shape of the kit's Poker::to_env_json —
   # edit both together. Injected unquoted as window.__ENV__.POKER_CONFIG below.
   POKER: 'on'
-  POKER_CONFIG_JSON: '{"stakes_bb":[2,10,20,100,200],"buyin_bb":100,"assets":["sats","dream"],"bot_profile":"tag","citizen_pubkey":"d4bda43addb1419ad2930401322403c774bc30a141a6eb8fdba0314ee4086df9","citizens":{"sidestr:dreamlab":"d4bda43addb1419ad2930401322403c774bc30a141a6eb8fdba0314ee4086df9","sidestr:dreamlab-txbt4":"bc86ce5f26997fa57d8cadae14fc438082ab01375eae8c02a21fc4d8a7c2a17f"},"coach_pubkey":"032f0527f308f4b3336f3335a8a106277799af864dd0b0122f26ed4a06f0ea50","group":{"practice":true,"max_seats":6}}'
+  POKER_CONFIG_JSON: '{"stakes_bb":[2,10,20,100,200],"buyin_bb":100,"assets":["sats","dream"],"bot_profile":"tag","citizen_pubkey":"d4bda43addb1419ad2930401322403c774bc30a141a6eb8fdba0314ee4086df9","citizens":{"sidestr:dreamlab":"d4bda43addb1419ad2930401322403c774bc30a141a6eb8fdba0314ee4086df9","sidestr:dreamlab-txbt4":"bc86ce5f26997fa57d8cadae14fc438082ab01375eae8c02a21fc4d8a7c2a17f"},"coach_pubkey":"032f0527f308f4b3336f3335a8a106277799af864dd0b0122f26ed4a06f0ea50","group":{"practice":true,"money":true,"max_seats":6}}'
   # Zone (section) model for the forum client. Mirrors forum-config/dreamlab.toml
   # [[zones]] and the relay's ZONE_CONFIG [vars]. Injected into window.__ENV__ below.
   # Zone E2EE master gate (ADR-2016); mirrors dreamlab.toml [encryption].enabled.
@@ -136,7 +136,7 @@ env:
   # in docs/architecture/kit-compatibility-record.md, which pin-parity verifies
   # against this exact SHA. Never restate the kit version or release notes here;
   # the prose rots on every repin (beta.9 / rc11 / beta.14 all went stale).
-  KIT_REF: 'a82e0a9286291d2b1f236fc7da886fb5978e3e89'
+  KIT_REF: '22d987ce8ce3355308997d0371b42aef22a7f3f1'
 
 jobs:
   gate:
