@@ -476,6 +476,13 @@ role          = "copy"
 description   = "Monitor copy of every contact, signup and chat message, read by the nightly inbox watch: the key behind VITE_MONITOR_PUBKEY (ADR-2011)."
 authorised_by = "6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a"  # operator-jjohare (human admin)
 
+[[ingress]]
+label         = "operator-alerts"
+pubkey        = "6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a"
+role          = "primary"
+description   = "The operator's own key (operator-jjohare): JunkieJarvis DMs it heating-watch alerts and the daily digest (guestwing-watch). Admits wraps to it only; it is not whitelisted and gains no cohort."
+authorised_by = "6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a"  # operator-jjohare (human admin)
+
 # ─── Test users ──────────────────────────────────────────────────────────────
 [[test_users]]
 label    = "test-trainer-alice"

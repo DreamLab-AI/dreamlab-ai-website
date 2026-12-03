@@ -19,9 +19,10 @@ fn config() -> nostr_bbs_config::ForumConfig {
 const ADMIN: &str = "bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a452";
 const JARVIS: &str = "2de44d5622eef79519ac078f6e227a85aecbaefd561e4e50c5f51dfadbf916e9";
 const MONITOR: &str = "4ed429aa7f30d6e63c41be50685cffeb03cd7b07e37d37a0c4ae5321e642aad7";
+const OPERATOR: &str = "6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a";
 
 #[test]
-fn toml_declares_the_three_site_recipients() {
+fn toml_declares_the_site_and_operator_recipients() {
     let cfg = config();
     let by = |pk: &str| cfg.ingress.iter().find(|e| e.pubkey == pk);
     assert_eq!(
@@ -39,7 +40,12 @@ fn toml_declares_the_three_site_recipients() {
         Some(IngressRole::Copy),
         "website-info copy"
     );
-    assert_eq!(cfg.ingress.len(), 3, "no undeclared recipient");
+    assert_eq!(
+        by(OPERATOR).map(|e| e.role),
+        Some(IngressRole::Primary),
+        "operator's own key for the heating-watch alerts"
+    );
+    assert_eq!(cfg.ingress.len(), 4, "no undeclared recipient");
 }
 
 #[test]
