@@ -41,8 +41,15 @@ DEVICE_KEYS_ENABLED = "false"
 POD_QUOTA_MB = "2048"
 # Sealed search index publisher besides admins (pods/<archivist>/media/zones/zone2/search/).
 SEARCH_ARCHIVISTS = "5ec4b75971fd029374e321b581850606071f64ae06df838d80c80808e3059b07,bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a452"
+# Video (40 MiB, expires after 14 days) and EPUB (20 MiB) zone attachments. Kill switch: set "off" and redeploy.
+# Secret MEDIA_TICKET_KEY (64 hex) is written by set-pod-media-ticket-secret.yml.
+ZONE_MEDIA_VIDEO_EPUB = "on"
 PAY_ENABLED = "true"
 PAY_COST_SATS = "1"
 PAY_TOKEN_TICKER = "DREAM"
 PAY_TOKEN_RATE = "10"
 PAY_TOKEN_SUPPLY = "1000000"
+
+# Hourly sweep of expired videos (media_expiry in the auth D1).
+[triggers]
+crons = ["17 * * * *"]
