@@ -10,11 +10,7 @@
 // Allowed, by design:
 //   - historical records (docs/archive, docs/sprint, docs/estate-closeout,
 //     docs/prd, dated docs/security/audit-* packs);
-//   - this guard and its tests;
-//   - the deploy.yml POD_API_ALIASES line, which deliberately rewrites old pod
-//     links inside migrated posts;
-//   - any line that also names the matching -v2 host: the intentional "serve
-//     both" lists (preview-worker allow-list/bindings, [preview] allowed_hosts).
+//   - this guard and its tests.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -40,9 +36,6 @@ export const ALLOWED_FILES = new Set([
   "scripts/__tests__/operational-mirrors.test.mjs",
 ]);
 
-export const isAllowedLine = (line) =>
-  line.includes("POD_API_ALIASES") || /dreamlab-[a-z-]+-v2\.solitary-paper-764d/.test(line);
-
 export const isAllowedPath = (file) =>
   ALLOWED_FILES.has(file) || ALLOWED_PREFIXES.some((p) => file.startsWith(p));
 
@@ -59,7 +52,7 @@ export function findV1References(root, files) {
     }
     if (text.includes("\0")) continue; // binary
     text.split("\n").forEach((l, i) => {
-      if (V1_HOST.test(l) && !isAllowedLine(l)) hits.push({ file, line: i + 1, text: l.trim().slice(0, 160) });
+      if (V1_HOST.test(l)) hits.push({ file, line: i + 1, text: l.trim().slice(0, 160) });
     });
   }
   return hits;

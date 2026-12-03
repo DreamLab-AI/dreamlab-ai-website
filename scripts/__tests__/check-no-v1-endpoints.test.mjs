@@ -35,18 +35,24 @@ describe("check-no-v1-endpoints", () => {
     const root = fixture({ "a.mjs": `const R = '${V2}';` });
     expect(findV1References(root, ["a.mjs"])).toEqual([]);
   });
-  it("allows historical paths, dual-listing lines and POD_API_ALIASES", () => {
+  it("allows historical paths", () => {
     const root = fixture({
       "docs/archive/x.md": V1,
       "docs/sprint/x.md": V1,
       "docs/estate-closeout/x.json": V1,
       "docs/prd/x.md": V1,
       "docs/security/audit-2026-11-26/x.md": V1,
-      "b.toml": `hosts = "dreamlab-pod-api.solitary-paper-764d.workers.dev, dreamlab-pod-api-v2.solitary-paper-764d.workers.dev"`,
-      "deploy.yml": `POD_API_ALIASES:"https://dreamlab-pod-api.solitary-paper-764d.workers.dev"`,
     });
-    const files = ["docs/archive/x.md", "docs/sprint/x.md", "docs/estate-closeout/x.json", "docs/prd/x.md", "docs/security/audit-2026-11-26/x.md", "b.toml", "deploy.yml"];
+    const files = ["docs/archive/x.md", "docs/sprint/x.md", "docs/estate-closeout/x.json", "docs/prd/x.md", "docs/security/audit-2026-11-26/x.md"];
     expect(findV1References(root, files)).toEqual([]);
+  });
+  it("flags a v1 host listed beside its v2 successor", () => {
+    const root = fixture({ "b.toml": `hosts = "dreamlab-pod-api.solitary-paper-764d.workers.dev, dreamlab-pod-api-v2.solitary-paper-764d.workers.dev"` });
+    expect(findV1References(root, ["b.toml"])).toHaveLength(1);
+  });
+  it("flags a pod alias to a v1 host", () => {
+    const root = fixture({ "deploy.yml": `POD_API_ALIASES:"https://dreamlab-pod-api.solitary-paper-764d.workers.dev"` });
+    expect(findV1References(root, ["deploy.yml"])).toHaveLength(1);
   });
   // reads every tracked file (about 4 s locally), so past Vitest's 5 s default on a slow runner
   it("passes on the shipped tree", () => {
