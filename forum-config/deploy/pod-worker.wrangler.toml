@@ -1,5 +1,5 @@
-# v2 pod worker. Secret: MASTER_SECRET (new random). New bucket dreamlab-pods-v2; the OLD dreamlab-pod-api + dreamlab-pods stay up
-# (8 verbatim zone2 posts link the old host; 19 old objects are also copied bucket-to-bucket to the identical key, RUNBOOK §12).
+# v2 pod worker. Secret: MASTER_SECRET (new random). Bucket dreamlab-pods-v2. The v1 dreamlab-pod-api and dreamlab-pods were
+# deleted 2026-12-03 (export: keybase-port work/v1-final-export-2026-12-03); 19 v1 objects live on here at the identical key (RUNBOOK §12).
 name = "dreamlab-pod-api-v2"
 main = "build/worker/shim.mjs"
 compatibility_date = "2025-09-01"

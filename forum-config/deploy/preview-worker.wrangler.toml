@@ -1,5 +1,4 @@
-# v2 link preview — needed for the test origin: the live dreamlab-link-preview allows only https://dreamlab-ai.com.
-# At the switch set ALLOWED_ORIGIN = "https://dreamlab-ai.com" and redeploy, or point the client back at the live preview worker.
+# v2 link preview — the only preview worker since the v1 dreamlab-link-preview was deleted (2026-12-03).
 name = "dreamlab-link-preview-v2"
 main = "build/worker/shim.mjs"
 compatibility_date = "2025-09-01"
