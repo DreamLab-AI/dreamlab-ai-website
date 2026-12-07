@@ -7,6 +7,8 @@ compatibility_date = "2025-09-01"
 command = "worker-build --release"
 
 [vars]
+PREVIEW_FETCHER_PUBKEY = "c544f1ef14833001572cffb1bb0ad20fa6082a4c629c02c14c8c389d92bf3128"
+PREVIEW_RELAY_URL = "wss://dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev"
 ALLOWED_ORIGIN = "https://dreamlab-ai.com"
 # Sites the worker may fetch (each covers its subdomains). Unset or blank, the
 # worker refuses every fetch and previews answer 503. Mirror of
@@ -24,3 +26,7 @@ id = "f6292a604f994b269a8135b8311a8dc1"
 [[services]]
 binding = "POD_V2"
 service = "dreamlab-pod-api-v2"
+
+[[services]]
+binding = "PREVIEW_RELAY"
+service = "dreamlab-nostr-relay-v2"

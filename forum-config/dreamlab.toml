@@ -502,3 +502,17 @@ cohorts  = ["home", "dreamlab", "minimoonoir", "private", "members"]
 # ─── Operator custody tier ───────────────────────────────────────────────────
 [custody]
 operator = "tier-2"   # CF Workers Secrets — DreamLab deployment uses Cloudflare
+
+[[ingress]]
+label = "preview-worker"
+pubkey = "9f90417c121697a19cc9193c7f56690db45f27e6c0a20365b30b11115cb4b5e8"
+role = "primary"
+description = "Receives encrypted metadata replies from the VPS fetcher."
+authorised_by = "6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a"
+
+[[ingress]]
+label = "preview-fetcher"
+pubkey = "c544f1ef14833001572cffb1bb0ad20fa6082a4c629c02c14c8c389d92bf3128"
+role = "primary"
+description = "Receives encrypted URL requests from the preview Worker."
+authorised_by = "6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a"

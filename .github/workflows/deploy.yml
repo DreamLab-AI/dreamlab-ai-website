@@ -136,7 +136,7 @@ env:
   # in docs/architecture/kit-compatibility-record.md, which pin-parity verifies
   # against this exact SHA. Never restate the kit version or release notes here;
   # the prose rots on every repin (beta.9 / rc11 / beta.14 all went stale).
-  KIT_REF: 'da7bd996a5689929484d8637f3304a04d4437b11'
+  KIT_REF: 'a7e6b3a06ddd178d2c64f593e5f6558e2114bab2'
 
 jobs:
   gate:
@@ -317,14 +317,10 @@ jobs:
           # operator can tell whether a deployed build contains a given fix.
           BUILD_HASH="${GITHUB_SHA:0:7}"
           BUILD_VERSION="$(date -u +%Y.%m.%d)"
-          # Link-card allow-list for encrypted zones (kit ADR-2016, 2026-11-30):
-          # read from dreamlab.toml [preview].allowed_hosts, the list the preview
-          # worker enforces (CI checks preview-worker.wrangler.toml against it).
-          # The client sends an encrypted post's link to the worker only when its
-          # site is on this list; without it encrypted zones show no cards.
+          # Direct Worker fetches use the site list. Other public sites use the VPS.
           PREVIEW_ALLOWED_HOSTS="$(python3 -c 'import tomllib; print(", ".join(tomllib.load(open("forum-config/dreamlab.toml", "rb"))["preview"]["allowed_hosts"]))')"
           [[ "$PREVIEW_ALLOWED_HOSTS" =~ ^[a-z0-9.,\ -]+$ ]] || { echo "::error::unexpected characters in [preview].allowed_hosts"; exit 1; }
-          ENV_SCRIPT='<script>window.__ENV__={BBS_PWA_ENABLED:"true",BRAND_LABEL:"Community",FORUM_NAME:"Community Forums",VITE_RELAY_URL:"'"$VITE_RELAY_URL"'",VITE_AUTH_API_URL:"'"$VITE_AUTH_API_URL"'",VITE_POD_API_URL:"'"$VITE_POD_API_URL"'",VITE_SEARCH_API_URL:"'"$VITE_SEARCH_API_URL"'",VITE_LINK_PREVIEW_API_URL:"'"$VITE_LINK_PREVIEW_API_URL"'",PREVIEW_ALLOWED_HOSTS:"'"$PREVIEW_ALLOWED_HOSTS"'",SEARCH_PUBLISHERS:"5ec4b75971fd029374e321b581850606071f64ae06df838d80c80808e3059b07,bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a452",DEVICE_KEYS_ENABLED:"false",VITE_RELAY_EPOCH:"v2-2026-11",SIDESTR_WALLET:"'"$SIDESTR_WALLET"'",SIDESTR_CHAINS:'"$SIDESTR_CHAINS_JSON"',BUILD_VERSION:"'"$BUILD_VERSION"'",BUILD_HASH:"'"$BUILD_HASH"'",ENCRYPTION_ENABLED:"'"$ENCRYPTION_ENABLED"'",ZONE_CONFIG:'"$ZONE_CONFIG_JSON"',POKER:"'"$POKER"'",POKER_CONFIG:'"$POKER_CONFIG_JSON"'};</script>'
+          ENV_SCRIPT='<script>window.__ENV__={PREVIEW_PUBLIC_SITES:"true",BBS_PWA_ENABLED:"true",BRAND_LABEL:"Community",FORUM_NAME:"Community Forums",VITE_RELAY_URL:"'"$VITE_RELAY_URL"'",VITE_AUTH_API_URL:"'"$VITE_AUTH_API_URL"'",VITE_POD_API_URL:"'"$VITE_POD_API_URL"'",VITE_SEARCH_API_URL:"'"$VITE_SEARCH_API_URL"'",VITE_LINK_PREVIEW_API_URL:"'"$VITE_LINK_PREVIEW_API_URL"'",PREVIEW_ALLOWED_HOSTS:"'"$PREVIEW_ALLOWED_HOSTS"'",SEARCH_PUBLISHERS:"5ec4b75971fd029374e321b581850606071f64ae06df838d80c80808e3059b07,bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a452",DEVICE_KEYS_ENABLED:"false",VITE_RELAY_EPOCH:"v2-2026-11",SIDESTR_WALLET:"'"$SIDESTR_WALLET"'",SIDESTR_CHAINS:'"$SIDESTR_CHAINS_JSON"',BUILD_VERSION:"'"$BUILD_VERSION"'",BUILD_HASH:"'"$BUILD_HASH"'",ENCRYPTION_ENABLED:"'"$ENCRYPTION_ENABLED"'",ZONE_CONFIG:'"$ZONE_CONFIG_JSON"',POKER:"'"$POKER"'",POKER_CONFIG:'"$POKER_CONFIG_JSON"'};</script>'
           sed -i "s|</head>|${ENV_SCRIPT}</head>|" dist/community/index.html
           echo "Injected window.__ENV__ into forum index.html (build $BUILD_VERSION $BUILD_HASH)"
           # SPA deep-link pickup for the forum: a hard load of /community/login hits
