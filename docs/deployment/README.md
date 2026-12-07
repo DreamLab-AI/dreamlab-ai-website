@@ -180,6 +180,8 @@ All workers are Rust, compiled to `wasm32-unknown-unknown` via `worker-build --r
 | relay-worker | `nostr-bbs-relay-worker` | D1 + Durable Objects | `dreamlab-nostr-relay` | `relay.dreamlab-ai.com` |
 | search-worker | `nostr-bbs-search-worker` | R2 + KV + D1 + Workers AI | `dreamlab-search-api` | `search.dreamlab-ai.com` |
 
+
+The preview Worker can hand hard-to-fetch links to an isolated fetcher on the VPS over the public relay; see [forum-preview-fetcher.md](forum-preview-fetcher.md).
 ---
 
 ## Environments
