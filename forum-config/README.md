@@ -148,6 +148,14 @@ Feature flags live in `dreamlab.toml` under `[features]`:
 | `dms` | `true` | NIP-59 encrypted direct messages |
 | `governance` | `true` | Agent Control Surface dashboard at `/governance` (kinds 31400-31405) |
 
+## Link previews
+
+The browser requests cards from `dreamlab-link-preview-v2`. The Worker caches them and fetches rich previews directly for hosts in `[preview].allowed_hosts`. For other public sites it sends the URL to the DreamLab VPS fetcher in a NIP-59 encrypted request over the forum relay. The fetcher returns the page title, description and site name. Each request expires after 12 seconds.
+
+`PREVIEW_PUBLIC_SITES` enables this path for links in encrypted threads. Opening an older thread can therefore send a previously posted URL to DreamLab’s preview service. The relay carries the URL and reply inside encrypted messages. The browser does not need to regenerate posts.
+
+The two `[[ingress]]` entries admit messages addressed to the preview services. The VPS process uses a dedicated service identity and makes outbound connections. Stratum node keys and administrator credentials are outside this path. To check the service, request a card for a public HTML page outside the direct-fetch list and verify its title in the forum. A successful relay subscription alone does not verify that the fetcher has answered.
+
 ## Governance configuration
 
 The `[governance]` section in `dreamlab.toml` controls the Agent Control Surface:
