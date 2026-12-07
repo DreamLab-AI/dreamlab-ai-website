@@ -45,7 +45,15 @@ fn toml_declares_the_site_and_operator_recipients() {
         Some(IngressRole::Primary),
         "operator's own key for the heating-watch alerts"
     );
-    assert_eq!(cfg.ingress.len(), 4, "no undeclared recipient");
+    assert_eq!(
+        by("9f90417c121697a19cc9193c7f56690db45f27e6c0a20365b30b11115cb4b5e8").map(|e| e.role),
+        Some(IngressRole::Primary)
+    );
+    assert_eq!(
+        by("c544f1ef14833001572cffb1bb0ad20fa6082a4c629c02c14c8c389d92bf3128").map(|e| e.role),
+        Some(IngressRole::Primary)
+    );
+    assert_eq!(cfg.ingress.len(), 6, "no undeclared recipient");
 }
 
 #[test]
