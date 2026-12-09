@@ -107,20 +107,19 @@ comment and CI assertion rather than the handler code.
 Two pin mechanisms coexist:
 
 - **Config crates** are consumed from crates.io with an **exact** version pin, not a git
-  rev: `nostr-bbs-{core,config,mesh,rate-limit} = "=1.0.0-beta.20"`
+  rev: `nostr-bbs-{core,config,mesh,rate-limit} = "=1.0.0-beta.21"`
   (`forum-config/Cargo.toml`, `forum-config/Cargo.lock`). The pin guard
   (`scripts/lib/pin-parity.mjs`) demands **one** version across all four, equal to
   `CANONICAL_KIT_VERSION`, and each crate's registry checksum recorded in
   `docs/architecture/kit-compatibility-record.md`; a crate released alone (core's
   ER-22 beta.16) means the other three are republished to match. The kit's
-  1.0.0-beta.20 release (2026-11-22) published all four together.
+  1.0.0-beta.21 release (2026-12-09) published all four together.
 - **Client + workers** are built by cloning the kit repo at a pinned **git SHA**
-  `KIT_REF = fd31193090a29471972bd408e07a7e5b8654f087`, present identically in
+  `KIT_REF = 89385957b21a395e3348513855e4cc1fa4b2abec`, present identically in
   `deploy.yml`, `workers-deploy.yml` and `rust-ci.yml`, and recorded as
-  `CANONICAL_KIT_SHA` in the compatibility record. As of 2026-11-22 it is kit
-  `main` tagged `v1.0.0-beta.21-rc.3`: the 1.0.0-beta.20 release plus relay and
-  client fixes whose library crates are unchanged, so the SHA runs ahead of the
-  published crate version until the kit's next release. The compatibility record
+  `CANONICAL_KIT_SHA` in the compatibility record. As of 2026-12-09 it is the
+  kit's `v1.0.0-beta.21` release tag, so the SHA and the published crate
+  version agree. The compatibility record
   is the running history of every pin and what it brought; this paragraph is a
   snapshot.
 
@@ -153,12 +152,12 @@ token. Deployment publishers use full commit SHAs; checkout, Node setup and cach
   generated" (`deploy.yml:56`). Only the O3 fail-closed KV guard shipped; the
   O1/O2 single-source generator is deferred. Any pubkey/zone rotation is a
   multi-location manual change.
-- **Native pod tier advertised but unreachable.** `[native_pod] enabled = true`
-  points at `pods-native.dreamlab-ai.com`, which has no DNS record, so the Pod
-  Browser's mesh card reports the server as unreachable (observed 2026-11-22).
-  Parked by the owner; the two ways to close it are in ADR-2002. The card is
-  shown because the `NATIVE_POD_URL` build secret is set, not because of the
-  `enabled` flag.
+- **Native pod tier removed (2026-12-09).** Kit 1.0.0-beta.21 (ADR-2045) deleted
+  the native tier that pointed at the never-resolving `pods-native.dreamlab-ai.com`.
+  `[stratum]` in `dreamlab.toml` now names the Stratum node
+  (`https://stratum.dreamlab-ai.com`) for private member storage; the browser
+  calls it directly, and it works only once the node lists this site's origin in
+  its browser origins.
 - **Branded worker domains undeployed.** The end-state DNS
   (`relay./api./pods./…dreamlab-ai.com`) does not resolve; the build points at
   `workers.dev` hosts as the shipped reality (`deploy.yml:41-52`).

@@ -223,12 +223,10 @@ Local Workers use `wrangler dev` which simulates D1, KV, R2, and Durable Objects
 |--------|---------|-------|
 | `PRF_SERVER_SECRET` | auth-worker | **Operator-generated** — `openssl rand -hex 32`. Server-side salt for WebAuthn PRF→HKDF. Unset ⇒ register/login 500. Deploy is blocked if absent (see [Cloudflare Workers › Operator-Provided Values](CLOUDFLARE_WORKERS.md#operator-provided-values)). |
 | `ADMIN_PUBKEYS` | auth-worker | Comma-separated admin hex pubkeys (static admin set; deploy-gated). The relay's admin authority is D1 `whitelist.is_admin`; the search-worker carries its own `ADMIN_PUBKEYS` as a plaintext `[vars]` value. |
-| `NATIVE_POD_URL` | auth-worker | `https://pods-native.dreamlab-ai.com` (native pod tier; also present as a `[vars]` value — the secret wins when both are set) |
-| `NATIVE_POD_ADMIN_KEY` | auth-worker | PSK matching the native server's `SOLID_ADMIN_KEY` for `/_admin/provision` (deploy-gated) |
 
 Non-secret configuration (`RP_ID`, `RP_NAME`, `EXPECTED_ORIGIN`, `POD_BASE_URL`, `ALLOWED_ORIGIN`/`ALLOWED_ORIGINS`, `ZONE_CONFIG`) ships as plaintext `[vars]` in `forum-config/deploy/*.wrangler.toml`, not as CF secrets.
 
-`NATIVE_POD_URL` is also consumed at WASM compile time (`option_env!`) so the native pod UI compiles out when absent. The [`set-worker-secrets.yml`](../../.github/workflows/set-worker-secrets.yml) workflow pushes both values to the CF Worker in one shot. Full runbook: [Native Pod Mesh](NATIVE_POD_MESH.md).
+`NATIVE_POD_URL` and `NATIVE_POD_ADMIN_KEY` are retired with the native pod tier (kit 1.0.0-beta.21, ADR-2045): nothing reads them, and a value already set on the auth worker or as a GitHub secret must be deleted by hand. Private member storage is on the Stratum node named by `[stratum]` in `forum-config/dreamlab.toml`; no Worker secret is involved.
 
 ---
 

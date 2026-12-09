@@ -7,7 +7,7 @@ generic `nostr-bbs-*` kit crates living in the `nostr-rust-forum` repo.
 
 | Path                                | Purpose                                                              |
 |-------------------------------------|----------------------------------------------------------------------|
-| `Cargo.toml`                        | Exact crates.io pins on `nostr-bbs-{core,config,mesh,rate-limit}` (`=1.0.0-beta.20`); the kit commit the workers and clients build from is `KIT_REF` in the workflows |
+| `Cargo.toml`                        | Exact crates.io pins on `nostr-bbs-{core,config,mesh,rate-limit}` (`=1.0.0-beta.21`); the kit commit the workers and clients build from is `KIT_REF` in the workflows |
 | `dreamlab.toml`                     | Operator-supplied config consumed by `nostr_bbs_config::load_from_*` |
 | `src/branding.rs`                   | DreamLab `BrandingConfig` populator (theme, logos, copy, zones)      |
 | `src/workers.rs`                    | Per-worker entry shims + rate-limit wiring (overlay applied at the wrangler routing level — there is no kit `dispatch` API; see the module doc comment) |

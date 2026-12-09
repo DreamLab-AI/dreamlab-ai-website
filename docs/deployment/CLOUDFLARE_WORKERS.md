@@ -209,7 +209,7 @@ new_sqlite_classes = ["NostrRelayDO"]
 ## Secrets Management
 
 Non-secret configuration (`RP_ID`, `RP_NAME`, `EXPECTED_ORIGIN`, `POD_BASE_URL`,
-`ALLOWED_ORIGIN`/`ALLOWED_ORIGINS`, `ZONE_CONFIG`, `NATIVE_POD_URL`) ships as
+`ALLOWED_ORIGIN`/`ALLOWED_ORIGINS`, `ZONE_CONFIG`) ships as
 plaintext `[vars]` in `forum-config/deploy/*.wrangler.toml` — do NOT push those
 as secrets. Only true secret material is set via `wrangler secret put`:
 
@@ -222,19 +222,16 @@ echo "<admin-pubkey[,admin-pubkey...]>" | wrangler secret put ADMIN_PUBKEYS --na
 # register/login return HTTP 500 at request time. Generate a fresh 32-byte
 # value and set it before the first deploy:
 openssl rand -hex 32 | wrangler secret put PRF_SERVER_SECRET --name dreamlab-auth-api
-
-# REQUIRED when [native_pod] is enabled — PSK matching the native server's
-# SOLID_ADMIN_KEY for /_admin/provision:
-echo "<psk>" | wrangler secret put NATIVE_POD_ADMIN_KEY --name dreamlab-auth-api
 ```
 
 The `workers-deploy.yml` pipeline blocks the auth-worker deploy if
-`PRF_SERVER_SECRET`, `ADMIN_PUBKEYS`, or `NATIVE_POD_ADMIN_KEY` is absent.
+`PRF_SERVER_SECRET` or `ADMIN_PUBKEYS` is absent.
 The relay-worker takes no `ADMIN_PUBKEYS` secret — its admin authority is the
 D1 `whitelist.is_admin` column. The search-worker's `ADMIN_PUBKEYS` is a
 plaintext `[vars]` value in `search-worker.wrangler.toml`.
-The [`set-worker-secrets.yml`](../../.github/workflows/set-worker-secrets.yml)
-workflow pushes the native-pod values in one shot.
+`NATIVE_POD_ADMIN_KEY` / `NATIVE_POD_URL` are retired with the native pod tier
+(kit 1.0.0-beta.21, ADR-2045); delete them from the auth worker if still set
+(`wrangler secret delete NATIVE_POD_ADMIN_KEY --name dreamlab-auth-api-v2`).
 
 ---
 
@@ -259,7 +256,7 @@ errors instead of request-time 500s:
    manifests.
 2. The `workers-deploy.yml` "Validate required auth-worker secrets are set"
    step runs `wrangler secret list` before `wrangler deploy` and blocks the
-   deploy if `PRF_SERVER_SECRET`, `ADMIN_PUBKEYS`, or `NATIVE_POD_ADMIN_KEY` is absent. Deploy pipelines
+   deploy if `PRF_SERVER_SECRET` or `ADMIN_PUBKEYS` is absent. Deploy pipelines
    can also call `deploy_config::validate_required_secrets()` directly.
 
 ---

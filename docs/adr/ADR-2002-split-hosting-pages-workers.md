@@ -167,3 +167,9 @@ the first line of the error, not the whole stack trace.
 
 This note records a gap between configuration and deployment. It does not change
 the Decision or `verified_commit` above.
+
+*Closed 2026-12-09 by removal.* Kit 1.0.0-beta.21 (ADR-2045) deleted the native
+tier: the `[native_pod]` section, the auth-worker provision route and the client's
+native card. The site's repin to that release removes `[native_pod]` and the
+`NATIVE_POD_*` handling from the workflows, and adds `[stratum]` (private member
+storage on a Stratum node, called directly by the browser).
