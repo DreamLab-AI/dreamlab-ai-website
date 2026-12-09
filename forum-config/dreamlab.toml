@@ -233,24 +233,18 @@ auto_init      = true                   # informational; takes effect when enabl
 default_branch = "main"                 # pinned per JSS #471
 clone_url_base = "https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev"  # surfaces in forum-client
 
-# ─── Native pod server (agentbox tier, solid-pod-rs =0.5.0-alpha.4) ─────────
-# When enabled, the forum pod browser shows a SECOND pod card for the native
-# agentbox server alongside the CF Workers pod. The native server has full git
-# support (GitPanel + AppManifestPanel). Exposed via Cloudflare Tunnel.
-#
-# admin_provision_url: CF auth-worker calls this to provision a pod on the
-# native server. The native server validates via X-Pod-Admin-Key (PSK).
-# Match NATIVE_POD_ADMIN_KEY in the auth-worker CF secret with SOLID_ADMIN_KEY
-# in the agentbox .env.
-#
-# allowlist_cohorts: only users in these cohorts see the native pod card.
-# Empty list = all authenticated users.
-[native_pod]
-enabled              = true
-base_url             = "https://pods-native.dreamlab-ai.com"
-allowlist_cohorts    = ["zone2", "zone3", "zone4"]
-git_enabled          = true
-admin_provision_url  = "https://pods-native.dreamlab-ai.com/_admin/provision"
+# ─── Private member storage on a Stratum node (ADR-2045, kit 1.0.0-beta.21) ──
+# Replaces the native pod tier ([native_pod], removed from the kit). When set,
+# signed-in members see a "Private storage" card on /community/pod and can join
+# the node with an invitation from its operator or a forum steward. No Worker
+# and no secret take part: every request is signed by the member's own key in
+# the browser, so the node must list this site's origin(s) in its browser
+# origins. deploy.yml runs the kit's `forum-env` on this file and injects the
+# pair as window.__ENV__.STRATUM_ORIGIN / STRATUM_NODE (never typed twice).
+# Set both keys or neither.
+[stratum]
+origin = "https://stratum.dreamlab-ai.com"
+node   = "did:nostr:ff11fa4f5fa3778328027546ca74581212d3a90fe5cd2144921ba1317ea8b912"
 
 # ─── Agent Governance (kinds 31400-31405) ────────────────────────────────────
 # Pre-registered agent pubkeys authorised to publish governance control panels.

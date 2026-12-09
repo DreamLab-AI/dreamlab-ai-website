@@ -153,9 +153,10 @@ Solid pods are provisioned Worker-native on Cloudflare R2; private keys are
 generated on-device and never written to R2 (`dreamlab.toml` `[provision]`,
 `keys_at_signup = false`). NIP-05 resolution is `federated` — D1 cache first,
 pod `/.well-known/nostr.json` on miss (`dreamlab.toml:206-208`). A second
-native-pod backend (agentbox tier, git-enabled) is advertised to `zone2/3/4`
-cohorts via `[native_pod]` (`dreamlab.toml:253`). As of 2026-11-22 it is
-advertised but not reachable: its host has no DNS record (open item in ADR-2002).
+backend, private member storage on the Stratum node, is configured by
+`[stratum]` in `dreamlab.toml` (kit ADR-2045, from 2026-12-09; it replaced the
+native-pod tier). The node, not forum cohorts, decides membership, and the browser
+signs every request with the member's own key.
 
 ## Known divergences & open items
 

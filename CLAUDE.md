@@ -229,7 +229,11 @@ addressed to the ephemeral session key). Must stay a subset of the agent's
 
 The `/community/` forum and the upstream Rust ASCII BBS read `VITE_RELAY_URL`
 (and the other API URLs) at runtime from `window.__ENV__`. Keep this list in sync
-with `deploy.yml` `[env]`.
+with `deploy.yml` `[env]`. The forum's `STRATUM_ORIGIN` / `STRATUM_NODE` (private
+member storage on the Stratum node, kit ADR-2045) are the exception: they are not
+typed in `deploy.yml`. The kit's `forum-env` command prints them from
+`forum-config/dreamlab.toml` `[stratum]`, and `deploy.yml` injects that output
+after the site's own `window.__ENV__` script.
 
 Workers use `forum-config/deploy/*.wrangler.toml` bindings (D1, KV, R2, DO) —
 no `.env` files. The forum client receives runtime config via
@@ -258,7 +262,7 @@ commit, or client/worker/test skew ships:
 
 `forum-config/Cargo.toml` no longer pins the kit by `rev`: it links the four
 library crates (`nostr-bbs-core`, `-config`, `-mesh`, `-rate-limit`) from
-crates.io at an exact version (`=1.0.0-beta.20`). The workers and clients
+crates.io at an exact version (`=1.0.0-beta.21`). The workers and clients
 build from kit source at `KIT_REF`, so those versions move only when the kit
 publishes a release and the overlay is updated to it.
 

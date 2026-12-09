@@ -1,5 +1,14 @@
 # Native Pod Mesh — Operator Runbook
 
+> **Superseded 2026-12-09.** Kit 1.0.0-beta.21 (ADR-2045) removed the native pod
+> tier: the `[native_pod]` section, the auth-worker provision route and the
+> forum's native card are gone, and this site no longer configures them. Private
+> member storage is on the Stratum node named by `[stratum]` in
+> `forum-config/dreamlab.toml`. Kept as history; do not follow the steps below.
+> Clean-up still owed: delete `NATIVE_POD_ADMIN_KEY` (and `NATIVE_POD_URL`) from
+> the auth worker and from the GitHub secrets, and revoke `SOLID_ADMIN_KEY` on any
+> native pod server that accepted it.
+
 **Last updated:** 2026-05-17 | [Back to Documentation Index](../README.md)
 
 > **Status, 2026-11-22: not live.** `pods-native.dreamlab-ai.com` has no DNS

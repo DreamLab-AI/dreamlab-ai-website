@@ -136,7 +136,7 @@ env:
   # in docs/architecture/kit-compatibility-record.md, which pin-parity verifies
   # against this exact SHA. Never restate the kit version or release notes here;
   # the prose rots on every repin (beta.9 / rc11 / beta.14 all went stale).
-  KIT_REF: '11e7ba2c899ecd46caa3da88cf04e91fc7e4cc99'
+  KIT_REF: '89385957b21a395e3348513855e4cc1fa4b2abec'
 
 jobs:
   gate:
@@ -254,7 +254,6 @@ jobs:
         working-directory: kit/crates/nostr-bbs-forum-client
         run: trunk build --release --public-url /community/
         env:
-          NATIVE_POD_URL: ${{ secrets.NATIVE_POD_URL }}
           # Bakes the real RP domain into NIP-05 handles (was hardcoded
           # "example.test"). Used by signup.rs, onboarding_modal.rs, profile_cache.rs.
           NOSTR_BBS_NIP05_DOMAIN: 'dreamlab-ai.com'
@@ -335,6 +334,38 @@ jobs:
             sed -i "s/__SW_BUILD__/${BUILD_HASH}/g" dist/community/sw.js
             echo "Stamped sw.js cache version: ${BUILD_HASH}"
           fi
+
+      # Private member storage on the Stratum node (kit ADR-2045). The kit's
+      # `forum-env` command validates forum-config/dreamlab.toml and prints its
+      # [stratum] pair (STRATUM_ORIGIN, STRATUM_NODE) as a <script> that MERGES
+      # into window.__ENV__ (kit SETUP.md, "Stratum node at runtime"), so the
+      # values are never typed a second time here. It must land AFTER the
+      # ENV_SCRIPT above, which assigns window.__ENV__ outright. It exits 1 and
+      # prints nothing if dreamlab.toml does not validate, which fails the deploy.
+      # Only the forum client reads the pair; the BBS does not. The values are
+      # public (an origin and a node DID): no secret is involved.
+      - name: Inject [stratum] into forum window.__ENV__ (kit forum-env)
+        run: |
+          set -euo pipefail
+          STRATUM_SCRIPT="$(cd kit && cargo run --locked --quiet -p nostr-bbs-config --bin forum-env -- "${GITHUB_WORKSPACE}/forum-config/dreamlab.toml" --script)"
+          case "$STRATUM_SCRIPT" in
+            '<script>window.__ENV__=Object.assign(window.__ENV__||{},'*'</script>') ;;
+            *) echo "::error::unexpected forum-env output"; exit 1 ;;
+          esac
+          # python, not sed: the script contains '|' and '&', both special in a
+          # sed s||| replacement.
+          STRATUM_SCRIPT="$STRATUM_SCRIPT" python3 - dist/community/index.html <<'PY'
+          import os, sys
+          path = sys.argv[1]
+          html = open(path, encoding="utf-8").read()
+          script = os.environ["STRATUM_SCRIPT"]
+          if html.count("</head>") != 1 or html.find("window.__ENV__={") < 0:
+              sys.exit("::error::forum index.html: expected one </head> after the ENV_SCRIPT")
+          html = html.replace("</head>", script + "</head>", 1)
+          assert html.find("window.__ENV__={") < html.find(script)
+          open(path, "w", encoding="utf-8").write(html)
+          PY
+          echo "Injected forum-env output: ${STRATUM_SCRIPT}"
 
       # Operator rebrand (kept out of the shared kit). The forum is presented as
       # "Community Forums" (issue #21: umbrella brand "Community", sections

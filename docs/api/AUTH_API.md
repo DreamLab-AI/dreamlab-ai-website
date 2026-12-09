@@ -335,10 +335,8 @@ CREATE INDEX idx_credentials_cred_id ON webauthn_credentials(credential_id);
 | `RP_ID` | [vars] | `dreamlab-ai.com` |
 | `RP_NAME` | [vars] | `DreamLab Community` |
 | `EXPECTED_ORIGIN` | [vars] | `https://dreamlab-ai.com` |
-| `NATIVE_POD_URL` | [vars] | `https://pods-native.dreamlab-ai.com` (native pod provisioning base) |
 | `PRF_SERVER_SECRET` | Secret | WebAuthn PRF salt derivation (deploy-gated) |
 | `ADMIN_PUBKEYS` | Secret | Comma-separated admin hex pubkeys (static admin set) |
-| `NATIVE_POD_ADMIN_KEY` | Secret | PSK for native pod provisioning (deploy-gated) |
 
 Source: `forum-config/deploy/auth-worker.wrangler.toml`, `.github/workflows/workers-deploy.yml` (secret validation step).
 
