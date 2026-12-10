@@ -279,6 +279,19 @@ These require operator access to live infrastructure or to secret material and
 
 ---
 
+## Pod profile-card layout (kit 1.0.0-beta.22, 2026-12-10)
+
+New member pods get a JSON-LD WebID card at `profile/card.jsonld`; existing pods
+keep `profile/card` and their `…/profile/card#me` WebID. The layout is recorded in
+the nullable `quota_usage.profile_layout` column of the auth D1 database
+(`NULL` = legacy, `jsonld` = JSON-LD). Before this deploy the layout backfill was
+applied by hand to the auth database (22 rows added; all 102 pods recorded with
+the original layout) and the column was added by hand. This deployment does not
+use wrangler's D1 migration tracking (no `d1_migrations` table), so kit migration
+`0006` has nothing to mark applied and `wrangler d1 migrations apply` is not part
+of the deploy. No wrangler binding, var or secret changed. See
+[`kit-compatibility-record.md`](../architecture/kit-compatibility-record.md).
+
 ## DNS Routes
 
 > **Planned end-state — not provisioned.** These branded routes do not exist in DNS (verified 2026-06-09); live traffic uses `https://<worker>.solitary-paper-764d.workers.dev`.

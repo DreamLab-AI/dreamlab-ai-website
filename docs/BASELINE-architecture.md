@@ -107,18 +107,18 @@ comment and CI assertion rather than the handler code.
 Two pin mechanisms coexist:
 
 - **Config crates** are consumed from crates.io with an **exact** version pin, not a git
-  rev: `nostr-bbs-{core,config,mesh,rate-limit} = "=1.0.0-beta.21"`
+  rev: `nostr-bbs-{core,config,mesh,rate-limit} = "=1.0.0-beta.22"`
   (`forum-config/Cargo.toml`, `forum-config/Cargo.lock`). The pin guard
   (`scripts/lib/pin-parity.mjs`) demands **one** version across all four, equal to
   `CANONICAL_KIT_VERSION`, and each crate's registry checksum recorded in
   `docs/architecture/kit-compatibility-record.md`; a crate released alone (core's
   ER-22 beta.16) means the other three are republished to match. The kit's
-  1.0.0-beta.21 release (2026-12-09) published all four together.
+  1.0.0-beta.22 release (2026-12-10) published all four together.
 - **Client + workers** are built by cloning the kit repo at a pinned **git SHA**
-  `KIT_REF = 89385957b21a395e3348513855e4cc1fa4b2abec`, present identically in
+  `KIT_REF = 3307b8df61ee39a1019bf41d101f96ca461856aa`, present identically in
   `deploy.yml`, `workers-deploy.yml` and `rust-ci.yml`, and recorded as
-  `CANONICAL_KIT_SHA` in the compatibility record. As of 2026-12-09 it is the
-  kit's `v1.0.0-beta.21` release tag, so the SHA and the published crate
+  `CANONICAL_KIT_SHA` in the compatibility record. As of 2026-12-10 it is the
+  kit's `v1.0.0-beta.22` release tag, so the SHA and the published crate
   version agree. The compatibility record
   is the running history of every pin and what it brought; this paragraph is a
   snapshot.
