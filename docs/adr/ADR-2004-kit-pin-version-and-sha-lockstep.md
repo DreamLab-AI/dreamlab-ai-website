@@ -127,12 +127,12 @@ The Decision above quotes the pins as they stood when it was verified
 (`1.0.0-beta.9`, `a754468`). The rule is unchanged; the values and the pin sites
 have moved:
 
-- **Version pin:** `nostr-bbs-{core,config,mesh,rate-limit} = "=1.0.0-beta.21"`, an
-  exact requirement, from crates.io. The kit published all four at 1.0.0-beta.21
-  on 2026-12-09 from its tag `v1.0.0-beta.21`. `forum-config/Cargo.toml` carries no
+- **Version pin:** `nostr-bbs-{core,config,mesh,rate-limit} = "=1.0.0-beta.22"`, an
+  exact requirement, from crates.io. The kit published all four at 1.0.0-beta.22
+  on 2026-12-10 from its tag `v1.0.0-beta.22`. `forum-config/Cargo.toml` carries no
   git `rev` pin.
-- **SHA pin:** `KIT_REF = 89385957b21a395e3348513855e4cc1fa4b2abec` (kit `main`, tag
-  `v1.0.0-beta.21`), held identically in `deploy.yml`, `workers-deploy.yml`
+- **SHA pin:** `KIT_REF = 3307b8df61ee39a1019bf41d101f96ca461856aa` (kit `main`, tag
+  `v1.0.0-beta.22`), held identically in `deploy.yml`, `workers-deploy.yml`
   and `rust-ci.yml`.
 - **Fourth site:** `CANONICAL_KIT_SHA` (with `CANONICAL_KIT_VERSION` and the
   `RESOLVED` registry checksums) in `docs/architecture/kit-compatibility-record.md`,

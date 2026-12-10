@@ -244,7 +244,7 @@ clone_url_base = "https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev"  
 # Set both keys or neither.
 [stratum]
 origin = "https://stratum.dreamlab-ai.com"
-node   = "did:nostr:ff11fa4f5fa3778328027546ca74581212d3a90fe5cd2144921ba1317ea8b912"
+node   = "did:nostr:b4e18cd89168d9e36f9f598cd67d7424959f2ac2dbd668fcf3098828e0056174"
 
 # ─── Agent Governance (kinds 31400-31405) ────────────────────────────────────
 # Pre-registered agent pubkeys authorised to publish governance control panels.
