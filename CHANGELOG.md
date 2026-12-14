@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14 — Forum invitations, signup and member groups
+
+- Zone invites now queue encrypted key delivery through the issuing admin’s browser. The auth worker retries unfinished membership grants without consuming another use.
+- Signup offers a private sign-in link, then returns to the invitation.
+- Admins can expand linked keys and create reversible private groups without changing access. The members panel reuses its registration data.
+- The auth worker batches database setup and skips it for preflight requests. See [forum operations](forum-config/README.md#zone-invites-and-member-groups).
+
 ## 2026-11-26 — inbox-watch enquiry tag is local-only, unconditionally (audit C-1)
 
 - **Why:** the privacy page and contact notice promise that enquiry topic tagging "does not send your enquiry to a public AI service", but `scripts/lib/enquiry-topic.mjs` was local-only only when `DREAMLAB_JEV_TOPIC_LOCAL_ONLY=1`. With `DREAMLAB_JEV=1` and a vendor key or the agentbox proxy configured, up to 1,500 characters of decrypted enquiry text could leave the box.

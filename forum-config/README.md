@@ -335,3 +335,13 @@ operator overlay. The superseded planning documents (`PRD-012`, `ADR-084/085`)
 predate the current `013-039` ADR numbering and were never committed to this
 repo; the [gap-close edge PRD](../docs/prd/prd-gap-close-edge-v1.0.md) and
 [ADR-040](../docs/archive/adr/040-gap-close-edge-decisions.md) supersede them.
+
+## Zone invites and member groups
+
+Use **Admin → Members → Invites** and select **Minimoonoir** for a zone2 invitation. Share a single-use link privately. After the member signs in or creates an account and continues, check for both `zone2` and `minimoonoir` on their key. The private sign-in link belongs to the recipient alone. Never request a copy.
+
+The issuer must have the zone key. Local signers check accepted invites once a minute while online. Extension users can click **Send keys to invitees**. For older redemptions or an issuer missing the key, a key-holding admin can verify the key in **Admin → Encryption** and select **Approve & send key**.
+
+In **Active Users**, expand **Linked keys** before editing access. **Merge into user group** and **Remove from group** affect the admin list only. A matching name is insufficient evidence of a shared identity.
+
+Deploy the auth worker before the client. It adds `invite_fulfilment` and `admin_user_groups` at startup. For rollback restore the previous worker version and website kit pin together. Keep the two tables for retries and grouping history.
