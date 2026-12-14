@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 — Encrypted read progress
+
+- Forum and retro BBS sessions using the same key now share recent post alerts, topic progress and **Mark all read**. See [reading on multiple devices](forum-config/README.md#reading-on-multiple-devices).
+
 ## 2026-12-14 — Member list reliability and bulk grouping
 
 - The forum keeps failed whitelist loads visible and retries transient page errors. Admins can tick accounts and use **Merge selected** to group them privately in one operation.
