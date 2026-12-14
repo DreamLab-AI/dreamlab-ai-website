@@ -342,6 +342,9 @@ Use **Admin → Members → Invites** and select **Minimoonoir** for a zone2 inv
 
 The issuer must have the zone key. Local signers check accepted invites once a minute while online. Extension users can click **Send keys to invitees**. For older redemptions or an issuer missing the key, a key-holding admin can verify the key in **Admin → Encryption** and select **Approve & send key**.
 
-In **Active Users**, expand **Linked keys** before editing access. **Merge into user group** and **Remove from group** affect the admin list only. A matching name is insufficient evidence of a shared identity.
+In **Active Users**, tick the accounts, choose a **Primary account** and press **Merge selected**. An existing group keeps its primary account. Expand **Linked keys** to inspect individual accounts or **Remove from group** to undo a private link. Grouping only changes the admin list. Matching names do not link accounts or transfer access.
+
+If the member list fails, the panel keeps the last successful list visible. Use **Refresh** beside **Whitelisted Users**. The browser retries a transient page failure once. A persistent error shows the affected page and HTTP status when available.
+
 
 Deploy the auth worker before the client. It adds `invite_fulfilment` and `admin_user_groups` at startup. For rollback restore the previous worker version and website kit pin together. Keep the two tables for retries and grouping history.

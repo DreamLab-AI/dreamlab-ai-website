@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14 — Member list reliability and bulk grouping
+
+- The forum keeps failed whitelist loads visible and retries transient page errors. Admins can tick accounts and use **Merge selected** to group them privately in one operation.
+
 ## 2026-12-14 — Forum invitations, signup and member groups
 
 - Zone invites now queue encrypted key delivery through the issuing admin’s browser. The auth worker retries unfinished membership grants without consuming another use.
