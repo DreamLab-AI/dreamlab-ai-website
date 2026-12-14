@@ -336,6 +336,22 @@ predate the current `013-039` ADR numbering and were never committed to this
 repo; the [gap-close edge PRD](../docs/prd/prd-gap-close-edge-v1.0.md) and
 [ADR-040](../docs/archive/adr/040-gap-close-edge-decisions.md) supersede them.
 
+## Reading on multiple devices
+
+Sign in with the same Nostr key on both devices. Topic positions, recent
+post acknowledgements and **Mark all read** sync between the forum and the
+retro BBS. Opening a section list leaves its replies unread. Seeing an alert
+does not mark the post read. Allow a minute for ordinary local signers.
+An extension may prompt or take longer. A signer without NIP-44 keeps
+progress locally. Grouped keys remain separate identities.
+
+The kit uses a separate signed kind-30078 document with the application tag
+`nostr-bbs/read-state/v1`. Only the account can decrypt it. The relay can
+see the signer, time and approximate size. The active history covers up to
+seven days of recent post IDs, subject to the kit's size limit. Simultaneous
+sessions can still alert before either syncs. Web Push has separate delivery.
+Deploy both clients together. No worker or database changes are needed.
+
 ## Zone invites and member groups
 
 Use **Admin → Members → Invites** and select **Minimoonoir** for a zone2 invitation. Share a single-use link privately. After the member signs in or creates an account and continues, check for both `zone2` and `minimoonoir` on their key. The private sign-in link belongs to the recipient alone. Never request a copy.
