@@ -371,10 +371,15 @@ Deploy the relay from the pinned kit before the site. No migration is needed.
 The forum checks the relay capability before showing recent visitors below a
 section description. An older relay leaves the list hidden.
 
-Enable **Settings → Section privacy → Show my nickname in recent visitors**
-on the account and browser you want to share from. Open Minimoonoir → Rants
-or one of its topics. A different member with section access should see
-your nickname in Rants within a minute. You never see your own name.
-The list is voluntary, excludes unresolved profiles and expires visits
-after 30 minutes. A relay restart clears the in-memory list. See the
+New and existing signed-in members share visits by default. Open
+Minimoonoir → Rants or one of its topics. Another member with section
+access should see your nickname in Rants within a minute. Your own
+name and unresolved profiles are hidden.
+
+To opt out, untick **Settings → Section privacy → Show my nickname in recent visitors**
+for your account in each browser. This stops new visits being shared.
+Earlier visits expire within 30 minutes. The old opt-in list could not
+distinguish a previous refusal from an untouched setting. Anyone who
+turned it off previously needs to untick it again. Clearing browser data
+resets the preference. A relay restart clears the in-memory list. See the
 [kit documentation](https://github.com/DreamLab-AI/nostr-rust-forum/blob/main/docs/forum-access.md#recent-section-visitors).
