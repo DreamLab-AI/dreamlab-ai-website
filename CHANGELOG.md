@@ -2,7 +2,7 @@
 
 ## 2026-12-15 — Recent section visitors
 
-- Members can share their nickname under **Settings → Section privacy**. Section headers show recent visitors for 30 minutes. See [forum configuration](forum-config/README.md#recent-section-visitors).
+- Sharing is on by default. Members can opt out under **Settings → Section privacy**. Section headers show recent visitors for 30 minutes. See [forum configuration](forum-config/README.md#recent-section-visitors).
 
 ## 2026-12-14 — Encrypted read progress
 

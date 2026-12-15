@@ -39,7 +39,7 @@ env:
   # in docs/architecture/kit-compatibility-record.md, which pin-parity verifies
   # against this exact SHA. Never restate the kit version or release notes here;
   # the prose rots on every repin (beta.9 / rc11 / beta.14 all went stale).
-  KIT_REF: 'f6b79d1de6098ef63ddf455c421383017c8ea389'
+  KIT_REF: 'd3645497c66a372b13c93601d5b7ced415f7a19f'
 
 jobs:
   gate:
