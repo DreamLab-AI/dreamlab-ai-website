@@ -364,3 +364,17 @@ If the member list fails, the panel keeps the last successful list visible. Use 
 
 
 Deploy the auth worker before the client. It adds `invite_fulfilment` and `admin_user_groups` at startup. For rollback restore the previous worker version and website kit pin together. Keep the two tables for retries and grouping history.
+
+## Recent section visitors
+
+Deploy the relay from the pinned kit before the site. No migration is needed.
+The forum checks the relay capability before showing recent visitors below a
+section description. An older relay leaves the list hidden.
+
+Enable **Settings → Section privacy → Show my nickname in recent visitors**
+on the account and browser you want to share from. Open Minimoonoir → Rants
+or one of its topics. A different member with section access should see
+your nickname in Rants within a minute. You never see your own name.
+The list is voluntary, excludes unresolved profiles and expires visits
+after 30 minutes. A relay restart clears the in-memory list. See the
+[kit documentation](https://github.com/DreamLab-AI/nostr-rust-forum/blob/main/docs/forum-access.md#recent-section-visitors).
