@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 — Reversible topic merges
+
+- Admins can [merge topics](forum-config/README.md#merge-topics) within a section and undo the merge. Title suggestions are optional.
+
 ## 2026-12-15 — Recent section visitors
 
 - Sharing is on by default. Members can opt out under **Settings → Section privacy**. Section headers show recent visitors for 30 minutes. See [forum configuration](forum-config/README.md#recent-section-visitors).
