@@ -2,6 +2,8 @@
 
 ## 2026-12-16 — Reversible topic merges
 
+- Merged discussions show all opening posts and replies in date order.
+
 - Admins can [merge topics](forum-config/README.md#merge-topics) within a section and undo the merge. Title suggestions are optional.
 
 ## 2026-12-15 — Recent section visitors

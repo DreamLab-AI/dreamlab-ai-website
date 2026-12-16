@@ -389,8 +389,9 @@ resets the preference. A relay restart clears the in-memory list. See the
 Admins can open **Merge topics** in a forum section. Tick two to eight threads
 or use **Suggest duplicates** to select a pair with similar titles. Review the
 posts, choose the main topic and optionally supply a new heading. **Merge
-selected threads** keeps the chosen opening post first, then shows the other
-posts in date order. Old topic links open the combined discussion.
+selected threads** shows all posts in date order, including opening posts.
+The main topic supplies the URL, default title and destination for new replies.
+Existing merges use the same order. Old topic links open the combined discussion.
 
 **Undo merge** and **Confirm undo** restore the original listings. New replies
 stay on the main topic. Suggestions use titles in the browser and never merge
