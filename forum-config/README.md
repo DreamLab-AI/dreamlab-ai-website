@@ -383,3 +383,16 @@ distinguish a previous refusal from an untouched setting. Anyone who
 turned it off previously needs to untick it again. Clearing browser data
 resets the preference. A relay restart clears the in-memory list. See the
 [kit documentation](https://github.com/DreamLab-AI/nostr-rust-forum/blob/main/docs/forum-access.md#recent-section-visitors).
+
+## Merge topics
+
+Admins can open **Merge topics** in a forum section. Tick two to eight threads
+or use **Suggest duplicates** to select a pair with similar titles. Review the
+posts, choose the main topic and optionally supply a new heading. **Merge
+selected threads** keeps the chosen opening post first, then shows the other
+posts in date order. Old topic links open the combined discussion.
+
+**Undo merge** and **Confirm undo** restore the original listings. New replies
+stay on the main topic. Suggestions use titles in the browser and never merge
+anything automatically. Deploy the kit relay with `TOPIC-GROUPS` support before
+updating the client. No new site settings or database migrations are needed.
