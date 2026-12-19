@@ -136,7 +136,7 @@ env:
   # in docs/architecture/kit-compatibility-record.md, which pin-parity verifies
   # against this exact SHA. Never restate the kit version or release notes here;
   # the prose rots on every repin (beta.9 / rc11 / beta.14 all went stale).
-  KIT_REF: '4078cd10688f7592052c87994479615273e0107d'
+  KIT_REF: '8cd57019f803f44688a20e2f5373f288a8ca46fd'
 
 jobs:
   gate:
@@ -429,6 +429,25 @@ jobs:
           # the preview-worker base for the BBS ASCII image endpoint (/ascii).
           BBS_ENV='<script>window.__ENV__={BBS_PWA_ENABLED:"true",BRAND_LABEL:"Community",VITE_RELAY_URL:"'"$VITE_RELAY_URL"'",VITE_POD_API_URL:"'"$VITE_POD_API_URL"'",VITE_RELAY_EPOCH:"v2-2026-11",SEARCH_PUBLISHERS:"5ec4b75971fd029374e321b581850606071f64ae06df838d80c80808e3059b07,bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a452",DEVICE_KEYS_ENABLED:"false",SIDESTR_WALLET:"'"$SIDESTR_WALLET"'",SIDESTR_CHAINS:'"$SIDESTR_CHAINS_JSON"',THEME:"'"$BBS_THEME"'",NODE_NAME:"'"$BBS_NODE_NAME"'",TAGLINE:"'"$BBS_TAGLINE"'",LOCATION:"'"$BBS_LOCATION"'",BANNER_URL:"'"$BBS_BANNER_URL"'",LOGO_URL:"'"$BBS_LOGO_URL"'",FORUM_NAME:"Community Forums",RELAY_URL:"'"$VITE_RELAY_URL"'",POD_API:"'"$VITE_POD_API_URL"'",PREVIEW_API:"'"$VITE_LINK_PREVIEW_API_URL"'",SEARCH_API:"'"$VITE_SEARCH_API_URL"'",JARVIS_PUBKEY:"'"$VITE_JARVIS_PUBKEY"'",VITE_AUTH_API_URL:"'"$VITE_AUTH_API_URL"'",VITE_SEARCH_API_URL:"'"$VITE_SEARCH_API_URL"'",VITE_LINK_PREVIEW_API_URL:"'"$VITE_LINK_PREVIEW_API_URL"'",BUILD_VERSION:"'"$BUILD_VERSION"'",BUILD_HASH:"'"$BUILD_HASH"'",ENCRYPTION_ENABLED:"'"$ENCRYPTION_ENABLED"'",ZONE_CONFIG:'"$ZONE_CONFIG_JSON"',POKER:"'"$POKER"'",POKER_CONFIG:'"$POKER_CONFIG_JSON"'};</script>'
           sed -i "s|</head>|${BBS_ENV}</head>|" dist/community/bbs/index.html
+          # Merge [stratum] (STRATUM_ORIGIN, STRATUM_NODE, STRATUM_MESH_NODES,
+          # STRATUM_DELEGATED_PUBKEYS) into BBS window.__ENV__ too (kit ADR-2046)
+          # so delegated users can open #/stratum in the BBS PWA.
+          STRATUM_SCRIPT="$(cd kit && cargo run --locked --quiet -p nostr-bbs-config --bin forum-env -- "${GITHUB_WORKSPACE}/forum-config/dreamlab.toml" --script)"
+          case "$STRATUM_SCRIPT" in
+            '<script>window.__ENV__=Object.assign(window.__ENV__||{},'*'</script>') ;;
+            *) echo "::error::unexpected forum-env output for BBS"; exit 1 ;;
+          esac
+          STRATUM_SCRIPT="$STRATUM_SCRIPT" python3 - dist/community/bbs/index.html <<'PY'
+          import os, sys
+          path = sys.argv[1]
+          html = open(path, encoding="utf-8").read()
+          script = os.environ["STRATUM_SCRIPT"]
+          if html.count("</head>") != 1 or html.find("window.__ENV__={") < 0:
+              sys.exit("::error::bbs index.html: expected one </head> after BBS_ENV")
+          html = html.replace("</head>", script + "</head>", 1)
+          assert html.find("window.__ENV__={") < html.find(script)
+          open(path, "w", encoding="utf-8").write(html)
+          PY
           # The BBS routes with #/ hashes (ADR-2036), so every route is a hard load
           # of /community/bbs/ and needs no rewrite. Provide a 404 fallback too.
           cp dist/community/bbs/index.html dist/community/bbs/404.html
