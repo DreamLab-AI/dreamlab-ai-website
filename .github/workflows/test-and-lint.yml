@@ -103,9 +103,12 @@ jobs:
           VITE_JARVIS_PUBKEY: '1111111111111111111111111111111111111111111111111111111111111111'
 
       # ── Rust gates (forum-config overlay only) ──────────────────────────
-      # community-forum-rs/ has been frozen and its crates published to
-      # crates.io as nostr-bbs-* v3.0.0-rc4. The forum-config/ overlay
-      # package is the only Rust code that changes going forward.
+      # The forum kit (nostr-rust-forum) is not vendored here. forum-config/
+      # links its crates from crates.io at the exact versions pinned in
+      # forum-config/Cargo.toml (nostr-bbs-* =1.0.0-beta.23; the old 3.0.0-rc
+      # line is yanked), and the workflows check the kit out at KIT_REF for
+      # the worker builds. The forum-config/ overlay is the only Rust code
+      # in this repository.
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@0176485ebe2f605bde554dd99f804beeaf7db3e2 # 1.90.0
         with:
