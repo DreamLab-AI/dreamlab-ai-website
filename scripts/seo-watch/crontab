@@ -1,17 +1,26 @@
-# SEO & agent-searchability watch (website ADR-2010) — consumed by the agentbox
-# [program:seo-watch-cron] supercronic service. Editable live: supercronic
-# re-reads this file from the workspace mount; no image rebuild needed.
+# SEO & agent-searchability watch (website ADR-2010) — consumed by the residual
+# Agentbox container's [program:seo-watch-cron] supercronic service. Editable
+# live: supercronic re-reads this file from the workspace mount; no image
+# rebuild needed.
+#
+# Each line below is the one place its job's paths are set: the scripts have no
+# path defaults and exit 2 without them. The values are the residual Agentbox
+# paths the jobs have always used. Where these jobs run after the Agentbox
+# retirement is UNDECIDED (docs/deployment/README.md, "Operator-host jobs"); do
+# not repoint them without that decision.
 #
 # 05:40 UTC nightly: after the dream window (01:00–05:00), the forum backup
 # (03:10) and the diagram review (05:17), so the browser sidecar and the Z.AI
 # budget are not shared with another nightly job. flock makes an overlong run
 # skip the next slot rather than overlap it; timeout (90 min) bounds the whole
 # night: GLM at max reasoning effort alone may take up to 30 min.
-40 5 * * * mkdir -p /home/devuser/workspace/.agentbox/seo-watch && cd /home/devuser/workspace/dreamlab-ai-website && flock -n /home/devuser/workspace/.agentbox/seo-watch/.lock timeout 5400 node scripts/seo-watch/run.mjs nightly 2>&1
+40 5 * * * export SEO_WATCH_STATE_DIR=/home/devuser/workspace/.agentbox/seo-watch && mkdir -p "$SEO_WATCH_STATE_DIR" && cd /home/devuser/workspace/dreamlab-ai-website && flock -n "$SEO_WATCH_STATE_DIR/.lock" timeout 5400 node scripts/seo-watch/run.mjs nightly 2>&1
 
 # Inbox watch (contact form, email signup, Talk-to-AI chat → Nostr): 07:15 UTC,
 # after the seo-watch window, so the digest is waiting in Amethyst in the morning.
 # Reads the monitor-key copies of every submission, probes the relay round trip,
 # checks whitelist + deployed bundle, and DMs the operator only when there is
-# something new or something broken. State: .agentbox/inbox-watch/.
-15 7 * * * mkdir -p /home/devuser/workspace/.agentbox/inbox-watch && cd /home/devuser/workspace/dreamlab-ai-website && flock -n /home/devuser/workspace/.agentbox/inbox-watch/.lock timeout 300 node scripts/inbox-watch/run.mjs >> /home/devuser/workspace/.agentbox/inbox-watch/cron.log 2>&1
+# something new or something broken. State: $INBOX_WATCH_DIR. The operator
+# pubkey for the digest comes from the environment or the env files listed in
+# INBOX_WATCH_OPERATOR_ENV_FILES (the two Agentbox .env locations it always read).
+15 7 * * * export INBOX_WATCH_DIR=/home/devuser/workspace/.agentbox/inbox-watch INBOX_WATCH_OPERATOR_ENV_FILES=/home/devuser/workspace/project/agentbox/.env:/home/devuser/workspace/agentbox/.env && mkdir -p "$INBOX_WATCH_DIR" && cd /home/devuser/workspace/dreamlab-ai-website && flock -n "$INBOX_WATCH_DIR/.lock" timeout 300 node scripts/inbox-watch/run.mjs >> "$INBOX_WATCH_DIR/cron.log" 2>&1

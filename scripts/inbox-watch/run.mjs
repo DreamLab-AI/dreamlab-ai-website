@@ -7,8 +7,17 @@
 // admin key can read the admin's inbox. Instead every form/chat submission is
 // also gift-wrapped to a dedicated monitor pubkey (VITE_MONITOR_PUBKEY, see
 // src/lib/nostr.ts publishMonitorCopy). This job holds that monitor's secret
-// (.agentbox/inbox-watch/monitor.key, 0600) and can read and verify exactly
-// those copies, and nothing else.
+// ($INBOX_WATCH_DIR/monitor.key, 0600) and can read and verify exactly those
+// copies, and nothing else.
+//
+// WHERE IT RUNS (20 December 2026)
+// scripts/seo-watch/crontab, consumed by the residual Agentbox container's
+// supercronic service, is the one place that schedules this job and sets its
+// paths. Agentbox has been retired as the agent runtime in favour of Stratum;
+// this job's home after that move is UNDECIDED (docs/deployment/README.md,
+// "Operator-host jobs"). So there are no Agentbox path defaults:
+// INBOX_WATCH_DIR is required (exit 2 when unset), and the operator env files
+// are searched only when INBOX_WATCH_OPERATOR_ENV_FILES names them.
 //
 // WHAT IT DOES EACH RUN
 //   1. Health: relay WS+AUTH, whitelist rows for admin / jarvis / monitor
@@ -26,8 +35,10 @@
 // Usage: node scripts/inbox-watch/run.mjs [--dry-run] [--always]
 //   --dry-run  do everything except send the alert and persist state
 //   --always   send the digest even when quiet and healthy
-// Env: INBOX_WATCH_DIR, RELAY_URL, SITE_ORIGIN, ADMIN_PUBKEY, JARVIS_PUBKEY,
-//      OPERATOR_PUBKEY (default: AGENTBOX_PUBKEY from env or agentbox/.env).
+// Env: INBOX_WATCH_DIR (required: state, monitor.key), RELAY_URL, SITE_ORIGIN,
+//      ADMIN_PUBKEY, JARVIS_PUBKEY, OPERATOR_PUBKEY (else the AGENTBOX_* recipient
+//      keys from the environment, else from the env files listed, colon-separated,
+//      in INBOX_WATCH_OPERATOR_ENV_FILES).
 import fs from "node:fs";
 import path from "node:path";
 import { finalizeEvent, generateSecretKey, getPublicKey, verifyEvent } from "nostr-tools/pure";
@@ -36,11 +47,12 @@ import { disclosureProblem, ingressProblem, privilegeProblem } from "../lib/webs
 import { digestLines, deliveryOutcome, nextUntil, markDisplayedSeen } from "../lib/digest.mjs";
 import { tagEnquiries } from "../lib/enquiry-topic.mjs";
 import * as nip44 from "nostr-tools/nip44";
+import { requiredSettingOrExit } from "../lib/required-setting.mjs";
 
 const DRY = process.argv.includes("--dry-run");
 const ALWAYS = process.argv.includes("--always");
 
-const DIR = process.env.INBOX_WATCH_DIR || "/home/devuser/workspace/.agentbox/inbox-watch";
+const DIR = requiredSettingOrExit("inbox-watch", "INBOX_WATCH_DIR", "state directory holding monitor.key");
 // Defaults track the live v2 forum (cutover 2026-11-26); CI checks them against
 // forum-config/dreamlab.toml via scripts/check-config-mirrors.mjs.
 const RELAY = process.env.RELAY_URL || "wss://dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev";
@@ -77,7 +89,8 @@ function operatorPubkey() {
   if (process.env.OPERATOR_PUBKEY) return process.env.OPERATOR_PUBKEY;
   const valid = (v) => (/^[0-9a-f]{64}$/.test((v || "").trim().toLowerCase()) ? v.trim().toLowerCase() : null);
   for (const k of RECIPIENT_KEYS) if (valid(process.env[k])) return valid(process.env[k]);
-  for (const f of ["/home/devuser/workspace/project/agentbox/.env", "/home/devuser/workspace/agentbox/.env"]) {
+  const files = (process.env.INBOX_WATCH_OPERATOR_ENV_FILES || "").split(":").filter(Boolean);
+  for (const f of files) {
     let text;
     try { text = fs.readFileSync(f, "utf8"); } catch { continue; }
     for (const k of RECIPIENT_KEYS) {

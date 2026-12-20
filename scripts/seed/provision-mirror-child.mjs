@@ -6,8 +6,16 @@ import { createHmac, createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { nsecEncode, npubEncode } from 'nostr-tools/nip19';
 import { RELAY_HTTP, RELAY_URL } from './lib/endpoints.mjs';
+import { requiredSettingOrExit } from '../lib/required-setting.mjs';
+// AGENTBOX_ENV names the env file holding AGENTBOX_PRIVKEY_HEX; NOSTR_MIRROR_DIR
+// is where the child key file is written.
+// Paths are required settings, not Agentbox defaults: Agentbox has been
+// retired as the agent runtime, and where this is run from is undecided
+// (docs/deployment/README.md, "Operator-host jobs"). Exit 2 when one is unset.
 const RELAY_WS = RELAY_URL;
-const env = readFileSync('/home/devuser/workspace/project/agentbox/.env', 'utf8');
+const ENV_FILE = requiredSettingOrExit('provision-mirror-child', 'AGENTBOX_ENV', 'env file holding AGENTBOX_PRIVKEY_HEX');
+const MIRROR_DIR = requiredSettingOrExit('provision-mirror-child', 'NOSTR_MIRROR_DIR', 'directory for the child key file, mode 600');
+const env = readFileSync(ENV_FILE, 'utf8');
 const opSk = Uint8Array.from(Buffer.from(env.match(/^AGENTBOX_PRIVKEY_HEX=["']?([0-9a-f]{64})/m)[1], 'hex'));
 const TAG = 'agentbox-mirror-v1';
 const childSk = Uint8Array.from(createHmac('sha256', Buffer.from(opSk)).update(TAG).digest());
@@ -23,7 +31,7 @@ console.log('whitelist child:', wr.status);
 const kind0 = finalizeEvent({ kind:0, created_at:now(), tags:[], content: JSON.stringify({ name:'agentbox-mirror', display_name:'AgentBox Session Mirror', about:'Read-only mirror of this agentbox’s Claude Code sessions. Self-DM thread. Derived child key — not the operator identity.', bot:true }) }, childSk);
 await new Promise((res,rej)=>{ const ws=new WebSocket(RELAY_WS); setTimeout(()=>rej(new Error('timeout')),15000); ws.onmessage=(m)=>{const d=JSON.parse(m.data); if(d[0]==='AUTH'){ws.send(JSON.stringify(['AUTH',finalizeEvent({kind:22242,created_at:now(),tags:[['relay',RELAY_WS],['challenge',d[1]]],content:''},childSk)]));setTimeout(()=>ws.send(JSON.stringify(['EVENT',kind0])),500);} else if(d[0]==='OK'){console.log('child kind-0:',d[2]?'ACCEPTED':'REJECTED');ws.close();res();}}; });
 // 3. write nsec to a 600 file for out-of-band phone import (never printed)
-const dir = '/home/devuser/.claude/nostr-mirror';
+const dir = MIRROR_DIR;
 mkdirSync(dir, { recursive: true });
 const f = `${dir}/mirror-key.txt`;
 writeFileSync(f, `# AgentBox Session Mirror — derived child key (tag ${TAG})\n# Import this nsec into Amethyst, set the relay to ${RELAY_WS} ONLY,\n# then DELETE THIS FILE. Re-derivable anytime from the operator key.\nnsec: ${nsecEncode(childSk)}\nnpub: ${npubEncode(childPk)}\nhex_pubkey: ${childPk}\n`);

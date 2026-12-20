@@ -303,10 +303,13 @@ issuer = ""       # operator sets via DREAMLAB_TOKEN_ISSUER env-override
 # ─── Poker tables ────────────────────────────────────────────────────────────
 # Stakes and buy-in in BIG BLINDS, so one table list serves both assets.
 # `citizen_pubkey` is the house seat (ADR-2009; kit ADR-2020): the
-# nostr-bbs-poker-citizen service in the agentbox, key
-# ~/workspace/sidestr/agents/poker-citizen.key, whitelisted on the relay with
-# cohorts dreamlab+agent. With it set the client offers the DREAM table;
-# without it only the practice table.
+# nostr-bbs-poker-citizen service, whitelisted on the relay with cohorts
+# dreamlab+agent. It was deployed in the Agentbox container (key
+# ~/workspace/sidestr/agents/poker-citizen.key there), and this repository
+# records no other host. Agentbox has been retired as the agent runtime in
+# favour of Stratum; where the house seat runs after that move is undecided
+# (docs/deployment/README.md, "Operator-host jobs"). With it set the client
+# offers the DREAM table; without it only the practice table.
 # HAND-SYNCED MIRROR (ADR-2005): deploy.yml POKER_CONFIG_JSON carries this block
 # as JSON for window.__ENV__.POKER_CONFIG — edit both together. The pinned
 # nostr-bbs-config (beta.11) predates `[poker]` / `features.poker` and ignores

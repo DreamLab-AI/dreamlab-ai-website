@@ -170,7 +170,8 @@ in favour of the upstream Rust port — see `docs/sprint/bbs-rust-port-spec.md`.
 
 The forum's poker table is at `/community/table` (kit crate, not a React
 route): a practice table, and a DREAM table dealt by the `poker-citizen` house
-seat running in the agentbox (`forum-config/dreamlab.toml` `[poker]`, mirrored
+seat (deployed in the Agentbox container; its home after the move to Stratum is
+undecided, see `docs/deployment/README.md` "Operator-host jobs"; `forum-config/dreamlab.toml` `[poker]`, mirrored
 into `deploy.yml` `POKER_CONFIG_JSON`; ADR-2009). Game times are calendar
 events tagged `poker`, scheduled from the table by admins/moderators.
 
@@ -218,7 +219,8 @@ VITE_MONITOR_PUBKEY=4ed429aa7f30d6e63c41be50685cffeb03cd7b07e37d37a0c4ae5321e642
 `VITE_MONITOR_PUBKEY` is the nightly inbox-watch co-recipient (`scripts/inbox-watch/`,
 cron in `scripts/seo-watch/crontab`): every contact, signup and chat message is also
 wrapped to it, because the relay only serves kind-1059 wraps to their addressee. Its
-secret lives in `.agentbox/inbox-watch/monitor.key`. The static sites (VisionFlow,
+secret lives in `$INBOX_WATCH_DIR/monitor.key` (set in the crontab; today the
+residual Agentbox's `.agentbox/inbox-watch/`, home after the move undecided). The static sites (VisionFlow,
 narrativegoldmine.com) vendor `scripts/contact-embed/` output; rebuild with
 `node scripts/contact-embed/build.mjs`.
 

@@ -14,6 +14,12 @@
 // the environment, never printed), the balances from the producer's assets
 // ledger, and spends with `sidestr-agent` (baked in the agentbox) using the
 // treasury key FILE, never a key on the command line.
+//
+// Settings: TREASURY_KEY_FILE, PROVISION_LEDGER, and AGENTBOX_ENV unless
+// ADMIN_PRIVKEY_HEX is set.
+// Paths are required settings, not Agentbox defaults: Agentbox has been
+// retired as the agent runtime, and where this is run from is undecided
+// (docs/deployment/README.md, "Operator-host jobs"). Exit 2 when one is unset.
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -21,11 +27,12 @@ import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { hexToBytes } from '@noble/hashes/utils.js';
 import { nip19 } from 'nostr-tools';
 import { RELAY_HTTP } from './lib/endpoints.mjs';
+import { requiredSettingOrExit } from '../lib/required-setting.mjs';
 
 const RELAY_API = process.env.RELAY_API || RELAY_HTTP;
 const PRODUCER = process.env.SIDESTR_URL || 'http://127.0.0.1:3450';
-const TREASURY_KEY = process.env.TREASURY_KEY_FILE || `${process.env.HOME}/workspace/sidestr/agents/treasury.key`;
-const LEDGER = process.env.PROVISION_LEDGER || `${process.env.HOME}/workspace/sidestr/agents/provision-members.json`;
+const TREASURY_KEY = requiredSettingOrExit('provision-members-dream', 'TREASURY_KEY_FILE', 'sidestr treasury key file');
+const LEDGER = requiredSettingOrExit('provision-members-dream', 'PROVISION_LEDGER', 'grant ledger JSON file');
 const ASSET_ID = '608005d32a927de46e92f01b7948feac3469411cc0fbcfb1336e4eff49b978a9';
 
 const args = process.argv.slice(2);
@@ -40,11 +47,11 @@ const SATS = flag('--sats', 5000);
 // Skip these pubkeys (agents with their own provisioning).
 const SKIP = new Set((process.env.SKIP_PUBKEYS || '').split(',').filter(Boolean));
 
-// The admin key: ADMIN_PRIVKEY_HEX, or the agentbox env file the other
-// probes read (AGENTBOX_PRIVKEY_HEX). Never printed.
+// The admin key: ADMIN_PRIVKEY_HEX, or AGENTBOX_PRIVKEY_HEX from the env file
+// named by AGENTBOX_ENV. Never printed.
 function adminKey() {
   if (process.env.ADMIN_PRIVKEY_HEX) return process.env.ADMIN_PRIVKEY_HEX;
-  const envPath = process.env.AGENTBOX_ENV || '/home/devuser/workspace/project/agentbox/.env';
+  const envPath = requiredSettingOrExit('provision-members-dream', 'AGENTBOX_ENV', 'env file holding the admin key AGENTBOX_PRIVKEY_HEX, when ADMIN_PRIVKEY_HEX is unset');
   if (existsSync(envPath)) {
     const m = readFileSync(envPath, 'utf8').match(/^AGENTBOX_PRIVKEY_HEX=["']?([0-9a-f]{64})/m);
     if (m) return m[1];

@@ -189,6 +189,20 @@ describe("forum-backup.sh against a stub Cloudflare", () => {
     expect(res.stdout + res.stderr).toMatch(/already running/);
   });
 
+  // The job's home after the Agentbox retirement is undecided, so the script
+  // carries no Agentbox path defaults: the crontab must name both paths.
+  for (const name of ["FORUM_BACKUP_ENV", "FORUM_BACKUP_LOCK"]) {
+    it(`refuses to run, touching nothing, when ${name} is unset`, () => {
+      const { dest, log, run, env } = setup();
+      delete env[name];
+      const res = run();
+      expect(res.status).toBe(2);
+      expect(res.stdout + res.stderr).toContain(`${name} is not set`);
+      expect(readFileSync(log, "utf8")).toBe("");
+      expect(readdirSync(dest)).toEqual([]);
+    });
+  }
+
   it("refuses a token that would need quoting in the curl config", () => {
     const { run, env } = setup();
     env.CLOUDFLARE_API_TOKEN = 'abc"\nurl = "http://evil';

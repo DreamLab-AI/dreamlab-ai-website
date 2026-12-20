@@ -87,7 +87,8 @@ env:
   # Nightly inbox-watch co-recipient (scripts/inbox-watch). The relay's kind-1059
   # read gate only serves wraps addressed to the authenticated viewer, so every
   # contact / signup / chat message is also wrapped to this key. Public key only;
-  # the secret lives in .agentbox/inbox-watch/monitor.key. Whitelist it with
+  # the secret lives in $INBOX_WATCH_DIR/monitor.key (scripts/seo-watch/crontab;
+  # today the residual Agentbox). Whitelist it with
   # scripts/seed/whitelist-admin-recipient.mjs after any relay reseed.
   VITE_MONITOR_PUBKEY: '4ed429aa7f30d6e63c41be50685cffeb03cd7b07e37d37a0c4ae5321e642aad7'
   # Open relays the Talk-to-AI chat listens on for junkiejarvis's reply (ADR-042

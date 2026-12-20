@@ -13,6 +13,7 @@
 - [Environments](#environments)
 - [Required Secrets](#required-secrets)
 - [DNS Records](#dns-records)
+- [Operator-host jobs](#operator-host-jobs)
 - [Related Documents](#related-documents)
 
 ---
@@ -257,6 +258,34 @@ Operator feature flags in `forum-config/dreamlab.toml` under `[features]` contro
 | `governance` | Agent Control Surface dashboard (`/governance`, kinds 31400-31405) | `true` |
 
 The `governance` flag additionally requires configuration in the `[governance]` section of `dreamlab.toml` -- see [forum-config/README.md](../../forum-config/README.md#governance-configuration) for the full schema (route, relay URL, agent pubkey allowlist).
+
+## Operator-host jobs
+
+Some work for this deployment runs outside GitHub Actions and Cloudflare, on an operator host. Every one of these was set up in the Agentbox container. Agentbox has since been retired as the agent runtime and Stratum has replaced it; Agentbox is kept only for residual jobs. **Where each job runs after that move is undecided.** Until the owner decides, the jobs stay where they are: nothing here has been repointed.
+
+So that no job silently keeps using an Agentbox path, the scripts have no Agentbox path defaults. Each path is a required setting, and a run without it stops with exit code 2 and names the missing setting (`scripts/lib/required-setting.mjs`). For the scheduled jobs the crontab line is the one place the values are set; for the hand-run provisioning scripts the operator sets them on the command line.
+
+What the repository records about each job, as of 20 December 2026 (it cannot see the host, so "runs on" is the repository's own claim, not an observation):
+
+| Job | Schedule (UTC) | Runs on, per the repository | Set in | Required settings and their current values |
+|-----|----------------|-----------------------------|--------|--------------------------------------------|
+| Forum backup to NAS (`scripts/backup/forum-backup.sh`) | 03:10 nightly | Residual Agentbox, `[program:forum-backup-cron]` supercronic service | `scripts/backup/crontab` | `FORUM_BACKUP_ENV=/home/devuser/workspace/agentbox/.env`, `FORUM_BACKUP_LOCK=/home/devuser/workspace/.agentbox/forum-backup.lock` (`FORUM_BACKUP_DEST` keeps its NAS default `/mnt/dell/shared/backups/dreamlab-forum`; the script refuses to run when the NAS is not mounted) |
+| SEO and agent-searchability watch (`scripts/seo-watch/run.mjs`, ADR-2010) | 05:40 nightly | Residual Agentbox, `[program:seo-watch-cron]` supercronic service | `scripts/seo-watch/crontab` | `SEO_WATCH_STATE_DIR=/home/devuser/workspace/.agentbox/seo-watch` |
+| Inbox watch (`scripts/inbox-watch/run.mjs`) | 07:15 nightly | Residual Agentbox, same supercronic service | `scripts/seo-watch/crontab` | `INBOX_WATCH_DIR=/home/devuser/workspace/.agentbox/inbox-watch` (holds `monitor.key`); `INBOX_WATCH_OPERATOR_ENV_FILES=/home/devuser/workspace/project/agentbox/.env:/home/devuser/workspace/agentbox/.env` (only read when `OPERATOR_PUBKEY` and the `AGENTBOX_*` recipient keys are absent from the environment) |
+| Website information identity (`scripts/seed/provision-website-info.mjs`, ADR-2011) | By hand | Agentbox | Command line | `INBOX_WATCH_DIR` (as above), `AGENTBOX_ENV_FILE` (was `/home/devuser/workspace/project/agentbox/.env`) |
+| DREAM grants to members (`scripts/seed/provision-members-dream.mjs`) | By hand | Agentbox (uses its `sidestr-agent` and the producer on `127.0.0.1:3450`) | Command line | `TREASURY_KEY_FILE` (was `~/workspace/sidestr/agents/treasury.key`), `PROVISION_LEDGER` (was `~/workspace/sidestr/agents/provision-members.json`), `AGENTBOX_ENV` unless `ADMIN_PRIVKEY_HEX` is set (was `/home/devuser/workspace/project/agentbox/.env`) |
+| Poker house seat profile (`scripts/seed/provision-poker-citizen.mjs`) | By hand | Agentbox | Command line | `POKER_CITIZEN_KEY_FILE` (was `~/workspace/sidestr/agents/poker-citizen.key`) |
+| Carol's agent key (`scripts/seed/provision-carol-agent-key.mjs`) | By hand | Agentbox | Command line | `AGENTBOX_ENV` (was `/home/devuser/workspace/project/agentbox/.env`; the script appends the new key to it) |
+| junkiejarvis profile (`scripts/seed/provision-junkiejarvis-relay.mjs`) | By hand | Agentbox | Command line | `AGENTBOX_ENV` (as above) |
+| Agentbox session mirror key (`scripts/seed/provision-mirror-child.mjs`) | By hand | Agentbox | Command line | `AGENTBOX_ENV` (as above), `NOSTR_MIRROR_DIR` (was `/home/devuser/.claude/nostr-mirror`) |
+
+Long-running services this deployment depends on, recorded in `forum-config/dreamlab.toml` as Agentbox services and likewise without a decided home: the poker house seats (`nostr-bbs-poker-citizen`, for `sidestr:dreamlab` and `sidestr:dreamlab-txbt4`), the practice-table coach (`nostr-bbs-poker-coach`) and the junkiejarvis chat bridge. The crontab comments also name the dream-cycle window (01:00 to 05:00) and a diagram review at 05:17 on the same host.
+
+Other scripts under `scripts/seed/` still read `/home/devuser/workspace/project/agentbox/.env` directly. They are one-off probes and reseeds rather than jobs, and will fail with a file-not-found error anywhere but the Agentbox.
+
+Replacements for some of these jobs have been drafted elsewhere (a backup command with a timer template, and builds of the poker house seat and coach), but no job has been moved and none is scheduled outside the Agentbox.
+
+To move a job: decide its host, set the settings above in that host's scheduler (or in the crontab line, if it stays a supercronic crontab), copy any state it needs (`monitor.key` for the inbox watch), stop it on the Agentbox, and update this table and the script header.
 
 ---
 

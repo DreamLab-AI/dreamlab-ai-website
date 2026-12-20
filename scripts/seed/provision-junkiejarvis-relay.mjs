@@ -1,8 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { RELAY_URL } from './lib/endpoints.mjs';
+import { requiredSettingOrExit } from '../lib/required-setting.mjs';
+// AGENTBOX_ENV names the env file holding JUNKIEJARVIS_PRIVKEY_HEX.
+// Paths are required settings, not Agentbox defaults: Agentbox has been
+// retired as the agent runtime, and where this is run from is undecided
+// (docs/deployment/README.md, "Operator-host jobs"). Exit 2 when one is unset.
 const RELAY_WS = RELAY_URL;
-const env = readFileSync('/home/devuser/workspace/project/agentbox/.env', 'utf8');
+const env = readFileSync(requiredSettingOrExit('provision-junkiejarvis-relay', 'AGENTBOX_ENV', 'env file holding JUNKIEJARVIS_PRIVKEY_HEX'), 'utf8');
 const sk = Uint8Array.from(Buffer.from(env.match(/^JUNKIEJARVIS_PRIVKEY_HEX=([0-9a-f]{64})/m)[1], 'hex'));
 const now = () => Math.floor(Date.now() / 1000);
 const kind0 = finalizeEvent({ kind: 0, created_at: now(), tags: [], content: JSON.stringify({
