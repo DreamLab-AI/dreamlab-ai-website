@@ -29,9 +29,11 @@
 //!
 //! The CI test [`tests`] runs [`validate_deploy_dir`] against the checked-in
 //! `deploy/` manifests, so a placeholder that escaped review fails the build.
-//! Deploy pipelines should additionally call [`validate_required_secrets`] with
-//! the secret names the operator has actually set (e.g. from
-//! `wrangler secret list`) before invoking `wrangler deploy`.
+//! [`validate_required_secrets`] takes secret names *with values*, which only
+//! the operator holds: `wrangler secret list` returns names alone, so no
+//! workflow can call it. `workers-deploy.yml` instead checks the names in bash
+//! before `wrangler deploy`, and a test here keeps that list equal to
+//! [`REQUIRED_AUTH_SECRETS`].
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -324,9 +326,11 @@ pub fn validate_deploy_dir(deploy_dir: &Path) -> Result<(), Vec<DeployConfigErro
 /// Validate that every [`REQUIRED_AUTH_SECRETS`] entry is present in the set of
 /// secrets the operator has actually configured.
 ///
-/// `configured` is the set of secret names the operator supplied — e.g. parsed
-/// from `wrangler secret list --name dreamlab-auth-api` in the deploy pipeline.
-/// A secret whose value is a placeholder (`REPLACE_WITH_*`) is treated as unset.
+/// `configured` is the operator's `(name, value)` pairs, for example from the
+/// local env file they are about to push with `wrangler secret put`. A secret
+/// whose value is empty or a placeholder (`REPLACE_WITH_*`) is treated as unset.
+/// (`wrangler secret list` returns names only, so the deploy workflow checks
+/// names in bash; see the module documentation.)
 pub fn validate_required_secrets<I, S>(configured: I) -> Result<(), Vec<DeployConfigError>>
 where
     I: IntoIterator<Item = (S, S)>,
@@ -602,5 +606,53 @@ mod tests {
         let msg = e.to_string();
         assert!(msg.contains("wrangler secret put"));
         assert!(msg.contains("operator data"));
+    }
+
+    /// The secret names `workers-deploy.yml` checks with `wrangler secret list`
+    /// before deploying the auth worker: the words of its
+    /// `for required in … ; do` line.
+    fn workflow_required_secrets(workflow: &str) -> Option<Vec<String>> {
+        let line = workflow
+            .lines()
+            .map(str::trim)
+            .find(|l| l.starts_with("for required in ") && l.ends_with("; do"))?;
+        let list = &line["for required in ".len()..line.len() - "; do".len()];
+        Some(list.split_whitespace().map(str::to_string).collect())
+    }
+
+    /// No workflow can call [`validate_required_secrets`] for real: it needs
+    /// secret values, and Cloudflare returns only names. The deploy gate in
+    /// `workers-deploy.yml` therefore checks names in bash. This test is the
+    /// non-deploying caller that keeps that list and [`REQUIRED_AUTH_SECRETS`]
+    /// equal, so neither can drift without failing CI.
+    #[test]
+    fn workers_deploy_checks_exactly_the_required_auth_secrets() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../.github/workflows/workers-deploy.yml");
+        let workflow = std::fs::read_to_string(&path).expect("workers-deploy.yml is readable");
+        let names = workflow_required_secrets(&workflow)
+            .expect("workers-deploy.yml has a `for required in … ; do` secret check");
+        let want: BTreeSet<&str> = REQUIRED_AUTH_SECRETS.iter().copied().collect();
+        let got: BTreeSet<&str> = names.iter().map(String::as_str).collect();
+        assert_eq!(
+            got, want,
+            "workers-deploy.yml secret check != REQUIRED_AUTH_SECRETS"
+        );
+        let configured = names.iter().map(|n| (n.as_str(), "set"));
+        assert!(validate_required_secrets(configured).is_ok());
+    }
+
+    #[test]
+    fn a_secret_dropped_from_the_workflow_check_is_caught() {
+        let drifted = "          for required in PRF_SERVER_SECRET; do\n";
+        let names = workflow_required_secrets(drifted).expect("line found");
+        let configured = names.iter().map(|n| (n.as_str(), "set"));
+        let errors = validate_required_secrets(configured).unwrap_err();
+        assert_eq!(
+            errors,
+            vec![DeployConfigError::MissingSecret {
+                name: "ADMIN_PUBKEYS".into()
+            }]
+        );
     }
 }
