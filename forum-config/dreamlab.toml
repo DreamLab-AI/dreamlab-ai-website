@@ -239,7 +239,7 @@ clone_url_base = "https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev"  
 # the node with an invitation from its operator or a forum steward. Delegated
 # members (default_delegated_pubkeys or the admin-toggled `stratum-mesh` cohort)
 # also see the gated BBS-style text, capybara voice and graphical telemetry
-# workspace at /community/stratum and /community/bbs/#/stratum. No Worker and
+# workspace only at /community/bbs/#/stratum. No Worker and
 # no secret take part: every request is signed by the member's own key in the
 # browser, so each node must list this site's origin in node.browser_origins
 # (pods) and node.session_browser_origins (sessions). deploy.yml runs the kit's
