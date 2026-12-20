@@ -12,6 +12,7 @@ sources:
   - .github/workflows/deploy.yml
   - docs/archive/adr/027-canonical-identity-stack.md
 date: 2026-08-31
+reverified: "2026-12-20 at 46730393 (zones, admin roster, poker host only; other citations not re-checked)"
 ---
 
 # DreamLab AI — Identity, Zones & DM Routing Baseline
@@ -55,31 +56,39 @@ it is a backend/kit document. Net: no code here emits or verifies a `fe70102`
 Multikey DID document; the convergence is a paper decision deferred to the kit
 (ADR-027 is archived as "Deferred — kit-owned").
 
-### Access model — four zones, authored once
+### Access model — five zones, authored once
 
 Zones are authored in `forum-config/dreamlab.toml` `[[zones]]` and projected
-into both the relay's `ZONE_CONFIG` and the client's `window.__ENV__.ZONE_CONFIG`
-(hand-mirrored in `deploy.yml:73-75`). The four zones (`dreamlab.toml:101-149`):
+into the relay, pod and auth workers' `ZONE_CONFIG` vars
+(`forum-config/deploy/{relay,pod,auth}-worker.wrangler.toml`) and the client's
+`window.__ENV__.ZONE_CONFIG` (`ZONE_CONFIG_JSON` in `deploy.yml`). These are
+hand-mirrored and compared at CI by `scripts/check-config-mirrors.mjs`
+(`zone-model`). The five zones (`dreamlab.toml:75-146`):
 
-| id | slug | display_name | visibility | encrypted | cohorts |
-|----|------|-------------|-----------|-----------|---------|
-| `zone1` | `welcome` | Welcome | **public** | no | none |
-| `zone2` | `minimoonoir` | Minimoonoir | locked | **yes** | `zone2`, `minimoonoir` |
-| `zone3` | `family` | Family | locked | **yes** | `zone3`, `family` |
-| `zone4` | `dreamlab` | DreamLab | locked | **yes** (agents hold the key) | `zone4`, `dreamlab` |
+| id | slug | display_name | visibility | encrypted | agent key | cohorts |
+|----|------|-------------|-----------|-----------|-----------|---------|
+| `zone1` | `welcome` | Welcome | **public** | no | — | none |
+| `zone2` | `minimoonoir` | Minimoonoir | locked | **yes** | no | `zone2`, `minimoonoir` |
+| `zone3` | `family` | Family | locked | **yes** | no | `zone3`, `family` |
+| `zone4` | `dreamlab` | DreamLab | locked | **yes** | **yes** | `zone4`, `dreamlab` |
+| `chat-with-agents` | `chat-with-agents` | Chat with agents | locked | **yes** | **yes** | `chat-with-agents` |
 
-Only `zone1` (Welcome) is public; the other three are locked tiles.
-Required-cohort lists are **dual-accept** (generic zone id *and* legacy slug) so
-pre-2026-07 grants keyed on the slug still match — dropping either arm collapses
-legacy members to welcome-only (`dreamlab.toml:110-113` comment, 2026-07-20
-regression fix). `zone3`/`zone4` carry `kanban = true` (kinds 30301/30302);
-`zone2`, `zone3` and `zone4` are end-to-end encrypted (`encrypted = true`,
-`dreamlab.toml:123,137,148`; master gate `[encryption] enabled`,
-`dreamlab.toml:37`), and only `zone4` gives agents its key (`agent_keys = true`,
-`dreamlab.toml:149`). Keys are granted from an admin's browser: on allocation
+Only `zone1` (Welcome) is public; the other four are locked tiles.
+`chat-with-agents` is for admins and agent accounts only (operator decision
+2026-11-28) and pins the existing "chat with agents" section by its kind-40 id
+(`channels`, kit ADR-2037); posts made before the pin stay under the zone4 key
+(`dreamlab.toml:132-146`). Required-cohort lists of `zone2` to `zone4` are
+**dual-accept** (generic zone id *and* legacy slug) so pre-2026-07 grants keyed
+on the slug still match — dropping either arm collapses legacy members to
+welcome-only (`dreamlab.toml:92-96` comment, 2026-07-20 regression fix).
+`zone3`/`zone4` carry `kanban = true` (kinds 30301/30302). Every zone but
+`zone1` is end-to-end encrypted (`encrypted = true`,
+`dreamlab.toml:99,116,127,143`; master gate `[encryption] enabled`,
+`dreamlab.toml:39`), and two zones give agents their key (`agent_keys = true`):
+`zone4` (`dreamlab.toml:128`) and `chat-with-agents` (`dreamlab.toml:144`). Keys are granted from an admin's browser: on allocation
 of a cohort, at an admin's sign-in to every eligible member not yet granted, or
 from Admin → Encryption (kit ADR-2016). WebAuthn RP is pinned to `dreamlab-ai.com`
-(`dreamlab.toml:15-16`).
+(`dreamlab.toml:18-19`).
 
 Link cards in encrypted zones (kit ADR-2016, 2026-11-30): an encrypted post gets
 a card only when its link's site is on `[preview].allowed_hosts`. `deploy.yml`
@@ -88,30 +97,39 @@ client checks it before sending any URL to the preview worker. An unlisted link 
 leaves the zone, and without the list encrypted zones show no cards. A card's
 image still loads from the linked site in each viewer's browser.
 
-### Admin & agent roster — trust-domain separation, one unsplit key
+### Admin & agent roster — trust-domain separation, split admin key
 
 Four trust domains hold distinct key material (`forum-config/README.md`):
-operator (human), agents, test users, and the VisionClaw server. Admin pubkeys
-are **static** (`[admin].mode = "static"`, `dreamlab.toml:33-34`), not resolved
-from D1. Seven agents and three test users are enumerated in `[[agents]]` /
-`[[test_users]]`, each with an explicit `authorised_by` naming the human
-operator `operator-jjohare` (`6407eed8…425a`).
+operator (human), agents, test users, and the VisionClaw server. The static
+admin set (`[admin].mode = "static"`, `dreamlab.toml:41-46`) has exactly one
+key: **beema** (`bfcf20d4…a452`), the operator key minted for the v2 go-live
+(2026-11). It is mirrored as `ADMIN_PUBKEYS` in the relay, pod and search
+overlays, set as the auth-worker `ADMIN_PUBKEYS` secret
+(`auth-worker.wrangler.toml:2`), and is the `site-inbox` ingress recipient
+behind `VITE_ADMIN_PUBKEY`. The deployed kit resolves admin as static ∪ D1
+(`is_admin`), so further admins may exist in D1; this repository does not
+record them. Eleven agents and three test users are enumerated in
+`[[agents]]` / `[[test_users]]` (`dreamlab.toml:387-513`); every agent carries
+an explicit `authorised_by` naming the human operator `operator-jjohare`
+(`6407eed8…425a`), who is not in the static admin set.
 
-**Open, staged, not applied:** the primary admin pubkey listed first is
-`visionclaw-server` (`11ed6422…663c`) — the **same** key used under
-`[governance].agent_pubkeys` as a BrokerActor publisher, a non-admin service
-identity. The key split (mint a distinct operator/admin key) is a four-location
-atomic change that includes the auth-worker `ADMIN_PUBKEYS` Cloudflare secret,
-which cannot be rotated from this repo or CI, so it is deliberately held
-(`dreamlab.toml:36-56` comment; legacy ADR-040 D3).
+**The admin/governance key split is done.** `visionclaw-server`
+(`11ed6422…663c`) is no longer an admin: it appears only in
+`[governance].agent_pubkeys` (`dreamlab.toml:280-290`) as a governance
+publisher. The split anticipated by legacy ADR-040 D3 and
+`docs/deployment/admin-key-split-runbook.md` happened at the v2 go-live by
+minting beema as the new static admin rather than by the runbook's in-place
+rotation.
 
 ### Poker table ↔ house seat (`poker-citizen`)
 
 The poker table's house seat (ADR-2009; kit ADR-2020) is the registered agent
 `poker-citizen` (`dreamlab.toml` `[[agents]]`, pubkey `d4bda43a…86df9`, cohorts
-`dreamlab` + `agent`), a `nostr-bbs-poker-citizen` service in the agentbox
-holding its own key. Members' browsers and the house exchange NIP-59 gift
-wraps whose rumor kind is 20779 (not 14), so DM inboxes never show a hand; the
+`dreamlab` + `agent`), a `nostr-bbs-poker-citizen` service
+holding its own key. It was deployed in the Agentbox container; Agentbox has
+been retired as the agent runtime and where the house seat runs now is
+undecided (`docs/deployment/README.md`, "Operator-host jobs"). Members'
+browsers and the house exchange NIP-59 gift wraps whose rumor kind is 20779 (not 14), so DM inboxes never show a hand; the
 relay admits them because the house is whitelisted. Every settled hand is one
 DREAM transfer on `sidestr:dreamlab` carrying `hand:<root>`; the forum keeps no
 ledger (kit ADR-2012). A second seat, `poker-citizen-blakes7` (pubkey
@@ -152,7 +170,7 @@ the relay admits wraps addressed to them without a whitelist row and a `reset-db
 Solid pods are provisioned Worker-native on Cloudflare R2; private keys are
 generated on-device and never written to R2 (`dreamlab.toml` `[provision]`,
 `keys_at_signup = false`). NIP-05 resolution is `federated` — D1 cache first,
-pod `/.well-known/nostr.json` on miss (`dreamlab.toml:206-208`). A second
+pod `/.well-known/nostr.json` on miss (`dreamlab.toml:209-211`). A second
 backend, private member storage on the Stratum node, is configured by
 `[stratum]` in `dreamlab.toml` (kit ADR-2045, from 2026-12-09; it replaced the
 native-pod tier). The node, not forum cohorts, decides membership, and the browser
@@ -162,18 +180,19 @@ signs every request with the member's own key.
 
 - **"Friends" zone does not exist.** `README.md` markets "locked Friends, Family,
   and DreamLab" zones; the config has no `friends` zone — the second zone is
-  `minimoonoir` (`dreamlab.toml:106-109`). "Friends"/"cohort" language in the
+  `minimoonoir` (`dreamlab.toml:88-91`). "Friends"/"cohort" language in the
   marketing copy has no config referent.
 - **"Public MiniMooNoir landing" is misleading.** The public zone is `zone1`
   Welcome (`visibility = "public"`); `minimoonoir` (`zone2`) is
-  `visibility = "locked"` (`dreamlab.toml:101,115`). MiniMooNoir is the BBS node
+  `visibility = "locked"` (`dreamlab.toml:83,97`). MiniMooNoir is the BBS node
   brand, not the public zone.
 - **DID/Multikey convergence is unrealised here** (see Current State). Treat any
   claim that this repo emits `did:nostr` Multikey documents as false until a code
   path produces one; the `ADR-125` binding spec is not in-tree.
-- **Admin/governance key is unsplit** (legacy ADR-040 D3) — `visionclaw-server`
-  serves as both primary admin and governance publisher; the split is staged
-  behind an operator-run CF-secret rotation.
+- **`admin-key-split-runbook.md` still reads "Pending operator execution".**
+  The split it describes is in effect (beema is the only static admin,
+  `visionclaw-server` only a governance publisher); the runbook's status line
+  predates the v2 go-live.
 - **Roster `authorised_by` is authored but not rendered.** The kit renders the
   authorising principal from server-side D1 `agent_registry.registered_by`, not
   from `[[agents]]`; `ForumConfig` does not parse the table
@@ -186,13 +205,15 @@ signs every request with the member's own key.
    a docs edit.
 2. Zone `required_cohorts` must stay **dual-accept** (zone id + legacy slug)
    until every legacy slug grant is migrated, or locked-zone members lose access.
-3. Only `zone3` (Family) is encrypted; changing `encrypted` on any zone changes
-   the E2E guarantee and must be recorded.
+3. Every zone except `zone1` (Welcome) is encrypted, and only `zone4` and
+   `chat-with-agents` give agents their key; changing `encrypted` or
+   `agent_keys` on any zone changes the E2E guarantee and must be recorded.
 4. The Talk-to-AI reply-relay set must remain a subset of the agent's own
    publish fan-out, or replies are never seen (`AIChatFab.tsx:31-35`).
 5. Admin pubkeys, the Jarvis pubkey, and `ZONE_CONFIG` are hand-mirrored between
-   `dreamlab.toml` and `deploy.yml`; a rotation touches every mirror or the
-   surfaces desync.
+   `dreamlab.toml`, the worker overlays and `deploy.yml` (and the admin key into
+   `scripts/seo-watch/config.json`, `scripts/contact-embed/entry.ts` and the inbox
+   watch default); a rotation touches every mirror or the surfaces desync.
 6. The `website-info` identity holds no cohort, never `agent`, and no admin or zone
    key; the monitor pubkey is mirrored in `deploy.yml`, `contact-embed/entry.ts`,
    `dreamlab.toml` and `.well-known/nostr.json` (guarded by `website-info.test.mjs`), and every

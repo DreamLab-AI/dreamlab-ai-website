@@ -64,7 +64,8 @@ a private space for trainers, builders, and the curious.\
 """
 
 # ─── Zones ───────────────────────────────────────────────────────────────────
-# Four-zone org model — see docs/architecture/forum-org-redesign.md. The relay
+# Five zones: the four-zone org model (docs/architecture/forum-org-redesign.md)
+# plus the admins-and-agents `chat-with-agents` zone (2026-11-28). The relay
 # enforces access from ZONE_CONFIG (deploy/relay-worker.wrangler.toml [vars]); the
 # client renders tiles from window.__ENV__.ZONE_CONFIG (injected by deploy.yml).
 # This block is the authored source for both. Cohorts: family, friends, business,

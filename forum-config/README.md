@@ -7,7 +7,7 @@ generic `nostr-bbs-*` kit crates living in the `nostr-rust-forum` repo.
 
 | Path                                | Purpose                                                              |
 |-------------------------------------|----------------------------------------------------------------------|
-| `Cargo.toml`                        | Exact crates.io pins on `nostr-bbs-{core,config,mesh,rate-limit}` (`=1.0.0-beta.22`); the kit commit the workers and clients build from is `KIT_REF` in the workflows |
+| `Cargo.toml`                        | Exact crates.io pins on `nostr-bbs-{core,config,mesh,rate-limit}` (`=1.0.0-beta.23`); the kit commit the workers and clients build from is `KIT_REF` in the workflows |
 | `dreamlab.toml`                     | Operator-supplied config consumed by `nostr_bbs_config::load_from_*` |
 | `src/branding.rs`                   | DreamLab `BrandingConfig` populator (theme, logos, copy, zones)      |
 | `src/workers.rs`                    | Per-worker entry shims + rate-limit wiring (overlay applied at the wrangler routing level — there is no kit `dispatch` API; see the module doc comment) |
@@ -15,20 +15,30 @@ generic `nostr-bbs-*` kit crates living in the `nostr-rust-forum` repo.
 
 ## Identity roster
 
-Three trust domains with distinct key material — no key is shared across domains.
+Four trust domains with distinct key material — no key is shared across
+domains. The static admin set (`dreamlab.toml` `[admin].static_pubkeys`) holds
+one key, **beema**, minted for the v2 go-live (2026-11). The deployed kit
+resolves admin as static ∪ D1 (`is_admin`); any D1 admins are live data that
+this repository does not record, so no other identity below is marked admin.
 
 ```mermaid
 graph TD
     subgraph "Trust Domain: Operator (Human)"
-        OP["operator-jjohare<br/>6407eed8…25a<br/>ADMIN"]
+        BE["beema<br/>bfcf20d4…a452<br/>STATIC ADMIN"]
+        OP["operator-jjohare<br/>6407eed8…425a<br/>authorises agents"]
     end
     subgraph "Trust Domain: Agents"
         WB["welcome-bot<br/>94f74e9c…8f"]
-        MB["moderation-bot<br/>5d80b5fa…4c<br/>ADMIN"]
+        MB["moderation-bot<br/>5d80b5fa…4c"]
         CB["calendar-bot<br/>be92ccf5…43"]
         SI["search-indexer<br/>d5194639…26"]
         MA["marketplace-agent<br/>9305ca45…6b"]
         KE["knowledge-enrichment<br/>e18f1dc1…30"]
+        JJ["junkiejarvis<br/>2de44d56…e9"]
+        PC["poker-citizen<br/>d4bda43a…f9"]
+        PK["poker-coach<br/>032f0527…50"]
+        PB["poker-citizen-blakes7<br/>bc86ce5f…7f"]
+        WI["website-info<br/>4ed429aa…d7"]
     end
     subgraph "Trust Domain: Test Users"
         TA["test-trainer-alice<br/>42db1320…7d"]
@@ -40,17 +50,31 @@ graph TD
     end
 ```
 
+### Operator identities
+
+| Label | Pubkey (hex) | Role | Static admin |
+|-------|-------------|------|--------------|
+| `beema` | `bfcf20d4…a452` | Operator key (v2 go-live 2026-11): the only `[admin].static_pubkeys` entry, `ADMIN_PUBKEYS` in every worker, the `site-inbox` ingress recipient behind `VITE_ADMIN_PUBKEY`, a search archivist and a default Stratum delegate | yes |
+| `operator-jjohare` | `6407eed8…425a` | Human operator (Dr John O'Hare): `authorised_by` for every agent, a default Stratum delegate, and the `operator-alerts` ingress recipient | no |
+
 ### Agent identities
 
-| Label | Pubkey (hex) | Role | Cohorts | Admin | Trust |
-|-------|-------------|------|---------|-------|-------|
-| `operator-jjohare` | `6407eed8…425a` | Human admin (Dr John O'Hare) | home, dreamlab, minimoonoir, approved | yes | 3 |
-| `moderation-bot` | `5d80b5fa…4c4c` | Enforces zone rules, auto-hides spam | home, dreamlab, minimoonoir, agent | yes | 3 |
-| `welcome-bot` | `94f74e9c…df8f` | Greets new members, issues invite credits | home, dreamlab, minimoonoir, agent | no | 3 |
-| `calendar-bot` | `be92ccf5…f243` | NIP-52 event scheduling and reminders | home, dreamlab, agent | no | 2 |
-| `search-indexer` | `d5194639…da26` | Indexes relay events for full-text search | home, dreamlab, minimoonoir, agent | no | 2 |
-| `marketplace-agent` | `9305ca45…496b` | NIP-90 job broker, cost estimation | dreamlab, agent | no | 2 |
-| `knowledge-enrichment-agent` | `e18f1dc1…0d30` | Proposes KG updates via governance | dreamlab, agent | no | 2 |
+The Trust column is carried over from earlier roster notes; `dreamlab.toml` does not record it.
+None of the agents is in the static admin set.
+
+| Label | Pubkey (hex) | Role | Cohorts | Trust |
+|-------|-------------|------|---------|-------|
+| `moderation-bot` | `5d80b5fa…4c4c` | Enforces zone rules, auto-hides spam | home, dreamlab, minimoonoir, agent | 3 |
+| `welcome-bot` | `94f74e9c…df8f` | Greets new members, issues invite credits | home, dreamlab, minimoonoir, agent | 3 |
+| `calendar-bot` | `be92ccf5…f243` | NIP-52 event scheduling and reminders | home, dreamlab, agent | 2 |
+| `search-indexer` | `d5194639…da26` | Indexes relay events for full-text search | home, dreamlab, minimoonoir, agent | 2 |
+| `marketplace-agent` | `9305ca45…496b` | NIP-90 job broker, cost estimation | dreamlab, agent | 2 |
+| `knowledge-enrichment-agent` | `e18f1dc1…0d30` | Proposes KG updates via governance | dreamlab, agent | 2 |
+| `junkiejarvis` | `2de44d56…16e9` | Conversational agent: website chat and forum DMs | dreamlab, agent | — |
+| `poker-citizen` | `d4bda43a…6df9` | Poker house seat, settles on `sidestr:dreamlab` | dreamlab, agent | — |
+| `poker-coach` | `032f0527…ea50` | Practice-table coach; holds no funds | dreamlab, agent | — |
+| `poker-citizen-blakes7` | `bc86ce5f…a17f` | Poker house seat, settles on `sidestr:dreamlab-txbt4` | dreamlab, agent | — |
+| `website-info` | `4ed429aa…aad7` | Recipient of the marketing sites' encrypted form copies, read by the nightly inbox watch | none (deliberately) | — |
 
 ### Test users
 
@@ -64,7 +88,7 @@ graph TD
 
 | Label | Pubkey (hex) | Role |
 |-------|-------------|------|
-| `visionclaw-server` | `11ed6422…663c` | BrokerActor publishes governance panels (31400) and action requests (31402) |
+| `visionclaw-server` | `11ed6422…663c` | Governance publisher: panels (31400) and action requests (31402), listed only in `[governance].agent_pubkeys`. It was the interim admin before the v2 go-live and is no longer an admin |
 
 ### Key management
 

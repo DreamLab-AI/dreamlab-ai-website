@@ -257,7 +257,7 @@ export function checkConfigMirrors(root) {
       return { where: site.where, value: null };
     }
   });
-  compare("zone-model", "Four-zone access model projected to client + relay + auth", zoneSites);
+  compare("zone-model", "Zone access model projected to client + relay + pod + auth", zoneSites);
 
   // 4b. Zone E2EE master gate (ADR-2016) - authored bool vs the relay var and the
   //     client __ENV__ string. Only the exact string "true" enables it anywhere.
