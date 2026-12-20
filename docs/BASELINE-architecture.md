@@ -158,6 +158,12 @@ token. Deployment publishers use full commit SHAs; checkout, Node setup and cach
   (`https://stratum.dreamlab-ai.com`) for private member storage; the browser
   calls it directly, and it works only once the node lists this site's origin in
   its browser origins.
+- **Stratum sessions (kit ADR-2046, 20 December 2026).** Only the retro
+  BBS mounts the delegated terminal at `/community/bbs/#/stratum`. The main
+  forum retains admin delegation, invitations and private storage. The node
+  must support workspaces and separately list each approved site origin in
+  `node.session_browser_origins`. A successful public notice check establishes
+  reachability only.
 - **Branded worker domains undeployed.** The end-state DNS
   (`relay./api./pods./…dreamlab-ai.com`) does not resolve; the build points at
   `workers.dev` hosts as the shipped reality (`deploy.yml:41-52`).
