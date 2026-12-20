@@ -68,6 +68,27 @@ describe("C-4: contact embed defaults", () => {
   });
 });
 
+describe("seo-watch build environment", () => {
+  it("catches the build admin left on the retired key", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce("scripts/seo-watch/config.json", `"${V2_ADMIN}"`, `"${V1_ADMIN}"`),
+    );
+    expectDrift(root, "seo-watch-build-env");
+  });
+  it("catches a build endpoint left on v1", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce("scripts/seo-watch/config.json", `"${V2_RELAY}"`, `"${V1_RELAY}"`),
+    );
+    expectDrift(root, "VITE_RELAY_URL");
+  });
+  it("fails closed when the build environment can no longer be found", () => {
+    const root = makeFixtureRepo((r) =>
+      r.edit("scripts/seo-watch/config.json", (t) => t.replace('"build_env"', '"build_env_moved"')),
+    );
+    expectDrift(root, "seo-watch-build-env");
+  });
+});
+
 describe("C-2: backup resource set", () => {
   it("catches a v1 D1 id", () => {
     const root = makeFixtureRepo((r) =>

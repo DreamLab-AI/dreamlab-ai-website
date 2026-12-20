@@ -256,13 +256,13 @@ The preview-worker (link-preview) validates all target URLs before fetching:
 
 ## Admin Identity
 
-Admin status resolves as **static (`ADMIN_PUBKEYS`) ∪ D1** in the deployed kit (`nostr-bbs-auth-worker/src/admin.rs::is_admin`). The first-user-is-admin bootstrap remains for fresh D1 state (`GET /api/setup-status` reports `needsSetup` when no `is_admin=1` row exists), and `workers-deploy.yml` blocks the auth-worker deploy if the `ADMIN_PUBKEYS` secret is unset. The primary admin pubkey is:
+Admin status resolves as **static (`ADMIN_PUBKEYS`) ∪ D1** in the deployed kit (`nostr-bbs-auth-worker/src/admin.rs::is_admin`). The first-user-is-admin bootstrap remains for fresh D1 state (`GET /api/setup-status` reports `needsSetup` when no `is_admin=1` row exists), and `workers-deploy.yml` blocks the auth-worker deploy if the `ADMIN_PUBKEYS` secret is unset. The only static admin pubkey is:
 
 ```
-11ed64225dd5e2c5e18f61ad43d5ad9272d08739d3a20dd25886197b0738663c
+bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a452
 ```
 
-This is the visionclaw-server key, staged for an admin-role split per [ADR-040 D3](../adr/040-gap-close-edge-decisions.md) and the [admin-key-split runbook](../deployment/admin-key-split-runbook.md); the human-admin principal is operator-jjohare (`6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a`). Note: [ADR-041](../adr/041-anonymous-contact-dm-ingress.md)'s contact-DM recipient (`VITE_ADMIN_PUBKEY`) interim-targets the visionclaw-server key (operator decision, 2026-07-14 — the identity the operator currently drives, and already relay-whitelisted); the key split must re-point it in the same atomic change (ADR-041 Decision 5).
+This is beema (operator), the only entry in `forum-config/dreamlab.toml` `[admin].static_pubkeys` since the v2 go-live (2026-11), and also the contact-DM recipient (`VITE_ADMIN_PUBKEY`, [ADR-041](../archive/adr/041-anonymous-contact-dm-ingress.md)). The visionclaw-server key (`11ed6422…663c`) that was the interim admin and contact recipient before the v2 go-live is no longer an admin; it remains only a `[governance]` publisher.
 
 Admin status is checked in three layers:
 1. **Static set**: `ADMIN_PUBKEYS` env (mirrors `dreamlab.toml [admin].static_pubkeys`; deploy-gated, checked first)
@@ -275,7 +275,7 @@ Note: the search-worker honours only its own `ADMIN_PUBKEYS` `[vars]` value — 
 
 ## Anonymous Website Ingress (Marketing Site)
 
-[ADR-041](../adr/041-anonymous-contact-dm-ingress.md) and [ADR-042](../adr/042-website-agent-chat-routing.md) open a deliberate unauthenticated write path from the React marketing site to the relay: anonymous browsers publish NIP-59 gift-wrapped DMs (kind 1059) from freshly minted ephemeral keys to whitelisted recipients — the configured admin recipient (`VITE_ADMIN_PUBKEY`; interim: the operator's working admin key per [ADR-041](../adr/041-anonymous-contact-dm-ingress.md) Decision 5; contact/signup form) and the junkiejarvis agent ("Talk to AI" chat). Admission is recipient-gated: the first `["p", …]` tag pubkey must be whitelisted while the ephemeral author is deliberately unchecked, and publishing an EVENT requires no NIP-42 AUTH. Reading kind-1059 does require NIP-42 AUTH, with the filter's `#p` force-rewritten to the authed pubkey, so a session can only ever read its own inbox.
+[ADR-041](../adr/041-anonymous-contact-dm-ingress.md) and [ADR-042](../adr/042-website-agent-chat-routing.md) open a deliberate unauthenticated write path from the React marketing site to the relay: anonymous browsers publish NIP-59 gift-wrapped DMs (kind 1059) from freshly minted ephemeral keys to whitelisted recipients — the configured admin recipient (`VITE_ADMIN_PUBKEY`, the static admin beema since the v2 go-live; contact/signup form) and the junkiejarvis agent ("Talk to AI" chat). Admission is recipient-gated: the first `["p", …]` tag pubkey must be whitelisted while the ephemeral author is deliberately unchecked, and publishing an EVENT requires no NIP-42 AUTH. Reading kind-1059 does require NIP-42 AUTH, with the filter's `#p` force-rewritten to the authed pubkey, so a session can only ever read its own inbox.
 
 | Threat | Attack Surface | Mitigation |
 |--------|---------------|------------|

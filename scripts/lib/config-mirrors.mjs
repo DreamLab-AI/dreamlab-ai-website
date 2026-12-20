@@ -546,6 +546,7 @@ export const OPERATIONAL = {
   backup: "scripts/backup/forum-backup.sh",
   backupCrontab: "scripts/backup/crontab",
   workersDeploy: ".github/workflows/workers-deploy.yml",
+  seoWatchConfig: "scripts/seo-watch/config.json",
 };
 
 const KV_ID = /^[0-9a-f]{32}$/;
@@ -587,6 +588,7 @@ function bashAssoc(text, name) {
  *   inbox-watch / contact-embed relay default  <-> dreamlab.toml [relay].url
  *   inbox-watch / contact-embed admin default  <-> deploy.yml VITE_ADMIN_PUBKEY (in [admin].static_pubkeys)
  *   inbox-watch jarvis default                 <-> dreamlab.toml [[agents]] junkiejarvis
+ *   seo-watch propose.build_env VITE_*          <-> deploy.yml env (same name; admin also in [admin].static_pubkeys)
  *   forum-backup.sh D1/R2/KV set               <-> every D1/R2/KV binding of the provisioned data workers
  *   backup crontab                             bounded by timeout
  *   workflows                                  no v1 worker name; deploy matrix excludes manual-only
@@ -639,6 +641,36 @@ export function checkOperationalMirrors(root) {
       deployEnv.get("VITE_MONITOR_PUBKEY"),
       `${DEPLOY_PATH} env.VITE_MONITOR_PUBKEY`,
     );
+  }
+
+  // seo-watch builds the site nightly with its own copy of the React build
+  // environment; every VITE_* value there must equal the deploy workflow's.
+  const sw = readText(root, OPERATIONAL.seoWatchConfig);
+  if (!sw) errors.push(`${OPERATIONAL.seoWatchConfig} missing`);
+  else {
+    let buildEnv;
+    try {
+      buildEnv = JSON.parse(sw)?.propose?.build_env;
+    } catch {
+      buildEnv = undefined;
+    }
+    if (!buildEnv || typeof buildEnv !== "object") {
+      errors.push(`seo-watch-build-env: could not find propose.build_env in ${OPERATIONAL.seoWatchConfig} (fail closed: update this check if it moved)`);
+    } else {
+      for (const [name, value] of Object.entries(buildEnv)) {
+        if (name === "VITE_ADMIN_PUBKEY") continue; // checked by expectAdmin below
+        expectEq(
+          `seo-watch-build-env ${name}`,
+          `${OPERATIONAL.seoWatchConfig} propose.build_env.${name}`,
+          String(value),
+          deployEnv.get(name),
+          `${DEPLOY_PATH} env.${name}`,
+        );
+      }
+      if (buildEnv.VITE_ADMIN_PUBKEY) {
+        expectAdmin("seo-watch-build-env", `${OPERATIONAL.seoWatchConfig} propose.build_env.VITE_ADMIN_PUBKEY`, String(buildEnv.VITE_ADMIN_PUBKEY));
+      }
+    }
   }
 
   // Manifests: provisioned state per worker config.

@@ -36,6 +36,7 @@ const FIXTURE_FILES = [
   "scripts/contact-embed/entry.ts",
   "scripts/backup/forum-backup.sh",
   "scripts/backup/crontab",
+  "scripts/seo-watch/config.json",
 ];
 
 const created = [];
