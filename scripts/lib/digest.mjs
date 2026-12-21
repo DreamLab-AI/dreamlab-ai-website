@@ -51,7 +51,7 @@ export function digestLines(fresh, maxItems = MAX_DIGEST_ITEMS) {
  */
 export function deliveryOutcome(operator, result) {
   if (!operator) {
-    return { persist: false, exitCode: 1, alert: "no operator pubkey (AGENTBOX_PUBKEY) — digest not sent" };
+    return { persist: false, exitCode: 1, alert: "no operator pubkey (set OPERATOR_PUBKEY, AGENTBOX_PUBKEY or INBOX_WATCH_OPERATOR_ENV_FILES) — digest not sent" };
   }
   if (!result || !result.ok) {
     return { persist: false, exitCode: 1, alert: `relay rejected digest: ${result?.message ?? "not sent"}` };

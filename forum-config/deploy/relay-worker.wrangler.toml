@@ -1,6 +1,8 @@
-# v2 relay — DreamLab forum v2 (go-live 2026-11). Deployed FROM THIS CONTAINER with a scoped token (RUNBOOK §9), never by
-# workers-deploy.yml. Copy over kit/crates/nostr-bbs-relay-worker/wrangler.toml in the RELEASE worktree before `wrangler deploy`.
-# Placeholders <...> are filled from the create commands' output (RUNBOOK §8).
+# v2 relay — DreamLab forum v2 (go-live 2026-11). Deployed by .github/workflows/workers-deploy.yml, job deploy-relay, only on
+# a manual dispatch with target `relay` or `all`: it copies this file over kit/crates/nostr-bbs-relay-worker/wrangler.toml at
+# KIT_REF, refuses a placeholder id or a name other than dreamlab-nostr-relay-v2, checks the relay's secrets by name
+# (forum-config REQUIRED_RELAY_SECRETS) and makes the first request, which runs the schema pass. Until 2026-12 it was deployed
+# by hand from the operator's container. Every binding id below is a real, provisioned resource.
 name = "dreamlab-nostr-relay-v2"
 main = "build/worker/shim.mjs"
 compatibility_date = "2025-09-01"

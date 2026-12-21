@@ -143,3 +143,20 @@ whether tiers should require authenticated authority (see ADR-2006).
 
 **Governed paths changed.** `src/components/AIChatFab.tsx`, `src/lib/nostr.ts`,
 `src/lib/chat-turns.ts` (new).
+
+**Note, 2026-12-21 (wrap de-duplication order).** `DmSession.deliverReply` remembered a wrap id before verifying the wrap, so a
+copy carrying the genuine reply's id with a bad signature or tampered body, arriving first (any open reply relay can serve
+one), was dropped as `unwrap-failed` and then the genuine reply was dropped as `duplicate`. An id is now remembered only after
+the verified unwrap succeeds; a later copy of a remembered id is reported as `duplicate` when its own id and signature verify
+and as `unwrap-failed` otherwise. The remembered set is bounded (`DmSession.SEEN_WRAP_LIMIT`, 256, oldest forgotten first).
+Tests: `a forged copy with the genuine wrap's id, arriving first, does not suppress the reply` and `remembers a bounded number
+of delivered wraps, forgetting the oldest first` (`src/lib/__tests__/nostr.test.ts`). Header fields unchanged.
+
+**Note, 2026-12-21 (second review: the bounded de-duplication set).** `DmSession.SEEN_WRAP_LIMIT` (256) lets a relay deliver a
+genuine reply again once more than 256 verified wraps have arrived in one session. The harm would be more than a duplicate
+line: until the agent echoes `X-DreamLab-Request`, a replayed uncorrelated reply settles the oldest pending turn with the old
+answer. It is not reachable as the code stands, so the limit is left as a count: only wraps that pass the verified unwrap
+(including the pin to `VITE_JARVIS_PUBKEY`) are remembered, so evicting one needs 256 more genuine agent replies to the
+session's own key, and a session's key ends with the panel's budget of 12 turns (`MAX_TURNS_PER_SESSION`). The comment on
+`SEEN_WRAP_LIMIT` says when to revisit: a turn budget near the limit, many agent messages per turn, or a deployment without the
+sender pin (where any key can already write replies). No code change; header fields unchanged.

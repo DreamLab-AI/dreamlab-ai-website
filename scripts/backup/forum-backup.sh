@@ -20,8 +20,18 @@
 #
 # Auth: CLOUDFLARE_API_TOKEN (D1:read, R2:read, KV:read) and
 # CLOUDFLARE_ACCOUNT_ID, read from the environment or from ENV_FILE
-# (default: the agentbox .env). Without them the run logs a loud warning and
-# exits 2 so the cron surface shows the gap instead of silently succeeding.
+# (FORUM_BACKUP_ENV). Without them the run logs a loud warning and exits 2 so
+# the cron surface shows the gap instead of silently succeeding.
+#
+# Where this runs (20 December 2026): scripts/backup/crontab is consumed by
+# the [program:forum-backup-cron] supercronic service of the residual Agentbox
+# container, which is the only place that sets the paths below. Agentbox has
+# been retired as the agent runtime in favour of Stratum, and this job's home
+# after that move is UNDECIDED (docs/deployment/README.md, "Operator-host jobs").
+# So the script has no Agentbox path defaults: FORUM_BACKUP_ENV (env file that
+# may hold the Cloudflare credentials; it may name a missing file when the
+# credentials are in the environment) and FORUM_BACKUP_LOCK (lock directory)
+# are required, and the run exits 2 before doing anything when either is unset.
 # The token reaches curl through a 0600 config file (-K), never argv, and is
 # only sent to api.cloudflare.com, never to the signed D1 dump URL.
 #
@@ -38,10 +48,16 @@ set -uo pipefail
 umask 077
 
 DEST_ROOT="${FORUM_BACKUP_DEST:-/mnt/dell/shared/backups/dreamlab-forum}"
-ENV_FILE="${FORUM_BACKUP_ENV:-/home/devuser/workspace/agentbox/.env}"
 KEEP_NIGHTS="${FORUM_BACKUP_KEEP:-14}"
 KEEP_FAILED=3
-LOCK_DIR="${FORUM_BACKUP_LOCK:-/home/devuser/workspace/.agentbox/forum-backup.lock}"
+for required in FORUM_BACKUP_ENV FORUM_BACKUP_LOCK; do
+  if [ -z "${!required:-}" ]; then
+    echo "[forum-backup $(date -u +%FT%TZ)] ERROR: $required is not set. This job has no default host since the Agentbox retirement; set it where the job is scheduled (scripts/backup/crontab, docs/deployment/README.md \"Operator-host jobs\")." >&2
+    exit 2
+  fi
+done
+ENV_FILE="$FORUM_BACKUP_ENV"
+LOCK_DIR="$FORUM_BACKUP_LOCK"
 
 # D1 databases: name=id (from forum-config/deploy/*.wrangler.toml; CI-checked).
 declare -A D1=(

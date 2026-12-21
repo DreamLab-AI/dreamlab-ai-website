@@ -1,5 +1,5 @@
-# Forum backup schedule (issue #48) — consumed by the agentbox
-# [program:forum-backup-cron] supercronic service. Editable live: supercronic
+# Forum backup schedule (issue #48) — consumed by the residual Agentbox
+# container's [program:forum-backup-cron] supercronic service. Editable live: supercronic
 # re-reads this file from the workspace mount; no image rebuild needed.
 # 03:10 UTC nightly — after the CF Workers' own quiet period, before the 04:00
 # dream-cycle window.
@@ -7,4 +7,9 @@
 # kills 60 s after TERM; overlap is prevented inside the script with an atomic
 # mkdir lock, because flock(1) (util-linux) is NOT on that pinned PATH and a
 # `flock` here would make every night fail with "command not found".
-10 3 * * * timeout -k 60 7200 /home/devuser/workspace/dreamlab-ai-website/scripts/backup/forum-backup.sh
+# This line is the one place the job's paths are set (the script has no
+# defaults): FORUM_BACKUP_ENV and FORUM_BACKUP_LOCK keep the residual Agentbox
+# values it has always used. The job's home after the Agentbox retirement is
+# undecided (docs/deployment/README.md, "Operator-host jobs"); do not repoint
+# it without that decision. `env` is coreutils, like `timeout`.
+10 3 * * * timeout -k 60 7200 env FORUM_BACKUP_ENV=/home/devuser/workspace/agentbox/.env FORUM_BACKUP_LOCK=/home/devuser/workspace/.agentbox/forum-backup.lock /home/devuser/workspace/dreamlab-ai-website/scripts/backup/forum-backup.sh

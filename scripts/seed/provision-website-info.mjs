@@ -18,6 +18,13 @@
 //
 // Keys are read, never printed. RE-RUN HAZARD: POST /api/admin/reset-db drops
 // the whitelist and registry rows; the nightly inbox watch flags both.
+//
+// Settings: INBOX_WATCH_DIR (the inbox watch's state directory, holding
+// monitor.key) and AGENTBOX_ENV_FILE (env file with AGENTBOX_PRIVKEY_HEX, the
+// admin key).
+// Paths are required settings, not Agentbox defaults: Agentbox has been
+// retired as the agent runtime, and where this is run from is undecided
+// (docs/deployment/README.md, "Operator-host jobs"). Exit 2 when one is unset.
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { AUTH_API_URL, RELAY_HTTP, RELAY_URL } from './lib/endpoints.mjs';
@@ -28,11 +35,12 @@ import {
   nip98Header,
   privilegeProblem,
 } from '../lib/website-info.mjs';
+import { requiredSettingOrExit } from '../lib/required-setting.mjs';
 
 const RELAY_WS = RELAY_URL;
 const AUTH_API = AUTH_API_URL;
-const WATCH_DIR = process.env.INBOX_WATCH_DIR || '/home/devuser/workspace/.agentbox/inbox-watch';
-const ADMIN_ENV = process.env.AGENTBOX_ENV_FILE || '/home/devuser/workspace/project/agentbox/.env';
+const WATCH_DIR = requiredSettingOrExit('provision-website-info', 'INBOX_WATCH_DIR', 'inbox watch state directory holding monitor.key');
+const ADMIN_ENV = requiredSettingOrExit('provision-website-info', 'AGENTBOX_ENV_FILE', 'env file holding the admin key AGENTBOX_PRIVKEY_HEX');
 const dryRun = process.argv.includes('--dry-run');
 
 const hexKey = (text, what) => {

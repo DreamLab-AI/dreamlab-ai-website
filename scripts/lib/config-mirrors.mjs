@@ -18,8 +18,9 @@
 // (the deploy gate proves it is set; set-worker-secrets.yml proves how it is
 // pushed), rather than quietly omitted from the mirror set.
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
 import { parseToml } from "./toml-lite.mjs";
 import { parseWorkflowEnv } from "./effective-endpoints.mjs";
 
@@ -257,7 +258,7 @@ export function checkConfigMirrors(root) {
       return { where: site.where, value: null };
     }
   });
-  compare("zone-model", "Four-zone access model projected to client + relay + auth", zoneSites);
+  compare("zone-model", "Zone access model projected to client + relay + pod + auth", zoneSites);
 
   // 4b. Zone E2EE master gate (ADR-2016) - authored bool vs the relay var and the
   //     client __ENV__ string. Only the exact string "true" enables it anywhere.
@@ -546,12 +547,19 @@ export const OPERATIONAL = {
   backup: "scripts/backup/forum-backup.sh",
   backupCrontab: "scripts/backup/crontab",
   workersDeploy: ".github/workflows/workers-deploy.yml",
+  seoWatchConfig: "scripts/seo-watch/config.json",
 };
 
 const KV_ID = /^[0-9a-f]{32}$/;
 const D1_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-/** Deployed by the operator by hand (relay-worker.wrangler.toml header); never by CI. */
+/**
+ * Never in the deploy matrix: the relay has its own job in workers-deploy.yml,
+ * `deploy-relay`, which runs only on a dispatch that asks for it (checked below).
+ */
 const MANUAL_ONLY_CONFIGS = new Set(["relay-worker"]);
+/** The workers-deploy.yml job that deploys the relay, and the dispatch targets that run it. */
+const RELAY_JOB = "deploy-relay";
+const RELAY_TARGETS = ["relay", "all"];
 /** Workers whose data the nightly backup must hold. Preview carries only RATE_LIMIT. */
 const DATA_WORKERS = ["auth", "pod", "relay", "search"];
 /** Bindings that hold no state worth restoring. */
@@ -587,10 +595,14 @@ function bashAssoc(text, name) {
  *   inbox-watch / contact-embed relay default  <-> dreamlab.toml [relay].url
  *   inbox-watch / contact-embed admin default  <-> deploy.yml VITE_ADMIN_PUBKEY (in [admin].static_pubkeys)
  *   inbox-watch jarvis default                 <-> dreamlab.toml [[agents]] junkiejarvis
+ *   seo-watch propose.build_env VITE_*          <-> deploy.yml env (same name; admin also in [admin].static_pubkeys)
  *   forum-backup.sh D1/R2/KV set               <-> every D1/R2/KV binding of the provisioned data workers
  *   backup crontab                             bounded by timeout
  *   workflows                                  no v1 worker name; deploy matrix excludes manual-only
  *                                              and unprovisioned workers
+ *   workers-deploy.yml relay job               dispatch-only workflow; the relay deploys only when
+ *                                              the `target` input (default `workers`) asks for it,
+ *                                              after the gate, under the relay manifest's name
  */
 export function checkOperationalMirrors(root) {
   const errors = [];
@@ -639,6 +651,36 @@ export function checkOperationalMirrors(root) {
       deployEnv.get("VITE_MONITOR_PUBKEY"),
       `${DEPLOY_PATH} env.VITE_MONITOR_PUBKEY`,
     );
+  }
+
+  // seo-watch builds the site nightly with its own copy of the React build
+  // environment; every VITE_* value there must equal the deploy workflow's.
+  const sw = readText(root, OPERATIONAL.seoWatchConfig);
+  if (!sw) errors.push(`${OPERATIONAL.seoWatchConfig} missing`);
+  else {
+    let buildEnv;
+    try {
+      buildEnv = JSON.parse(sw)?.propose?.build_env;
+    } catch {
+      buildEnv = undefined;
+    }
+    if (!buildEnv || typeof buildEnv !== "object") {
+      errors.push(`seo-watch-build-env: could not find propose.build_env in ${OPERATIONAL.seoWatchConfig} (fail closed: update this check if it moved)`);
+    } else {
+      for (const [name, value] of Object.entries(buildEnv)) {
+        if (name === "VITE_ADMIN_PUBKEY") continue; // checked by expectAdmin below
+        expectEq(
+          `seo-watch-build-env ${name}`,
+          `${OPERATIONAL.seoWatchConfig} propose.build_env.${name}`,
+          String(value),
+          deployEnv.get(name),
+          `${DEPLOY_PATH} env.${name}`,
+        );
+      }
+      if (buildEnv.VITE_ADMIN_PUBKEY) {
+        expectAdmin("seo-watch-build-env", `${OPERATIONAL.seoWatchConfig} propose.build_env.VITE_ADMIN_PUBKEY`, String(buildEnv.VITE_ADMIN_PUBKEY));
+      }
+    }
   }
 
   // Manifests: provisioned state per worker config.
@@ -725,7 +767,7 @@ export function checkOperationalMirrors(root) {
       const key = config.replace(/-worker$/, "");
       const m = manifests[key];
       if (MANUAL_ONLY_CONFIGS.has(config)) {
-        errors.push(`workflow-workers: ${config} is operator-deployed by hand and must not be in the ${OPERATIONAL.workersDeploy} matrix`);
+        errors.push(`workflow-workers: ${config} has its own ${RELAY_JOB} job and must not be in the ${OPERATIONAL.workersDeploy} matrix`);
       } else if (!m) {
         errors.push(`workflow-workers: matrix config ${config} has no manifest`);
       } else if (!m.provisioned) {
@@ -735,6 +777,206 @@ export function checkOperationalMirrors(root) {
       }
     }
   }
+  if (wd) errors.push(...checkRelayDeployJob(wd, manifests.relay?.workerName));
+  if (wd) errors.push(...checkDeployJobsBranchGuard(wd));
+  errors.push(...checkCloudflareWorkflowGuards(root));
 
   return { ok: errors.length === 0, errors };
+}
+
+/** The `if` term that confines a job to the repository's default branch. */
+const DEFAULT_BRANCH_GUARD = "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)";
+
+/**
+ * Jobs in workers-deploy.yml that deploy nothing, by name. Every other job is a
+ * deploy job and must carry {@link DEFAULT_BRANCH_GUARD}. A job named here must
+ * not read a repository secret or run a wrangler command that changes a worker,
+ * so a deploy cannot be listed away.
+ */
+const NON_DEPLOY_JOBS = new Set(["gate", "health-check"]);
+
+/**
+ * What a job that can change a deployment has somewhere in its definition: a
+ * repository secret (the Cloudflare token among them), a wrangler deploy,
+ * publish or secret command, or the wrangler action.
+ */
+const DEPLOY_MARKER = /\$\{\{\s*secrets\s*(?:\.|\[)|\bwrangler\s+(deploy|publish|secret|versions|rollback)\b|wrangler-action/i;
+
+/**
+ * Split an Actions expression on `op` (`&&` or `||`) at parenthesis depth 0,
+ * outside quoted strings.
+ */
+function splitTopLevel(expr, op) {
+  const parts = [];
+  let depth = 0;
+  let quote = null;
+  let start = 0;
+  for (let i = 0; i < expr.length; i++) {
+    const c = expr[i];
+    if (quote) {
+      if (c === quote) quote = null;
+    } else if (c === "'" || c === '"') {
+      quote = c;
+    } else if (c === "(") {
+      depth++;
+    } else if (c === ")") {
+      depth--;
+    } else if (depth === 0 && expr.startsWith(op, i)) {
+      parts.push(expr.slice(start, i).trim());
+      start = i + op.length;
+      i += op.length - 1;
+    }
+  }
+  parts.push(expr.slice(start).trim());
+  return parts;
+}
+
+/**
+ * Whether a job's parsed `if` confines it to the default branch: the guard is
+ * one of its top-level `&&` terms and nothing is or-ed at the top level (an
+ * `||` inside a parenthesised term cannot bypass the guard).
+ */
+function hasDefaultBranchGuard(condition) {
+  const cond = String(condition ?? "").replace(/^\s*\$\{\{\s*|\s*\}\}\s*$/g, "");
+  return splitTopLevel(cond, "||").length === 1 && splitTopLevel(cond, "&&").includes(DEFAULT_BRANCH_GUARD);
+}
+
+/**
+ * Every deploy job in workers-deploy.yml runs only from the default branch
+ * (review 2026-12-21, finding 5: deploy-rust, which deploys the auth, pod and
+ * preview workers with their secrets, had no such guard). Jobs are enumerated
+ * from the parsed workflow, so a deploy job added later without the guard
+ * fails here; only the jobs in {@link NON_DEPLOY_JOBS} are exempt, and only
+ * while they mention no deploy tooling.
+ */
+function checkDeployJobsBranchGuard(text) {
+  let doc;
+  try {
+    doc = parseYaml(text, { uniqueKeys: true });
+  } catch {
+    return []; // checkRelayDeployJob reports the parse error
+  }
+  const jobs = doc?.jobs && typeof doc.jobs === "object" ? doc.jobs : {};
+  const errors = [];
+  if (Object.keys(jobs).length === 0) {
+    errors.push(`workflow-deploy: ${OPERATIONAL.workersDeploy} has no jobs`);
+  }
+  for (const [name, job] of Object.entries(jobs)) {
+    if (NON_DEPLOY_JOBS.has(name)) {
+      if (DEPLOY_MARKER.test(JSON.stringify(job))) {
+        errors.push(`workflow-deploy: job ${name} is listed as deploying nothing but reads a secret or runs a wrangler deploy command`);
+      }
+      continue;
+    }
+    if (!hasDefaultBranchGuard(job?.if)) {
+      errors.push(`workflow-deploy: job ${name} must run only from the default branch (\`${DEFAULT_BRANCH_GUARD}\` as a top-level && term of its if, with no top-level ||)`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * What makes a workflow job a deploy or secret-writing job for
+ * {@link checkWorkflowFileGuards}: a Cloudflare repository secret, or a push to
+ * the `gh-pages` mirror (the publish action's `publish_branch: gh-pages` or a
+ * `git push` naming it). Matched on the parsed job, so comments never count.
+ */
+const CLOUDFLARE_DEPLOY_MARKER = /secrets\s*(?:\.|\[\s*['"])CLOUDFLARE_|gh-pages/i;
+
+/**
+ * Review 2026-12-21, finding 12: every job, in any workflow file, that names a
+ * `secrets.CLOUDFLARE_*` secret or pushes to `gh-pages` must run only from the
+ * default branch ({@link DEFAULT_BRANCH_GUARD} as a top-level `&&` term of its
+ * `if`, no top-level `||`). A reusable-workflow job (`uses:`) that neither names
+ * such a secret nor passes `secrets: inherit` is exempt, as `gate` is. A file
+ * with no such job is not checked. `file` is only used in messages.
+ */
+export function checkWorkflowFileGuards(text, file) {
+  let doc;
+  try {
+    doc = parseYaml(text, { uniqueKeys: true });
+  } catch (e) {
+    return [`workflow-deploy: ${file} is not valid YAML: ${e.message}`];
+  }
+  const jobs = doc?.jobs && typeof doc.jobs === "object" ? doc.jobs : {};
+  const errors = [];
+  for (const [name, job] of Object.entries(jobs)) {
+    const reusable = job && typeof job === "object" && typeof job.uses === "string";
+    const inherits = reusable && job.secrets === "inherit";
+    if (!CLOUDFLARE_DEPLOY_MARKER.test(JSON.stringify(job ?? {})) && !inherits) continue;
+    if (!hasDefaultBranchGuard(job?.if)) {
+      errors.push(`workflow-deploy: ${file} job ${name} deploys or writes secrets and must run only from the default branch (\`${DEFAULT_BRANCH_GUARD}\` as a top-level && term of its if, with no top-level ||)`);
+    }
+  }
+  return errors;
+}
+
+/** Run {@link checkWorkflowFileGuards} over every workflow file under .github/workflows. */
+function checkCloudflareWorkflowGuards(root) {
+  const dir = join(root, ".github/workflows");
+  if (!existsSync(dir)) return [];
+  const errors = [];
+  for (const f of readdirSync(dir).filter((n) => /\.ya?ml$/.test(n)).sort()) {
+    errors.push(...checkWorkflowFileGuards(readFileSync(join(dir, f), "utf8"), `.github/workflows/${f}`));
+  }
+  return errors;
+}
+
+/**
+ * The relay deploy in workers-deploy.yml (FORUM-RELAY-DEPLOYED-BY-HAND). The
+ * workflow must stay dispatch-only; the relay job must run only when the
+ * dispatch's `target` input asks for it, with `workers` the default so a plain
+ * dispatch never redeploys the relay; it must run only from the repository's
+ * default branch; it must wait for the pre-deploy gate; and it must deploy
+ * under the relay manifest's `name`.
+ */
+function checkRelayDeployJob(text, relayWorkerName) {
+  const errors = [];
+  const where = OPERATIONAL.workersDeploy;
+  let doc;
+  try {
+    doc = parseYaml(text, { uniqueKeys: true });
+  } catch (e) {
+    return [`workflow-relay: ${where} is not valid YAML: ${e.message}`];
+  }
+  const on = doc?.on;
+  const triggers = on && typeof on === "object" ? Object.keys(on) : [String(on)];
+  if (triggers.length !== 1 || triggers[0] !== "workflow_dispatch") {
+    errors.push(`workflow-relay: workers-deploy.yml must trigger on workflow_dispatch only (found: ${triggers.join(", ")})`);
+  }
+  const target = on?.workflow_dispatch?.inputs?.target;
+  if (!target || target.default !== "workers" || !RELAY_TARGETS.every((t) => target.options?.includes(t))) {
+    errors.push(
+      `workflow-relay: the dispatch input \`target\` must default to workers and offer ${RELAY_TARGETS.join(" and ")}`,
+    );
+  }
+  const job = doc?.jobs?.[RELAY_JOB];
+  if (!job) {
+    errors.push(`workflow-relay: ${where} has no ${RELAY_JOB} job`);
+    return errors;
+  }
+  const cond = String(job.if ?? "");
+  const gated = RELAY_TARGETS.every((t) => cond.includes(`inputs.target == '${t}'`));
+  if (!gated || !cond.includes("needs.gate.outputs.passed == 'true'")) {
+    errors.push("workflow-relay: deploy-relay must run only when inputs.target is relay or all, and the gate passed");
+  }
+  // Read from the parsed `if`, so a comment or another job cannot satisfy it.
+  // It must be one of the condition's `&&` terms, and the only `||` allowed is
+  // inside the target clause, so the guard cannot be or-ed away.
+  const branchGuard = "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)";
+  const targetClause = "(inputs.target == 'relay' || inputs.target == 'all')";
+  const conjuncts = cond.split("&&").map((c) => c.trim());
+  if (!conjuncts.includes(branchGuard) || cond.replace(targetClause, "").includes("||")) {
+    errors.push(`workflow-relay: deploy-relay must run only from the default branch (\`${branchGuard}\` in its if)`);
+  }
+  if (![job.needs].flat().includes("gate")) {
+    errors.push("workflow-relay: deploy-relay must need the pre-deploy gate");
+  }
+  if (job.env?.CONFIG !== "relay-worker" || job.env?.KIT_CRATE !== "nostr-bbs-relay-worker") {
+    errors.push("workflow-relay: deploy-relay must deploy CONFIG relay-worker from KIT_CRATE nostr-bbs-relay-worker");
+  }
+  if (!relayWorkerName || job.env?.WORKER_NAME !== relayWorkerName) {
+    errors.push(`workflow-relay: deploy-relay WORKER_NAME ${job.env?.WORKER_NAME} != relay manifest name ${relayWorkerName}`);
+  }
+  return errors;
 }

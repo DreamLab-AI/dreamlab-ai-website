@@ -423,10 +423,10 @@ graph LR
 ### Admin Pubkey
 
 ```
-11ed64225dd5e2c5e18f61ad43d5ad9272d08739d3a20dd25886197b0738663c
+bfcf20d472f0fb143b23cb5be3fa0a040d42176b71f73ca272f6912b1d62a452
 ```
 
-This is the visionclaw-server key, staged for an admin-role split per [ADR-040 D3](adr/040-gap-close-edge-decisions.md) and the [admin-key-split runbook](deployment/admin-key-split-runbook.md); the human-admin principal — and the contact-DM recipient used by [ADR-041](adr/041-anonymous-contact-dm-ingress.md) — is operator-jjohare (`6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a`).
+This is beema (operator), the only entry in `forum-config/dreamlab.toml` `[admin].static_pubkeys` since the v2 go-live (2026-11), and the contact-DM recipient (`VITE_ADMIN_PUBKEY`, [ADR-041](archive/adr/041-anonymous-contact-dm-ingress.md)). The visionclaw-server key (`11ed6422…663c`) that held this role before the v2 go-live is no longer an admin; it remains only a `[governance]` publisher. operator-jjohare (`6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a`) is labelled the human admin in `dreamlab.toml` and is a default Stratum delegate, but is not in `static_pubkeys`.
 
 ### Worker Hosts
 

@@ -29,9 +29,11 @@
 //!
 //! The CI test [`tests`] runs [`validate_deploy_dir`] against the checked-in
 //! `deploy/` manifests, so a placeholder that escaped review fails the build.
-//! Deploy pipelines should additionally call [`validate_required_secrets`] with
-//! the secret names the operator has actually set (e.g. from
-//! `wrangler secret list`) before invoking `wrangler deploy`.
+//! [`validate_required_secrets`] takes secret names *with values*, which only
+//! the operator holds: `wrangler secret list` returns names alone, so no
+//! workflow can call it. `workers-deploy.yml` instead checks the names in bash
+//! before `wrangler deploy`, and a test here keeps that list equal to
+//! [`REQUIRED_AUTH_SECRETS`].
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -72,6 +74,63 @@ pub const REQUIRED_WRANGLER_MANIFESTS: &[&str] = &[
 /// read them. Private member storage now lives on a Stratum node (`[stratum]` in
 /// `dreamlab.toml`), which no Worker calls and for which no secret exists.
 pub const REQUIRED_AUTH_SECRETS: &[&str] = &["PRF_SERVER_SECRET", "ADMIN_PUBKEYS"];
+
+/// Worker secrets the DreamLab relay overlay (`deploy/relay-worker.wrangler.toml`)
+/// makes the relay read, checked by name before `workers-deploy.yml` deploys it.
+///
+/// - `VAPID_PRIVATE_KEY`: the Web Push signing key; the overlay sets
+///   `PUSH_ENABLED = "true"`, and without the key the relay logs an error and
+///   sends no push. Written by `set-relay-vapid-secret.yml`.
+/// - `TYPESAFE_API_KEY`: the bearer key the overlay names in `JEV_API_KEY_NAME`
+///   for System One triage (`JEV_TRIAGE = "1"` with an explicit `JEV_ENDPOINT`).
+///   Written by `set-worker-secrets.yml`.
+///
+/// [`relay_secrets_required_by`] derives the same set from the overlay's
+/// `[vars]`, and a test keeps the two equal.
+pub const REQUIRED_RELAY_SECRETS: &[&str] = &["VAPID_PRIVATE_KEY", "TYPESAFE_API_KEY"];
+
+/// The Worker secrets a relay manifest's `[vars]` make the relay read.
+///
+/// Mirrors the relay's own reading of its switches: `VAPID_PRIVATE_KEY` when
+/// `PUSH_ENABLED` is exactly `"true"` (`nostr-bbs-relay-worker` `push::enabled`),
+/// and the secret named by `JEV_API_KEY_NAME` when `JEV_TRIAGE` is `1` or `true`
+/// and `JEV_ENDPOINT` is set (`nostr_bbs_jev::resolve` sends a bearer key only
+/// on that explicit-endpoint path).
+///
+/// ```
+/// use dreamlab_forum_config::deploy_config::relay_secrets_required_by;
+///
+/// let manifest: toml::Value = r#"
+///     [vars]
+///     PUSH_ENABLED = "true"
+///     JEV_TRIAGE = "0"
+/// "#
+/// .parse()
+/// .unwrap();
+/// let names: Vec<String> = relay_secrets_required_by(&manifest).into_iter().collect();
+/// assert_eq!(names, ["VAPID_PRIVATE_KEY"]);
+/// ```
+pub fn relay_secrets_required_by(manifest: &toml::Value) -> BTreeSet<String> {
+    let var = |name: &str| {
+        manifest
+            .get("vars")
+            .and_then(|v| v.get(name))
+            .and_then(toml::Value::as_str)
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+    };
+    let mut names = BTreeSet::new();
+    if var("PUSH_ENABLED") == Some("true") {
+        names.insert("VAPID_PRIVATE_KEY".to_string());
+    }
+    let triage_on = matches!(var("JEV_TRIAGE"), Some("1" | "true" | "TRUE" | "True"));
+    if triage_on && var("JEV_ENDPOINT").is_some() {
+        if let Some(key_name) = var("JEV_API_KEY_NAME") {
+            names.insert(key_name.to_string());
+        }
+    }
+    names
+}
 
 /// A single deploy-config defect, located precisely enough for an operator to fix.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -324,9 +383,11 @@ pub fn validate_deploy_dir(deploy_dir: &Path) -> Result<(), Vec<DeployConfigErro
 /// Validate that every [`REQUIRED_AUTH_SECRETS`] entry is present in the set of
 /// secrets the operator has actually configured.
 ///
-/// `configured` is the set of secret names the operator supplied — e.g. parsed
-/// from `wrangler secret list --name dreamlab-auth-api` in the deploy pipeline.
-/// A secret whose value is a placeholder (`REPLACE_WITH_*`) is treated as unset.
+/// `configured` is the operator's `(name, value)` pairs, for example from the
+/// local env file they are about to push with `wrangler secret put`. A secret
+/// whose value is empty or a placeholder (`REPLACE_WITH_*`) is treated as unset.
+/// (`wrangler secret list` returns names only, so the deploy workflow checks
+/// names in bash; see the module documentation.)
 pub fn validate_required_secrets<I, S>(configured: I) -> Result<(), Vec<DeployConfigError>>
 where
     I: IntoIterator<Item = (S, S)>,
@@ -602,5 +663,126 @@ mod tests {
         let msg = e.to_string();
         assert!(msg.contains("wrangler secret put"));
         assert!(msg.contains("operator data"));
+    }
+
+    /// The secret names `workers-deploy.yml` checks with `wrangler secret list`
+    /// before deploying a worker: the words of its `for <var> in … ; do` line.
+    /// The auth worker's loop variable is `required`, the relay's
+    /// `relay_secret`.
+    fn workflow_secret_list(workflow: &str, var: &str) -> Option<Vec<String>> {
+        let head = format!("for {var} in ");
+        let line = workflow
+            .lines()
+            .map(str::trim)
+            .find(|l| l.starts_with(&head) && l.ends_with("; do"))?;
+        let list = &line[head.len()..line.len() - "; do".len()];
+        Some(list.split_whitespace().map(str::to_string).collect())
+    }
+
+    fn workflow_required_secrets(workflow: &str) -> Option<Vec<String>> {
+        workflow_secret_list(workflow, "required")
+    }
+
+    fn workers_deploy_yml() -> String {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../.github/workflows/workers-deploy.yml");
+        std::fs::read_to_string(&path).expect("workers-deploy.yml is readable")
+    }
+
+    fn relay_manifest() -> toml::Value {
+        std::fs::read_to_string(deploy_dir().join("relay-worker.wrangler.toml"))
+            .expect("relay-worker.wrangler.toml is readable")
+            .parse()
+            .expect("relay-worker.wrangler.toml parses")
+    }
+
+    /// The relay overlay's own `[vars]` decide which Worker secrets the relay
+    /// reads; [`REQUIRED_RELAY_SECRETS`] must list exactly those, so switching
+    /// push or triage on or off without updating the list fails here.
+    #[test]
+    fn relay_overlay_needs_exactly_the_required_relay_secrets() {
+        let want: BTreeSet<String> = REQUIRED_RELAY_SECRETS
+            .iter()
+            .map(|s| (*s).to_string())
+            .collect();
+        assert_eq!(relay_secrets_required_by(&relay_manifest()), want);
+    }
+
+    /// `workers-deploy.yml`'s relay job checks these names with
+    /// `wrangler secret list` before it deploys; the list must equal
+    /// [`REQUIRED_RELAY_SECRETS`].
+    #[test]
+    fn workers_deploy_checks_exactly_the_required_relay_secrets() {
+        let names = workflow_secret_list(&workers_deploy_yml(), "relay_secret")
+            .expect("workers-deploy.yml has a `for relay_secret in … ; do` secret check");
+        let want: BTreeSet<&str> = REQUIRED_RELAY_SECRETS.iter().copied().collect();
+        let got: BTreeSet<&str> = names.iter().map(String::as_str).collect();
+        assert_eq!(
+            got, want,
+            "workers-deploy.yml relay secret check != REQUIRED_RELAY_SECRETS"
+        );
+    }
+
+    #[test]
+    fn relay_secrets_follow_the_push_and_triage_switches() {
+        let vars = |body: &str| -> toml::Value { format!("[vars]\n{body}").parse().unwrap() };
+        let names =
+            |v: &toml::Value| -> Vec<String> { relay_secrets_required_by(v).into_iter().collect() };
+        assert!(names(&vars("")).is_empty());
+        assert_eq!(
+            names(&vars("PUSH_ENABLED = \"true\"")),
+            ["VAPID_PRIVATE_KEY"]
+        );
+        // The relay enables push only on the exact string "true".
+        assert!(names(&vars("PUSH_ENABLED = \"1\"")).is_empty());
+        let triage = "JEV_ENDPOINT = \"https://x\"\nJEV_API_KEY_NAME = \"MYKEY\"\n";
+        assert_eq!(
+            names(&vars(&format!("JEV_TRIAGE = \"1\"\n{triage}"))),
+            ["MYKEY"]
+        );
+        assert_eq!(
+            names(&vars(&format!("JEV_TRIAGE = \"true\"\n{triage}"))),
+            ["MYKEY"]
+        );
+        assert!(names(&vars(&format!("JEV_TRIAGE = \"0\"\n{triage}"))).is_empty());
+        // Without an explicit endpoint no bearer key is sent.
+        assert!(names(&vars("JEV_TRIAGE = \"1\"\nJEV_API_KEY_NAME = \"MYKEY\"")).is_empty());
+        assert!(names(&vars("JEV_TRIAGE = \"1\"\nJEV_ENDPOINT = \"https://x\"")).is_empty());
+    }
+
+    /// No workflow can call [`validate_required_secrets`] for real: it needs
+    /// secret values, and Cloudflare returns only names. The deploy gate in
+    /// `workers-deploy.yml` therefore checks names in bash. This test is the
+    /// non-deploying caller that keeps that list and [`REQUIRED_AUTH_SECRETS`]
+    /// equal, so neither can drift without failing CI.
+    #[test]
+    fn workers_deploy_checks_exactly_the_required_auth_secrets() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../.github/workflows/workers-deploy.yml");
+        let workflow = std::fs::read_to_string(&path).expect("workers-deploy.yml is readable");
+        let names = workflow_required_secrets(&workflow)
+            .expect("workers-deploy.yml has a `for required in … ; do` secret check");
+        let want: BTreeSet<&str> = REQUIRED_AUTH_SECRETS.iter().copied().collect();
+        let got: BTreeSet<&str> = names.iter().map(String::as_str).collect();
+        assert_eq!(
+            got, want,
+            "workers-deploy.yml secret check != REQUIRED_AUTH_SECRETS"
+        );
+        let configured = names.iter().map(|n| (n.as_str(), "set"));
+        assert!(validate_required_secrets(configured).is_ok());
+    }
+
+    #[test]
+    fn a_secret_dropped_from_the_workflow_check_is_caught() {
+        let drifted = "          for required in PRF_SERVER_SECRET; do\n";
+        let names = workflow_required_secrets(drifted).expect("line found");
+        let configured = names.iter().map(|n| (n.as_str(), "set"));
+        let errors = validate_required_secrets(configured).unwrap_err();
+        assert_eq!(
+            errors,
+            vec![DeployConfigError::MissingSecret {
+                name: "ADMIN_PUBKEYS".into()
+            }]
+        );
     }
 }

@@ -16,8 +16,15 @@
 //
 // Runs alongside the dream engine, not inside it: it never touches
 // docs/dream-cycle/, dream.config.json or the dream branches, and writes its
-// own state under $SEO_WATCH_STATE_DIR (default ~/workspace/.agentbox/seo-watch).
-// Reports land there too; a proposal carries its report into the PR branch.
+// own state under $SEO_WATCH_STATE_DIR (required; exit 2 when unset). Reports
+// land there too; a proposal carries its report into the PR branch.
+//
+// Where it runs (20 December 2026): scripts/seo-watch/crontab, consumed by the
+// residual Agentbox container's supercronic service, is the one place that
+// schedules this job and sets SEO_WATCH_STATE_DIR. Agentbox has been retired as
+// the agent runtime in favour of Stratum; this job's home after that move is
+// UNDECIDED (docs/deployment/README.md, "Operator-host jobs"), so there is no
+// Agentbox default for the state directory.
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -30,10 +37,11 @@ import { buildPrompt, decideAdvise, monthTokens } from './lib/advise.mjs';
 import { probePresence } from './lib/presence.mjs';
 import * as P from './lib/propose.mjs';
 import { scrubSecrets } from './lib/safety.mjs';
+import { requiredSettingOrExit } from '../lib/required-setting.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
-const STATE_DIR = process.env.SEO_WATCH_STATE_DIR || '/home/devuser/workspace/.agentbox/seo-watch';
+const STATE_DIR = requiredSettingOrExit('seo-watch', 'SEO_WATCH_STATE_DIR', 'state, ledger and report directory');
 
 const log = (msg) => console.error(`[seo-watch ${new Date().toISOString()}] ${msg}`);
 

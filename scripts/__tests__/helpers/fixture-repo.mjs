@@ -23,6 +23,8 @@ const FIXTURE_FILES = [
   ".github/workflows/docs-update.yml",
   ".github/workflows/kit-pin-guard.yml",
   ".github/workflows/set-worker-secrets.yml",
+  ".github/workflows/set-relay-vapid-secret.yml",
+  ".github/workflows/set-pod-media-ticket-secret.yml",
   "forum-config/Cargo.toml",
   "forum-config/Cargo.lock",
   "forum-config/dreamlab.toml",
@@ -36,6 +38,7 @@ const FIXTURE_FILES = [
   "scripts/contact-embed/entry.ts",
   "scripts/backup/forum-backup.sh",
   "scripts/backup/crontab",
+  "scripts/seo-watch/config.json",
 ];
 
 const created = [];

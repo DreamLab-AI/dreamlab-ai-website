@@ -2,7 +2,13 @@ import { readFileSync, appendFileSync } from 'node:fs';
 import { randomBytes, createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { RELAY_HTTP, RELAY_URL } from './lib/endpoints.mjs';
-const ENV = '/home/devuser/workspace/project/agentbox/.env';
+import { requiredSettingOrExit } from '../lib/required-setting.mjs';
+// AGENTBOX_ENV names the env file holding AGENTBOX_PRIVKEY_HEX; the carol
+// agent key is appended to it.
+// Paths are required settings, not Agentbox defaults: Agentbox has been
+// retired as the agent runtime, and where this is run from is undecided
+// (docs/deployment/README.md, "Operator-host jobs"). Exit 2 when one is unset.
+const ENV = requiredSettingOrExit('provision-carol-agent-key', 'AGENTBOX_ENV', 'env file holding AGENTBOX_PRIVKEY_HEX');
 const RELAY_WS = RELAY_URL;
 const env = readFileSync(ENV, 'utf8');
 const now = () => Math.floor(Date.now() / 1000);

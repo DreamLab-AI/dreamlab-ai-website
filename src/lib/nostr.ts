@@ -369,41 +369,102 @@ export async function publishMonitorCopy(
 
 interface UnwrappedRumor {
   pubkey: string;
+  kind: number;
   content: string;
   created_at: number;
 }
 
 /**
- * Unwrap a kind-1059 gift wrap with full sender verification. nostr-tools'
- * nip59.unwrapEvent performs NO signature check and never binds the (unsigned)
- * rumor pubkey to the (signed) seal, so a forged wrap can impersonate any
- * sender. This helper enforces the NIP-59 trust chain:
- *   1. decrypt the wrap → kind-13 seal
- *   2. verify the seal's Schnorr signature (the only signed layer)
- *   3. optionally pin the seal signer to `expectedSenderPk`
- *   4. decrypt the seal → rumor, and require rumor.pubkey === seal.pubkey
- * Throws on any violation; callers treat a throw as "not a genuine reply".
+ * Why a gift wrap was refused, named as the forum kit's NIP-59 conformance
+ * corpus names it (nostr-rust-forum `contracts/nip59/v1/`), plus `seal-sender`
+ * for the optional sender pin and `parse` for a layer that is not JSON.
+ */
+export type GiftUnwrapCode =
+  | "wrap-kind"
+  | "wrap-signature"
+  | "wrap-decrypt"
+  | "seal-kind"
+  | "seal-signature"
+  | "seal-sender"
+  | "seal-decrypt"
+  | "rumor-kind"
+  | "author-mismatch"
+  | "parse";
+
+/** A refused gift wrap. The message never quotes decrypted bytes. */
+export class GiftUnwrapError extends Error {
+  constructor(
+    readonly code: GiftUnwrapCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = "GiftUnwrapError";
+  }
+}
+
+/** NIP-17 direct message, the only rumor kind a DM reader accepts. */
+const KIND_DM_RUMOR = 14;
+
+function decryptLayer(
+  payload: string,
+  recipientSk: Uint8Array,
+  peerPk: string,
+  code: "wrap-decrypt" | "seal-decrypt",
+): Record<string, unknown> {
+  let plaintext: string;
+  try {
+    plaintext = nip44.decrypt(payload, nip44.getConversationKey(recipientSk, peerPk));
+  } catch {
+    throw new GiftUnwrapError(code, `The ${code === "wrap-decrypt" ? "gift wrap" : "seal"} layer does not decrypt.`);
+  }
+  try {
+    const parsed: unknown = JSON.parse(plaintext);
+    if (parsed && typeof parsed === "object") return parsed as Record<string, unknown>;
+  } catch {
+    /* fall through */
+  }
+  throw new GiftUnwrapError("parse", "A decrypted layer is not a JSON event.");
+}
+
+/**
+ * Unwrap a kind-1059 gift wrap with full sender verification, in the order and
+ * with the checks of the forum kit's `unwrap_gift_kind` (nostr-bbs-core
+ * gift_wrap.rs). nostr-tools' nip59.unwrapEvent verifies no signature and never
+ * binds the (unsigned) rumor's pubkey to the (signed) seal, so a forged wrap
+ * could impersonate any sender. This helper:
+ *   1. requires a kind-1059 wrap whose own id and signature verify
+ *   2. decrypts the wrap to a kind-13 seal and verifies the seal's signature
+ *      (the only layer the sender signs)
+ *   3. optionally pins the seal signer to `expectedSenderPk`
+ *   4. decrypts the seal to the rumor, requires kind 14 (a NIP-17 message:
+ *      reactions, deletions and application rumors are not replies), and
+ *      requires rumor.pubkey === seal.pubkey
+ * No layer is refused for its created_at: NIP-59 back-dates the wrap and the
+ * seal, so only the rumor's timestamp means anything, and the caller judges it.
+ * Throws a GiftUnwrapError on any violation; callers treat a throw as "not a
+ * genuine reply". Held to the kit's vectors by nip59-conformance.test.ts.
  */
 export function unwrapVerifiedDm(
   wrap: Event,
   recipientSk: Uint8Array,
   expectedSenderPk?: string,
 ): UnwrappedRumor {
-  const seal = JSON.parse(
-    nip44.decrypt(wrap.content, nip44.getConversationKey(recipientSk, wrap.pubkey)),
-  ) as Event;
-  if (seal.kind !== 13) throw new Error("Inner event is not a kind-13 seal.");
+  if (wrap.kind !== KIND_GIFT_WRAP) throw new GiftUnwrapError("wrap-kind", "Not a kind-1059 gift wrap.");
+  if (!verifyEvent(wrap)) throw new GiftUnwrapError("wrap-signature", "Gift wrap signature is invalid.");
+  const seal = decryptLayer(wrap.content, recipientSk, wrap.pubkey, "wrap-decrypt") as unknown as Event;
+  if (seal.kind !== 13) throw new GiftUnwrapError("seal-kind", "Inner event is not a kind-13 seal.");
+  if (!verifyEvent(seal)) throw new GiftUnwrapError("seal-signature", "Seal signature is invalid.");
   if (expectedSenderPk && seal.pubkey !== expectedSenderPk) {
-    throw new Error("Seal is not signed by the expected sender.");
+    throw new GiftUnwrapError("seal-sender", "Seal is not signed by the expected sender.");
   }
-  if (!verifyEvent(seal)) throw new Error("Seal signature is invalid.");
-  const rumor = JSON.parse(
-    nip44.decrypt(seal.content, nip44.getConversationKey(recipientSk, seal.pubkey)),
-  ) as UnwrappedRumor;
+  const rumor = decryptLayer(seal.content, recipientSk, seal.pubkey, "seal-decrypt") as unknown as UnwrappedRumor;
+  if (rumor.kind !== KIND_DM_RUMOR) throw new GiftUnwrapError("rumor-kind", "Rumor is not a kind-14 direct message.");
   if (rumor.pubkey !== seal.pubkey) {
-    throw new Error("Rumor author does not match the seal signer.");
+    throw new GiftUnwrapError("author-mismatch", "Rumor author does not match the seal signer.");
   }
-  if (typeof rumor.content !== "string") throw new Error("Rumor has no content.");
+  if (typeof rumor.content !== "string" || typeof rumor.created_at !== "number") {
+    throw new GiftUnwrapError("parse", "Rumor has no content or timestamp.");
+  }
   return rumor;
 }
 
@@ -517,7 +578,11 @@ export class DmSession {
   private readonly replyExhausted = new Set<string>();
   // The agent signs one wrap and fans it out to every relay it knows, so the
   // same event id can arrive on several sockets (and again as stored history
-  // after a listener reconnects). First arrival wins.
+  // after a listener reconnects). The first copy that VERIFIES wins: an id is
+  // remembered only after its wrap passed the verified unwrap, because the id
+  // is just a claim until then, and a forged copy carrying the genuine id must
+  // not suppress the genuine reply. Bounded (oldest forgotten first) so an
+  // open relay cannot grow it without limit.
   private readonly seenWrapIds = new Set<string>();
 
   private readonly expectedSenderPk?: string;
@@ -764,12 +829,47 @@ export class DmSession {
     }
   }
 
+  /**
+   * How many verified wrap ids a session remembers for de-duplication.
+   *
+   * Once more than this many verified wraps have arrived, the oldest id is
+   * forgotten and a relay could deliver that genuine, agent-signed reply again
+   * (review 2026-12-21). That would be more than a duplicate line: the deployed
+   * agent does not echo the request id, so a replayed uncorrelated reply
+   * settles the oldest pending turn (`TurnRegistry.settleUncorrelated`) with
+   * the old answer. It is not reachable today, so the limit stays a plain
+   * count: only wraps that pass the verified unwrap, including the pin to the
+   * agent's key, are remembered, so evicting one takes 256 more genuine agent
+   * replies to this session's own key; the key lives only as long as one
+   * `DmSession`, and the chat closes a session within
+   * `MAX_TURNS_PER_SESSION` (12) turns (`AIChatFab.tsx`). Revisit (bound by
+   * time as well, or key by sender) if that budget grows towards this limit,
+   * the agent starts sending many messages per turn, or a session runs without
+   * a sender pin (then any key can write replies, and replay is moot).
+   */
+  static readonly SEEN_WRAP_LIMIT = 256;
+
+  /** Number of wrap ids currently remembered (for tests and diagnostics). */
+  seenWrapCount(): number {
+    return this.seenWrapIds.size;
+  }
+
+  private rememberWrap(id: string): void {
+    this.seenWrapIds.add(id);
+    while (this.seenWrapIds.size > DmSession.SEEN_WRAP_LIMIT) {
+      const oldest = this.seenWrapIds.values().next().value as string;
+      this.seenWrapIds.delete(oldest);
+    }
+  }
+
   private deliverReply(event: Event): void {
     if (this.seenWrapIds.has(event.id)) {
-      this.onRejectedReply("duplicate", event); // same wrap from another relay
+      // Only verified wraps are remembered. A copy whose own id and signature
+      // check is the same signed wrap from another relay; one that does not is
+      // a forgery reusing the id, and is reported as such.
+      this.onRejectedReply(verifyEvent(event) ? "duplicate" : "unwrap-failed", event);
       return;
     }
-    this.seenWrapIds.add(event.id);
     let rumor: UnwrappedRumor;
     try {
       // Verified unwrap: signed seal, sender pin (when configured), and
@@ -781,6 +881,9 @@ export class DmSession {
       this.onRejectedReply("unwrap-failed", event);
       return; // not addressed to us, undecryptable, wrong sender, or forged
     }
+    // Verified: the id now names this signed wrap, so later copies of it are
+    // duplicates (whatever happens to the rumor below).
+    this.rememberWrap(event.id);
     if (rumor.pubkey === this.identity.pk) {
       this.onRejectedReply("self-authored", event);
       return;

@@ -17,14 +17,19 @@
 // profile, which lives in the events table); re-run the whitelist step after
 // any relay reseed, or every member's wrap to the house is refused
 // "gift-wrap recipient not whitelisted".
+//
+// POKER_CITIZEN_KEY_FILE is required.
+// Paths are required settings, not Agentbox defaults: Agentbox has been
+// retired as the agent runtime, and where this is run from is undecided
+// (docs/deployment/README.md, "Operator-host jobs"). Exit 2 when one is unset.
 import { readFileSync } from 'node:fs';
 import { finalizeEvent, getPublicKey } from 'nostr-tools/pure';
 import { decode } from 'nostr-tools/nip19';
 import { RELAY_URL } from './lib/endpoints.mjs';
+import { requiredSettingOrExit } from '../lib/required-setting.mjs';
 
 const RELAY_WS = RELAY_URL;
-const keyFile = process.env.POKER_CITIZEN_KEY_FILE
-  || `${process.env.HOME}/workspace/sidestr/agents/poker-citizen.key`;
+const keyFile = requiredSettingOrExit('provision-poker-citizen', 'POKER_CITIZEN_KEY_FILE', 'house seat key file, 64 hex or nsec');
 
 function readKey(path) {
   const text = readFileSync(path, 'utf8').trim();

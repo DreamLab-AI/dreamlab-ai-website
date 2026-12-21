@@ -1,21 +1,42 @@
 name: Deploy Cloudflare Workers
 
-# Deploys the CI-managed v2 Rust Workers from the nostr-bbs kit (nostr-rust-forum):
-# dreamlab-auth-api-v2, dreamlab-pod-api-v2, dreamlab-link-preview-v2. Source is
-# cloned at build time; DreamLab-specific wrangler.toml configs from
-# forum-config/deploy/ override the kit defaults (the deployed name is the toml's
-# `name`, so matrix.worker_name must equal it; check-config-mirrors.mjs enforces it).
+# Deploys the v2 Rust Workers from the nostr-bbs kit (nostr-rust-forum), on a
+# manual dispatch only. Source is cloned at build time at KIT_REF; DreamLab-specific
+# wrangler.toml configs from forum-config/deploy/ override the kit defaults (the
+# deployed name is the toml's `name`; check-config-mirrors.mjs and the steps below
+# enforce it).
+#
+# The dispatch input `target` picks what is deployed:
+#   - workers (the default): dreamlab-auth-api-v2, dreamlab-pod-api-v2 and
+#     dreamlab-link-preview-v2, the deploy-rust matrix.
+#   - relay: dreamlab-nostr-relay-v2 alone, the deploy-relay job. It is never in the
+#     matrix and never deployed by the default dispatch, because a relay deploy runs
+#     the relay's schema pass on its first request (nostr-rust-forum
+#     docs/runbooks/applying-pending-relay-schema-changes.md) and reconnects every
+#     member's socket.
+#   - all: both.
+# Every deploy job waits for the pre-deploy gate and checks its worker's required
+# secrets by name before `wrangler deploy` (forum-config deploy_config.rs keeps the
+# lists equal to REQUIRED_AUTH_SECRETS and REQUIRED_RELAY_SECRETS).
 #
 # NOT deployed here, by design:
-#   - relay-worker (dreamlab-nostr-relay-v2): operator-deployed by hand from the
-#     container with a scoped token (relay-worker.wrangler.toml header, RUNBOOK §9).
 #   - search-worker (dreamlab-search-api-v2): not provisioned on v2 (no worker, no
 #     dreamlab-vectors-v2 bucket, no SEARCH_CONFIG namespace); its manifest fails
 #     the deploy_config validator until the operator provisions it.
 
 on:
-  # push trigger removed for the v2 switch (golive RUNBOOK §17): workers are deployed by hand only.
+  # No push or schedule trigger (removed for the v2 switch): every deploy is a
+  # deliberate dispatch. check-config-mirrors.mjs fails CI if another trigger appears.
   workflow_dispatch:
+    inputs:
+      target:
+        description: "What to deploy: the three CI-managed workers, the relay alone, or both"
+        type: choice
+        options:
+          - workers
+          - relay
+          - all
+        default: workers
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -49,12 +70,19 @@ jobs:
     permissions:
       contents: read
 
+  # Runs only from the default branch, as deploy-relay does: the auth, pod and
+  # preview workers (and the auth worker's secrets) are never deployed from
+  # another branch's config or workflow. A guard against a mistaken dispatch,
+  # not an access control (see deploy-relay). check-config-mirrors.mjs requires
+  # this guard on every job here except gate and health-check.
   deploy-rust:
     name: Deploy Rust Workers
     needs: [gate]
     if: |
       github.repository == 'DreamLab-AI/dreamlab-ai-website'
+      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
       && needs.gate.outputs.passed == 'true'
+      && inputs.target != 'relay'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -226,6 +254,149 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: wrangler deploy
 
+  # Runs only from the default branch: a dispatch from any other branch skips
+  # it, so a branch cannot deploy its own relay config or workflow edits. This
+  # is a guard against a mistaken dispatch, not an access control: a writer can
+  # edit the condition on their own branch. That needs a protected GitHub
+  # environment holding the Cloudflare secrets (none exists for any deploy job
+  # here yet; the owner's setting).
+  deploy-relay:
+    name: Deploy relay worker (dreamlab-nostr-relay-v2)
+    needs: [gate]
+    if: |
+      github.repository == 'DreamLab-AI/dreamlab-ai-website'
+      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      && needs.gate.outputs.passed == 'true'
+      && (inputs.target == 'relay' || inputs.target == 'all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      KIT_CRATE: nostr-bbs-relay-worker
+      CONFIG: relay-worker
+      WORKER_NAME: dreamlab-nostr-relay-v2
+
+    steps:
+      - name: Checkout consumer repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Clone kit (nostr-rust-forum) at pinned SHA
+        run: |
+          git clone --filter=blob:none --no-checkout ${{ env.KIT_REPO }} kit
+          git -C kit checkout --detach ${{ env.KIT_REF }}
+
+      - name: Override wrangler.toml with DreamLab config
+        run: |
+          set -euo pipefail
+          cp "forum-config/deploy/${CONFIG}.wrangler.toml" "kit/crates/${KIT_CRATE}/wrangler.toml"
+          if grep -nE '(REPLACE_WITH_|"<[^"]*>")' "kit/crates/${KIT_CRATE}/wrangler.toml"; then
+            echo "::error::${CONFIG}.wrangler.toml still carries a placeholder binding id; refusing to deploy." >&2
+            exit 1
+          fi
+          deployed=$(grep -m1 -oP '^name\s*=\s*"\K[^"]+' "kit/crates/${KIT_CRATE}/wrangler.toml")
+          if [ "$deployed" != "$WORKER_NAME" ]; then
+            echo "::error::job worker name ${WORKER_NAME} != wrangler name ${deployed}" >&2
+            exit 1
+          fi
+
+      - name: Setup Rust toolchain ${{ env.RUST_TOOLCHAIN }}
+        # Same pinned commit as deploy-rust (this job also carries CLOUDFLARE_API_TOKEN).
+        uses: dtolnay/rust-toolchain@0176485ebe2f605bde554dd99f804beeaf7db3e2 # 1.90.0
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo registry + build
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/.cargo/bin/worker-build
+            kit/target
+          key: rust-deploy-${{ env.RUST_TOOLCHAIN }}-nostr-bbs-relay-worker-${{ hashFiles('kit/Cargo.lock') }}
+          restore-keys: |
+            rust-deploy-${{ env.RUST_TOOLCHAIN }}-nostr-bbs-relay-worker-
+            rust-deploy-${{ env.RUST_TOOLCHAIN }}-
+
+      - name: Install worker-build
+        env:
+          # 0.8.4, not 0.8.5: see the same step in deploy-rust.
+          WORKER_BUILD_VERSION: '0.8.4'
+        run: |
+          if ! worker-build --version 2>/dev/null | grep -q "$WORKER_BUILD_VERSION"; then
+            cargo install worker-build --version "$WORKER_BUILD_VERSION" --locked --force
+          fi
+          worker-build --version
+
+      - name: Pre-seed wasm-bindgen for worker-build
+        # See the same step in deploy-rust.
+        run: |
+          set -euo pipefail
+          WB_VER=$(grep -A1 '^name = "wasm-bindgen"$' kit/Cargo.lock | grep -oP 'version = "\K[^"]+')
+          if [ -z "$WB_VER" ]; then echo "::error::wasm-bindgen version not found in kit/Cargo.lock" >&2; exit 1; fi
+          DEST="$HOME/.cache/worker-build/wasm-bindgen-x86_64-unknown-linux-musl-${WB_VER}"
+          if [ -x "$DEST/wasm-bindgen" ]; then echo "cache warm: $DEST"; exit 0; fi
+          mkdir -p "$DEST"
+          URL="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WB_VER}/wasm-bindgen-${WB_VER}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 5 "$URL" | tar xz --strip-components=1 -C "$DEST"
+          test -x "$DEST/wasm-bindgen" && "$DEST/wasm-bindgen" --version
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install wrangler ${{ env.WRANGLER_VERSION }}
+        run: npm install -g wrangler@${{ env.WRANGLER_VERSION }}
+
+      # Names only, never values. VAPID_PRIVATE_KEY comes from
+      # set-relay-vapid-secret.yml and TYPESAFE_API_KEY from set-worker-secrets.yml.
+      - name: Validate required relay secrets are set
+        working-directory: kit/crates/${{ env.KIT_CRATE }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          SET_SECRETS=$(wrangler secret list 2>/dev/null | jq -r '.[].name' || true)
+          MISSING=()
+          for relay_secret in VAPID_PRIVATE_KEY TYPESAFE_API_KEY; do
+            if ! grep -qxF "$relay_secret" <<<"$SET_SECRETS"; then
+              MISSING+=("$relay_secret")
+            fi
+          done
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            echo "::error::relay worker is missing required secret(s): ${MISSING[*]}." \
+                 "Run set-relay-vapid-secret.yml (VAPID_PRIVATE_KEY) or set-worker-secrets.yml" \
+                 "(TYPESAFE_API_KEY) before deploying. These are operator-provided values;" \
+                 "the pipeline never generates them." >&2
+            exit 1
+          fi
+          echo "[secrets] required relay secrets present: VAPID_PRIVATE_KEY, TYPESAFE_API_KEY"
+
+      - name: Wrangler deploy nostr-bbs-relay-worker
+        working-directory: kit/crates/${{ env.KIT_CRATE }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler deploy
+
+      # The relay's schema pass runs inside its first request after a deploy
+      # (about 1.4 s). Make that request here, deliberately, with room for it,
+      # and require a healthy answer.
+      - name: First request and health check
+        run: |
+          set -euo pipefail
+          URL="https://${WORKER_NAME}.${{ env.CF_SUBDOMAIN }}.workers.dev/health"
+          STATUS=$(curl -s -o /tmp/relay-health.json -w "%{http_code}" --max-time 30 --retry 3 --retry-all-errors --retry-delay 5 "$URL" || echo "000")
+          echo "${WORKER_NAME}: HTTP ${STATUS}"
+          if [ "$STATUS" != "200" ]; then
+            echo "::error::${WORKER_NAME} health check FAILED (HTTP ${STATUS}); see the relay runbook's 'If something goes wrong'" >&2
+            exit 1
+          fi
+          jq -c '{status, version}' /tmp/relay-health.json || true
+
   health-check:
     name: Health Checks
     if: github.repository == 'DreamLab-AI/dreamlab-ai-website'
@@ -245,8 +416,7 @@ jobs:
           PASS=0
           FAIL=0
           FAILED_WORKERS=()
-          # Only the workers this workflow deploys; the manually deployed relay is
-          # checked by its own runbook.
+          # The three matrix workers; deploy-relay checks the relay itself.
           for worker in dreamlab-auth-api-v2 dreamlab-pod-api-v2 dreamlab-link-preview-v2 ; do
             URL="https://${worker}.${{ env.CF_SUBDOMAIN }}.workers.dev/health"
             # Retry: a worker's Durable Object is cold right after a deploy and the
@@ -282,7 +452,7 @@ jobs:
           | dreamlab-pod-api-v2 | nostr-bbs-pod-worker | \`dreamlab-pod-api-v2.${{ env.CF_SUBDOMAIN }}.workers.dev\` |
           | dreamlab-link-preview-v2 | nostr-bbs-preview-worker | \`dreamlab-link-preview-v2.${{ env.CF_SUBDOMAIN }}.workers.dev\` |
 
-          Not deployed by this workflow: \`dreamlab-nostr-relay-v2\` (manual, RUNBOOK §9), \`dreamlab-search-api-v2\` (not provisioned).
+          The relay, \`dreamlab-nostr-relay-v2\`, is deployed only by a dispatch with target \`relay\` or \`all\` (job deploy-relay). Not deployed by this workflow: \`dreamlab-search-api-v2\` (not provisioned).
 
           - **Kit**: \`nostr-rust-forum@${{ env.KIT_REF }}\`
           - **Wrangler**: \`${{ env.WRANGLER_VERSION }}\`
