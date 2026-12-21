@@ -189,6 +189,51 @@ describe("C-5: workflow worker targets", () => {
     );
     expectDrift(root, "workflow-relay: deploy-relay must need the pre-deploy gate");
   });
+  it("catches the relay job runnable from a branch other than the default branch", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n",
+        "",
+      ),
+    );
+    expectDrift(root, "workflow-relay: deploy-relay must run only from the default branch");
+  });
+  it("catches a branch guard that compares against a branch name typed by hand", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n",
+        "      && github.ref != 'refs/heads/main'\n",
+      ),
+    );
+    expectDrift(root, "workflow-relay: deploy-relay must run only from the default branch");
+  });
+  it("catches a branch guard that is or-ed away", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "      && (inputs.target == 'relay' || inputs.target == 'all')\n",
+        "      && (inputs.target == 'relay' || inputs.target == 'all')\n      || inputs.target == 'relay'\n",
+      ),
+    );
+    expectDrift(root, "workflow-relay: deploy-relay must run only from the default branch");
+  });
+  it("catches the branch guard moved out of the job's condition into a comment", () => {
+    const root = makeFixtureRepo((r) => {
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n",
+        "",
+      );
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "  deploy-relay:\n",
+        "  # github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n  deploy-relay:\n",
+      );
+    });
+    expectDrift(root, "workflow-relay: deploy-relay must run only from the default branch");
+  });
   it("catches the relay job naming a worker other than the relay manifest's", () => {
     const root = makeFixtureRepo((r) =>
       r.replaceOnce(".github/workflows/workers-deploy.yml", "      WORKER_NAME: dreamlab-nostr-relay-v2\n", "      WORKER_NAME: dreamlab-nostr-relay-v3\n"),

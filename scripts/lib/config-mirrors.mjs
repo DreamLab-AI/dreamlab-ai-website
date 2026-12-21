@@ -786,8 +786,9 @@ export function checkOperationalMirrors(root) {
  * The relay deploy in workers-deploy.yml (FORUM-RELAY-DEPLOYED-BY-HAND). The
  * workflow must stay dispatch-only; the relay job must run only when the
  * dispatch's `target` input asks for it, with `workers` the default so a plain
- * dispatch never redeploys the relay; it must wait for the pre-deploy gate; and
- * it must deploy under the relay manifest's `name`.
+ * dispatch never redeploys the relay; it must run only from the repository's
+ * default branch; it must wait for the pre-deploy gate; and it must deploy
+ * under the relay manifest's `name`.
  */
 function checkRelayDeployJob(text, relayWorkerName) {
   const errors = [];
@@ -818,6 +819,15 @@ function checkRelayDeployJob(text, relayWorkerName) {
   const gated = RELAY_TARGETS.every((t) => cond.includes(`inputs.target == '${t}'`));
   if (!gated || !cond.includes("needs.gate.outputs.passed == 'true'")) {
     errors.push("workflow-relay: deploy-relay must run only when inputs.target is relay or all, and the gate passed");
+  }
+  // Read from the parsed `if`, so a comment or another job cannot satisfy it.
+  // It must be one of the condition's `&&` terms, and the only `||` allowed is
+  // inside the target clause, so the guard cannot be or-ed away.
+  const branchGuard = "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)";
+  const targetClause = "(inputs.target == 'relay' || inputs.target == 'all')";
+  const conjuncts = cond.split("&&").map((c) => c.trim());
+  if (!conjuncts.includes(branchGuard) || cond.replace(targetClause, "").includes("||")) {
+    errors.push(`workflow-relay: deploy-relay must run only from the default branch (\`${branchGuard}\` in its if)`);
   }
   if (![job.needs].flat().includes("gate")) {
     errors.push("workflow-relay: deploy-relay must need the pre-deploy gate");

@@ -248,11 +248,18 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: wrangler deploy
 
+  # Runs only from the default branch: a dispatch from any other branch skips
+  # it, so a branch cannot deploy its own relay config or workflow edits. This
+  # is a guard against a mistaken dispatch, not an access control: a writer can
+  # edit the condition on their own branch. That needs a protected GitHub
+  # environment holding the Cloudflare secrets (none exists for any deploy job
+  # here yet; the owner's setting).
   deploy-relay:
     name: Deploy relay worker (dreamlab-nostr-relay-v2)
     needs: [gate]
     if: |
       github.repository == 'DreamLab-AI/dreamlab-ai-website'
+      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
       && needs.gate.outputs.passed == 'true'
       && (inputs.target == 'relay' || inputs.target == 'all')
     runs-on: ubuntu-latest
