@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The forum relay (`dreamlab-nostr-relay-v2`) can be deployed from **Deploy Cloudflare Workers** (`workers-deploy.yml`): dispatch it with `target` set to `relay` (or `all`). A plain dispatch still deploys only the auth, pod and preview workers. The relay job waits for the pre-deploy gate, checks that `VAPID_PRIVATE_KEY` and `TYPESAFE_API_KEY` are set on the worker, deploys, and makes the first request, which runs the relay's schema pass. CI fails if the workflow gains a push trigger or the relay job loses its gate. The workflow has not been run yet.
+
 ## 2026-12-16 — Reversible topic merges
 
 - Merged discussions show all opening posts and replies in date order.

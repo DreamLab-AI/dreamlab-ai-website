@@ -20,6 +20,7 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
 import { parseToml } from "./toml-lite.mjs";
 import { parseWorkflowEnv } from "./effective-endpoints.mjs";
 
@@ -551,8 +552,14 @@ export const OPERATIONAL = {
 
 const KV_ID = /^[0-9a-f]{32}$/;
 const D1_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-/** Deployed by the operator by hand (relay-worker.wrangler.toml header); never by CI. */
+/**
+ * Never in the deploy matrix: the relay has its own job in workers-deploy.yml,
+ * `deploy-relay`, which runs only on a dispatch that asks for it (checked below).
+ */
 const MANUAL_ONLY_CONFIGS = new Set(["relay-worker"]);
+/** The workers-deploy.yml job that deploys the relay, and the dispatch targets that run it. */
+const RELAY_JOB = "deploy-relay";
+const RELAY_TARGETS = ["relay", "all"];
 /** Workers whose data the nightly backup must hold. Preview carries only RATE_LIMIT. */
 const DATA_WORKERS = ["auth", "pod", "relay", "search"];
 /** Bindings that hold no state worth restoring. */
@@ -593,6 +600,9 @@ function bashAssoc(text, name) {
  *   backup crontab                             bounded by timeout
  *   workflows                                  no v1 worker name; deploy matrix excludes manual-only
  *                                              and unprovisioned workers
+ *   workers-deploy.yml relay job               dispatch-only workflow; the relay deploys only when
+ *                                              the `target` input (default `workers`) asks for it,
+ *                                              after the gate, under the relay manifest's name
  */
 export function checkOperationalMirrors(root) {
   const errors = [];
@@ -757,7 +767,7 @@ export function checkOperationalMirrors(root) {
       const key = config.replace(/-worker$/, "");
       const m = manifests[key];
       if (MANUAL_ONLY_CONFIGS.has(config)) {
-        errors.push(`workflow-workers: ${config} is operator-deployed by hand and must not be in the ${OPERATIONAL.workersDeploy} matrix`);
+        errors.push(`workflow-workers: ${config} has its own ${RELAY_JOB} job and must not be in the ${OPERATIONAL.workersDeploy} matrix`);
       } else if (!m) {
         errors.push(`workflow-workers: matrix config ${config} has no manifest`);
       } else if (!m.provisioned) {
@@ -767,6 +777,56 @@ export function checkOperationalMirrors(root) {
       }
     }
   }
+  if (wd) errors.push(...checkRelayDeployJob(wd, manifests.relay?.workerName));
 
   return { ok: errors.length === 0, errors };
+}
+
+/**
+ * The relay deploy in workers-deploy.yml (FORUM-RELAY-DEPLOYED-BY-HAND). The
+ * workflow must stay dispatch-only; the relay job must run only when the
+ * dispatch's `target` input asks for it, with `workers` the default so a plain
+ * dispatch never redeploys the relay; it must wait for the pre-deploy gate; and
+ * it must deploy under the relay manifest's `name`.
+ */
+function checkRelayDeployJob(text, relayWorkerName) {
+  const errors = [];
+  const where = OPERATIONAL.workersDeploy;
+  let doc;
+  try {
+    doc = parseYaml(text, { uniqueKeys: true });
+  } catch (e) {
+    return [`workflow-relay: ${where} is not valid YAML: ${e.message}`];
+  }
+  const on = doc?.on;
+  const triggers = on && typeof on === "object" ? Object.keys(on) : [String(on)];
+  if (triggers.length !== 1 || triggers[0] !== "workflow_dispatch") {
+    errors.push(`workflow-relay: workers-deploy.yml must trigger on workflow_dispatch only (found: ${triggers.join(", ")})`);
+  }
+  const target = on?.workflow_dispatch?.inputs?.target;
+  if (!target || target.default !== "workers" || !RELAY_TARGETS.every((t) => target.options?.includes(t))) {
+    errors.push(
+      `workflow-relay: the dispatch input \`target\` must default to workers and offer ${RELAY_TARGETS.join(" and ")}`,
+    );
+  }
+  const job = doc?.jobs?.[RELAY_JOB];
+  if (!job) {
+    errors.push(`workflow-relay: ${where} has no ${RELAY_JOB} job`);
+    return errors;
+  }
+  const cond = String(job.if ?? "");
+  const gated = RELAY_TARGETS.every((t) => cond.includes(`inputs.target == '${t}'`));
+  if (!gated || !cond.includes("needs.gate.outputs.passed == 'true'")) {
+    errors.push("workflow-relay: deploy-relay must run only when inputs.target is relay or all, and the gate passed");
+  }
+  if (![job.needs].flat().includes("gate")) {
+    errors.push("workflow-relay: deploy-relay must need the pre-deploy gate");
+  }
+  if (job.env?.CONFIG !== "relay-worker" || job.env?.KIT_CRATE !== "nostr-bbs-relay-worker") {
+    errors.push("workflow-relay: deploy-relay must deploy CONFIG relay-worker from KIT_CRATE nostr-bbs-relay-worker");
+  }
+  if (!relayWorkerName || job.env?.WORKER_NAME !== relayWorkerName) {
+    errors.push(`workflow-relay: deploy-relay WORKER_NAME ${job.env?.WORKER_NAME} != relay manifest name ${relayWorkerName}`);
+  }
+  return errors;
 }

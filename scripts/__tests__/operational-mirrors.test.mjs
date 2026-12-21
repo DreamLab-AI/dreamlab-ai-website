@@ -161,6 +161,40 @@ describe("C-5: workflow worker targets", () => {
     );
     expectDrift(root, "relay-worker");
   });
+  it("catches a push trigger added to workers-deploy.yml", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(".github/workflows/workers-deploy.yml", "\non:\n", "\non:\n  push:\n    branches: [main]\n"),
+    );
+    expectDrift(root, "workflow-relay: workers-deploy.yml must trigger on workflow_dispatch only");
+  });
+  it("catches a default dispatch that would deploy the relay", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(".github/workflows/workers-deploy.yml", "        default: workers\n", "        default: all\n"),
+    );
+    expectDrift(root, "workflow-relay: the dispatch input `target` must default to workers");
+  });
+  it("catches the relay job no longer gated on the dispatch target", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(".github/workflows/workers-deploy.yml", "      && (inputs.target == 'relay' || inputs.target == 'all')\n", ""),
+    );
+    expectDrift(root, "workflow-relay: deploy-relay must run only when inputs.target is relay or all");
+  });
+  it("catches the relay job deploying without the pre-deploy gate", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "  deploy-relay:\n    name: Deploy relay worker (dreamlab-nostr-relay-v2)\n    needs: [gate]\n",
+        "  deploy-relay:\n    name: Deploy relay worker (dreamlab-nostr-relay-v2)\n",
+      ),
+    );
+    expectDrift(root, "workflow-relay: deploy-relay must need the pre-deploy gate");
+  });
+  it("catches the relay job naming a worker other than the relay manifest's", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(".github/workflows/workers-deploy.yml", "      WORKER_NAME: dreamlab-nostr-relay-v2\n", "      WORKER_NAME: dreamlab-nostr-relay-v3\n"),
+    );
+    expectDrift(root, "workflow-relay: deploy-relay WORKER_NAME");
+  });
   it("catches the unprovisioned search worker put in the deploy matrix", () => {
     const root = makeFixtureRepo((r) =>
       r.edit(".github/workflows/workers-deploy.yml", (t) =>
