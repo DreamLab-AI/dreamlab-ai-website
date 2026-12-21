@@ -189,12 +189,14 @@ describe("C-5: workflow worker targets", () => {
     );
     expectDrift(root, "workflow-relay: deploy-relay must need the pre-deploy gate");
   });
+  // The relay job's own guard (deploy-rust carries the same line earlier in the file).
+  const RELAY_TAIL = "      && needs.gate.outputs.passed == 'true'\n      && (inputs.target == 'relay' || inputs.target == 'all')\n";
   it("catches the relay job runnable from a branch other than the default branch", () => {
     const root = makeFixtureRepo((r) =>
       r.replaceOnce(
         ".github/workflows/workers-deploy.yml",
-        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n",
-        "",
+        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n" + RELAY_TAIL,
+        RELAY_TAIL,
       ),
     );
     expectDrift(root, "workflow-relay: deploy-relay must run only from the default branch");
@@ -203,8 +205,8 @@ describe("C-5: workflow worker targets", () => {
     const root = makeFixtureRepo((r) =>
       r.replaceOnce(
         ".github/workflows/workers-deploy.yml",
-        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n",
-        "      && github.ref != 'refs/heads/main'\n",
+        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n" + RELAY_TAIL,
+        "      && github.ref != 'refs/heads/main'\n" + RELAY_TAIL,
       ),
     );
     expectDrift(root, "workflow-relay: deploy-relay must run only from the default branch");
@@ -223,8 +225,8 @@ describe("C-5: workflow worker targets", () => {
     const root = makeFixtureRepo((r) => {
       r.replaceOnce(
         ".github/workflows/workers-deploy.yml",
-        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n",
-        "",
+        "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n" + RELAY_TAIL,
+        RELAY_TAIL,
       );
       r.replaceOnce(
         ".github/workflows/workers-deploy.yml",
@@ -233,6 +235,70 @@ describe("C-5: workflow worker targets", () => {
       );
     });
     expectDrift(root, "workflow-relay: deploy-relay must run only from the default branch");
+  });
+  // Review 2026-12-21, finding 5: every deploy job, enumerated, needs the guard.
+  const GUARD = "      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n";
+  const RUST_IF = "  deploy-rust:\n    name: Deploy Rust Workers\n    needs: [gate]\n    if: |\n      github.repository == 'DreamLab-AI/dreamlab-ai-website'\n";
+  it("catches deploy-rust runnable from a branch other than the default branch", () => {
+    const root = makeFixtureRepo((r) => r.replaceOnce(".github/workflows/workers-deploy.yml", RUST_IF + GUARD, RUST_IF));
+    expectDrift(root, "workflow-deploy: job deploy-rust must run only from the default branch");
+  });
+  it("catches a deploy-rust branch guard that is or-ed away", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "      && inputs.target != 'relay'\n",
+        "      && inputs.target != 'relay'\n      || inputs.target == 'workers'\n",
+      ),
+    );
+    expectDrift(root, "workflow-deploy: job deploy-rust must run only from the default branch");
+  });
+  it("catches a deploy-rust branch guard that compares against a branch name typed by hand", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(".github/workflows/workers-deploy.yml", RUST_IF + GUARD, RUST_IF + "      && github.ref == 'refs/heads/main'\n"),
+    );
+    expectDrift(root, "workflow-deploy: job deploy-rust must run only from the default branch");
+  });
+  it("catches a new deploy job added without the branch guard", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "  health-check:\n",
+        "  deploy-search:\n    needs: [gate]\n    if: needs.gate.outputs.passed == 'true'\n    runs-on: ubuntu-latest\n    steps:\n      - run: npx wrangler deploy\n\n  health-check:\n",
+      ),
+    );
+    expectDrift(root, "workflow-deploy: job deploy-search must run only from the default branch");
+  });
+  it("catches a job of any name added without the guard, deploying or not", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "  health-check:\n",
+        "  publish:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n\n  health-check:\n",
+      ),
+    );
+    expectDrift(root, "workflow-deploy: job publish must run only from the default branch");
+  });
+  it("catches a deploy step slipped into a job listed as deploying nothing", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "      - name: Wait for propagation\n        run: sleep 10\n",
+        "      - name: Wait for propagation\n        run: sleep 10\n      - run: npx wrangler deploy\n",
+      ),
+    );
+    expectDrift(root, "workflow-deploy: job health-check is listed as deploying nothing");
+  });
+  it("accepts the guard with a parenthesised || inside one of its terms", () => {
+    const root = makeFixtureRepo((r) =>
+      r.replaceOnce(
+        ".github/workflows/workers-deploy.yml",
+        "      && inputs.target != 'relay'\n",
+        "      && (inputs.target == 'workers' || inputs.target == 'all')\n",
+      ),
+    );
+    const result = checkOperationalMirrors(root);
+    expect(result.errors).toEqual([]);
   });
   it("catches the relay job naming a worker other than the relay manifest's", () => {
     const root = makeFixtureRepo((r) =>

@@ -778,8 +778,100 @@ export function checkOperationalMirrors(root) {
     }
   }
   if (wd) errors.push(...checkRelayDeployJob(wd, manifests.relay?.workerName));
+  if (wd) errors.push(...checkDeployJobsBranchGuard(wd));
 
   return { ok: errors.length === 0, errors };
+}
+
+/** The `if` term that confines a job to the repository's default branch. */
+const DEFAULT_BRANCH_GUARD = "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)";
+
+/**
+ * Jobs in workers-deploy.yml that deploy nothing, by name. Every other job is a
+ * deploy job and must carry {@link DEFAULT_BRANCH_GUARD}. A job named here must
+ * not read a repository secret or run a wrangler command that changes a worker,
+ * so a deploy cannot be listed away.
+ */
+const NON_DEPLOY_JOBS = new Set(["gate", "health-check"]);
+
+/**
+ * What a job that can change a deployment has somewhere in its definition: a
+ * repository secret (the Cloudflare token among them), a wrangler deploy,
+ * publish or secret command, or the wrangler action.
+ */
+const DEPLOY_MARKER = /\$\{\{\s*secrets\.|\bwrangler\s+(deploy|publish|secret|versions|rollback)\b|wrangler-action/i;
+
+/**
+ * Split an Actions expression on `op` (`&&` or `||`) at parenthesis depth 0,
+ * outside quoted strings.
+ */
+function splitTopLevel(expr, op) {
+  const parts = [];
+  let depth = 0;
+  let quote = null;
+  let start = 0;
+  for (let i = 0; i < expr.length; i++) {
+    const c = expr[i];
+    if (quote) {
+      if (c === quote) quote = null;
+    } else if (c === "'" || c === '"') {
+      quote = c;
+    } else if (c === "(") {
+      depth++;
+    } else if (c === ")") {
+      depth--;
+    } else if (depth === 0 && expr.startsWith(op, i)) {
+      parts.push(expr.slice(start, i).trim());
+      start = i + op.length;
+      i += op.length - 1;
+    }
+  }
+  parts.push(expr.slice(start).trim());
+  return parts;
+}
+
+/**
+ * Whether a job's parsed `if` confines it to the default branch: the guard is
+ * one of its top-level `&&` terms and nothing is or-ed at the top level (an
+ * `||` inside a parenthesised term cannot bypass the guard).
+ */
+function hasDefaultBranchGuard(condition) {
+  const cond = String(condition ?? "").replace(/^\s*\$\{\{\s*|\s*\}\}\s*$/g, "");
+  return splitTopLevel(cond, "||").length === 1 && splitTopLevel(cond, "&&").includes(DEFAULT_BRANCH_GUARD);
+}
+
+/**
+ * Every deploy job in workers-deploy.yml runs only from the default branch
+ * (review 2026-12-21, finding 5: deploy-rust, which deploys the auth, pod and
+ * preview workers with their secrets, had no such guard). Jobs are enumerated
+ * from the parsed workflow, so a deploy job added later without the guard
+ * fails here; only the jobs in {@link NON_DEPLOY_JOBS} are exempt, and only
+ * while they mention no deploy tooling.
+ */
+function checkDeployJobsBranchGuard(text) {
+  let doc;
+  try {
+    doc = parseYaml(text, { uniqueKeys: true });
+  } catch {
+    return []; // checkRelayDeployJob reports the parse error
+  }
+  const jobs = doc?.jobs && typeof doc.jobs === "object" ? doc.jobs : {};
+  const errors = [];
+  if (Object.keys(jobs).length === 0) {
+    errors.push(`workflow-deploy: ${OPERATIONAL.workersDeploy} has no jobs`);
+  }
+  for (const [name, job] of Object.entries(jobs)) {
+    if (NON_DEPLOY_JOBS.has(name)) {
+      if (DEPLOY_MARKER.test(JSON.stringify(job))) {
+        errors.push(`workflow-deploy: job ${name} is listed as deploying nothing but reads a secret or runs a wrangler deploy command`);
+      }
+      continue;
+    }
+    if (!hasDefaultBranchGuard(job?.if)) {
+      errors.push(`workflow-deploy: job ${name} must run only from the default branch (\`${DEFAULT_BRANCH_GUARD}\` as a top-level && term of its if, with no top-level ||)`);
+    }
+  }
+  return errors;
 }
 
 /**
