@@ -381,9 +381,9 @@ Recommended approval path:
 ## 14. References
 
 - [Accepted baseline: PRD v2.0.0](./prd-rust-port.md)
-- [ADR-013: Rust/Leptos 0.7 as Forum UI Framework](../adr/013-rust-leptos-forum-framework.md)
-- [ADR-014: Hybrid Validation Phase Before Full Rewrite](../adr/014-hybrid-validation-phase.md)
-- [ADR-015: Selective Workers Port Strategy](../adr/015-workers-port-strategy.md)
-- [ADR-016: nostr-sdk 0.44.x as Nostr Protocol Layer](../adr/016-nostr-sdk-protocol-layer.md)
-- [ADR-017: passkey-rs for WebAuthn/FIDO2 with PRF Extension](../adr/017-passkey-rs-webauthn-prf.md)
-- [ADR-018: Testing Strategy for Rust Port](../adr/018-testing-strategy-rust-port.md)
+- [ADR-013: Rust/Leptos 0.7 as Forum UI Framework](../archive/adr/013-rust-leptos-forum-framework.md)
+- [ADR-014: Hybrid Validation Phase Before Full Rewrite](../archive/adr/014-hybrid-validation-phase.md)
+- [ADR-015: Selective Workers Port Strategy](../archive/adr/015-workers-port-strategy.md)
+- [ADR-016: nostr-sdk 0.44.x as Nostr Protocol Layer](../archive/adr/016-nostr-sdk-protocol-layer.md)
+- [ADR-017: passkey-rs for WebAuthn/FIDO2 with PRF Extension](../archive/adr/017-passkey-rs-webauthn-prf.md)
+- [ADR-018: Testing Strategy for Rust Port](../archive/adr/018-testing-strategy-rust-port.md)

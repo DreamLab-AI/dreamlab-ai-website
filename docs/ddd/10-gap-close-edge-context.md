@@ -3,7 +3,7 @@
 **Status:** Living document
 **Date:** 2026-07-08
 **Scope:** DreamLab Edge's slice of the cross-repository gap-close sprint
-**Governed by:** [Child PRD Gap-Close Edge](../prd/prd-gap-close-edge-v1.0.md), [ADR-040 Gap-Close Edge Decisions](../adr/040-gap-close-edge-decisions.md)
+**Governed by:** [Child PRD Gap-Close Edge](../prd/prd-gap-close-edge-v1.0.md), [ADR-040 Gap-Close Edge Decisions](../archive/adr/040-gap-close-edge-decisions.md)
 **Conformist to:** [DDD Gap-Close Context](../../../VisionFlow/docs/DDD-gap-close-context.md), [DDD Ecosystem Alignment], forum context (nostr-rust-forum)
 
 ---

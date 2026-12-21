@@ -46,13 +46,13 @@ graph TB
     end
 
     subgraph "Trust Boundary: Storage"
-        D1_AUTH[(D1: dreamlab-auth)]
-        D1_RELAY[(D1: dreamlab-relay)]
+        D1_AUTH[(D1: dreamlab-auth-v2)]
+        D1_RELAY[(D1: dreamlab-relay-v2)]
         KV_SESSIONS[(KV: SESSIONS)]
         KV_POD_META[(KV: POD_META)]
         KV_SEARCH[(KV: SEARCH_CONFIG)]
-        R2_PODS[(R2: dreamlab-pods)]
-        R2_VECTORS[(R2: dreamlab-vectors)]
+        R2_PODS[(R2: dreamlab-pods-v2)]
+        R2_VECTORS[(R2: dreamlab-vectors-v2)]
     end
 
     CLIENT -- "WebAuthn PRF\n(local derivation)" --> PASSKEY
@@ -275,13 +275,13 @@ Note: the search-worker honours only its own `ADMIN_PUBKEYS` `[vars]` value — 
 
 ## Anonymous Website Ingress (Marketing Site)
 
-[ADR-041](../adr/041-anonymous-contact-dm-ingress.md) and [ADR-042](../adr/042-website-agent-chat-routing.md) open a deliberate unauthenticated write path from the React marketing site to the relay: anonymous browsers publish NIP-59 gift-wrapped DMs (kind 1059) from freshly minted ephemeral keys to whitelisted recipients — the configured admin recipient (`VITE_ADMIN_PUBKEY`, the static admin beema since the v2 go-live; contact/signup form) and the junkiejarvis agent ("Talk to AI" chat). Admission is recipient-gated: the first `["p", …]` tag pubkey must be whitelisted while the ephemeral author is deliberately unchecked, and publishing an EVENT requires no NIP-42 AUTH. Reading kind-1059 does require NIP-42 AUTH, with the filter's `#p` force-rewritten to the authed pubkey, so a session can only ever read its own inbox.
+[ADR-041](../archive/adr/041-anonymous-contact-dm-ingress.md) and [ADR-042](../archive/adr/042-website-agent-chat-routing.md) open a deliberate unauthenticated write path from the React marketing site to the relay: anonymous browsers publish NIP-59 gift-wrapped DMs (kind 1059) from freshly minted ephemeral keys to whitelisted recipients — the configured admin recipient (`VITE_ADMIN_PUBKEY`, the static admin beema since the v2 go-live; contact/signup form) and the junkiejarvis agent ("Talk to AI" chat). Admission is recipient-gated: the first `["p", …]` tag pubkey must be whitelisted while the ephemeral author is deliberately unchecked, and publishing an EVENT requires no NIP-42 AUTH. Reading kind-1059 does require NIP-42 AUTH, with the filter's `#p` force-rewritten to the authed pubkey, so a session can only ever read its own inbox.
 
 | Threat | Attack Surface | Mitigation |
 |--------|---------------|------------|
-| Spam/DoS on gift-wrap ingress | Kind-1059 admission (anonymous authors, recipient-gated only) | The relay enforces only the 10 events/second/IP sliding window plus structural size/tag limits — no PoW, CAPTCHA, or per-recipient throttle, and kind 1059 bypasses content moderation. Client-side validation and size caps; accepted-risk entry in the PRD risk register; relay-side anti-spam is an upstream kit ask ([ADR-041](../adr/041-anonymous-contact-dm-ingress.md)) |
-| PII in DM content | Contact-signup payload (name, email, consent) inside the rumor | NIP-44 end-to-end encryption at seal and wrap layers — the relay operator and any third party see only ciphertext; no queryable PII table for signups. Erasure of a delivered DM is by operator-side D1 purge only: self-service NIP-09 deletion is cryptographically impossible for both sender and recipient because the stored wrap's author is a discarded throwaway key ([ADR-041](../adr/041-anonymous-contact-dm-ingress.md)) |
-| LLM-cost abuse via anonymous chat | junkiejarvis DM surface (unlimited fresh ephemeral keys, each entitled to LLM-triggering DMs) | Serialised sends (one in-flight question per session), a client-side per-session send throttle, and the ops kill-switch `JUNKIEJARVIS_ENABLED=0`; a per-pubkey/per-session cooldown is flagged as an upstream agentbox ask ([ADR-042](../adr/042-website-agent-chat-routing.md)) |
+| Spam/DoS on gift-wrap ingress | Kind-1059 admission (anonymous authors, recipient-gated only) | The relay enforces only the 10 events/second/IP sliding window plus structural size/tag limits — no PoW, CAPTCHA, or per-recipient throttle, and kind 1059 bypasses content moderation. Client-side validation and size caps; accepted-risk entry in the PRD risk register; relay-side anti-spam is an upstream kit ask ([ADR-041](../archive/adr/041-anonymous-contact-dm-ingress.md)) |
+| PII in DM content | Contact-signup payload (name, email, consent) inside the rumor | NIP-44 end-to-end encryption at seal and wrap layers — the relay operator and any third party see only ciphertext; no queryable PII table for signups. Erasure of a delivered DM is by operator-side D1 purge only: self-service NIP-09 deletion is cryptographically impossible for both sender and recipient because the stored wrap's author is a discarded throwaway key ([ADR-041](../archive/adr/041-anonymous-contact-dm-ingress.md)) |
+| LLM-cost abuse via anonymous chat | junkiejarvis DM surface (unlimited fresh ephemeral keys, each entitled to LLM-triggering DMs) | Serialised sends (one in-flight question per session), a client-side per-session send throttle, and the ops kill-switch `JUNKIEJARVIS_ENABLED=0`; a per-pubkey/per-session cooldown is flagged as a request to whichever service runs junkiejarvis (its host, Agentbox, is retired and no replacement is recorded) ([ADR-042](../archive/adr/042-website-agent-chat-routing.md)) |
 
 Federation posture for this path: single relay today; federation-ready by construction (kind 1059 is already in `federated_kinds`); the mesh transport is designed, not shipped.
 

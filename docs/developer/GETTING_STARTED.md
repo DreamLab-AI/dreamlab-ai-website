@@ -1,6 +1,6 @@
 # Getting Started -- DreamLab Community Forum (Rust Port)
 
-**Last updated:** 2026-03-16 | [Back to Documentation Index](../README.md)
+**Last updated:** 2026-12-21 | [Back to Documentation Index](../README.md)
 
 ## Dev Environment Setup
 
@@ -59,14 +59,22 @@ npm install -g wrangler
 ```bash
 git clone https://github.com/DreamLab-AI/dreamlab-ai-website.git
 cd dreamlab-ai-website
-npm install
-cargo check --workspace
-cargo check --workspace --target wasm32-unknown-unknown
+npm ci
+npm run dev
+
+# The only Rust in this repository is the overlay:
+cd forum-config && cargo test
 ```
+
+There is no Cargo workspace at the root of this repository. The forum client and the
+Workers are built from the kit. For those, clone
+[nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) at the commit named
+in the [compatibility record](../architecture/kit-compatibility-record.md) and run the
+`--workspace` commands below there.
 
 ## Running the Leptos Dev Server
 
-The `Trunk.toml` is located in `crates/forum-client/` (not the workspace root) due to the trunk-rs#909 workaround.
+The `Trunk.toml` is located in the kit, in `crates/nostr-bbs-forum-client/` (not the workspace root) due to the trunk-rs#909 workaround.
 
 ```bash
 # From nostr-rust-forum/crates/nostr-bbs-forum-client/ (clone the kit; this repo only carries the forum-config overlay)
@@ -91,7 +99,15 @@ Add `--persist` to `wrangler dev` to keep D1/KV data between restarts.
 
 ## Running Tests
 
-129+ tests pass across the workspace.
+In this repository:
+
+```bash
+npx vitest run
+npm run lint
+cd forum-config && cargo test
+```
+
+In a clone of the kit:
 
 ```bash
 # All native tests
@@ -101,10 +117,10 @@ cargo test --workspace
 cargo test --workspace --target wasm32-unknown-unknown
 
 # Property-based (increase cases for CI)
-PROPTEST_CASES=10000 cargo test -p nostr-core
+PROPTEST_CASES=10000 cargo test -p nostr-bbs-core
 
 # Benchmarks
-cargo criterion -p nostr-core
+cargo criterion -p nostr-bbs-core
 
 # Playwright E2E
 npx playwright install chromium && npx playwright test
@@ -167,13 +183,13 @@ graph TD
 
 | Crate | Purpose | Modules | Target |
 |-------|---------|---------|--------|
-| `nostr-core` | Shared protocol primitives | `event`, `keys`, `nip44`, `nip98`, `gift_wrap`, `types`, `wasm_bridge` | wasm32 + native |
-| `forum-client` | Leptos CSR browser app | `app`, `auth`, `pages`, `components`, `admin`, `dm`, `relay`, `utils` | wasm32 (trunk) |
-| `auth-worker` | WebAuthn + NIP-98 + pod provisioning | `auth`, `webauthn`, `pod` | CF Worker |
-| `pod-worker` | Solid pod storage + WAC ACL | `acl`, `auth` | CF Worker |
-| `preview-worker` | OG metadata + oEmbed | `lib` | CF Worker |
-| `relay-worker` | NIP-01 WebSocket relay + D1 storage | `relay_do`, `nip11`, `whitelist`, `auth` | CF Worker |
-| `search-worker` | RVF WASM vector search + R2 persistence | `lib` | CF Worker |
+| `nostr-bbs-core` | Shared protocol primitives | `event`, `keys`, `nip44`, `nip98`, `gift_wrap`, `types`, `wasm_bridge` | wasm32 + native |
+| `nostr-bbs-forum-client` | Leptos CSR browser app | `app`, `auth`, `pages`, `components`, `admin`, `dm`, `relay`, `utils` | wasm32 (trunk) |
+| `nostr-bbs-auth-worker` | WebAuthn + NIP-98 + pod provisioning | `auth`, `webauthn`, `pod` | CF Worker |
+| `nostr-bbs-pod-worker` | Solid pod storage + WAC ACL | `acl`, `auth` | CF Worker |
+| `nostr-bbs-preview-worker` | OG metadata + oEmbed | `lib` | CF Worker |
+| `nostr-bbs-relay-worker` | NIP-01 WebSocket relay + D1 storage | `relay_do`, `nip11`, `whitelist`, `auth` | CF Worker |
+| `nostr-bbs-search-worker` | RVF WASM vector search + R2 persistence | `lib` | CF Worker |
 
 ### Key Dependencies
 
@@ -188,13 +204,15 @@ graph TD
 
 ## Common Tasks
 
-**Add a page**: Create `crates/forum-client/src/pages/my_page.rs`, add route in `app.rs`.
+All of these are changes to the kit, not to this repository.
 
-**Add event kind**: Add variant to `nostr_core::event::EventKind`, add tests, run `cargo test -p nostr-core`.
+**Add a page**: Create `crates/nostr-bbs-forum-client/src/pages/my_page.rs`, add route in `app.rs`.
 
-**Test crypto**: `PROPTEST_CASES=10000 cargo test -p nostr-core nip44 && cargo criterion -p nostr-core --bench crypto`.
+**Add event kind**: Add variant to `nostr_bbs_core::event::EventKind`, add tests, run `cargo test -p nostr-bbs-core`.
 
-**Add a relay endpoint**: Add handler in `crates/relay-worker/src/whitelist.rs` or create a new module, wire route in `lib.rs`.
+**Test crypto**: `PROPTEST_CASES=10000 cargo test -p nostr-bbs-core nip44 && cargo criterion -p nostr-bbs-core`.
+
+**Add a relay endpoint**: Add handler in `crates/nostr-bbs-relay-worker/src/whitelist.rs` or create a new module, wire route in `lib.rs`.
 
 ## Related Documents
 

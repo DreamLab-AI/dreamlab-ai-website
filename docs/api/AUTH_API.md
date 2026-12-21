@@ -48,10 +48,10 @@ flowchart LR
     end
 
     subgraph "Storage"
-        D1[(D1: dreamlab-auth)]
+        D1[(D1: dreamlab-auth-v2)]
         KV_S[(KV: SESSIONS)]
         KV_P[(KV: POD_META)]
-        R2[(R2: dreamlab-pods)]
+        R2[(R2: dreamlab-pods-v2)]
     end
 
     C --> CF --> ROUTER
@@ -326,12 +326,12 @@ CREATE INDEX idx_credentials_cred_id ON webauthn_credentials(credential_id);
 
 | Binding | Type | Purpose |
 |---------|------|---------|
-| `DB` | D1Database | `dreamlab-auth` -- credentials + challenges + members + nip98_replay |
-| `RELAY_DB` | D1Database | `dreamlab-relay` -- cross-D1 read of `whitelist.is_admin` |
+| `DB` | D1Database | `dreamlab-auth-v2` -- credentials + challenges + members + nip98_replay |
+| `RELAY_DB` | D1Database | `dreamlab-relay-v2` -- cross-D1 read of `whitelist.is_admin` |
 | `SESSIONS` | KVNamespace | Session tokens (7-day TTL) |
 | `POD_META` | KVNamespace | Pod ACLs and metadata (backwards-compat reads) |
 | `ADMIN_KV` | KVNamespace | Admin-flag writes (auth-worker is the write authority) |
-| `PODS` | R2Bucket | `dreamlab-pods` -- profile cards, media |
+| `PODS` | R2Bucket | `dreamlab-pods-v2` -- profile cards, media |
 | `RP_ID` | [vars] | `dreamlab-ai.com` |
 | `RP_NAME` | [vars] | `DreamLab Community` |
 | `EXPECTED_ORIGIN` | [vars] | `https://dreamlab-ai.com` |

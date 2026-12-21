@@ -36,7 +36,7 @@ sequenceDiagram
     participant Edge as CF Edge
     participant Worker as nostr-relay Worker
     participant DO as NostrRelayDO<br/>(Durable Object)
-    participant D1 as D1: dreamlab-relay
+    participant D1 as D1: dreamlab-relay-v2
 
     Client->>Edge: WSS upgrade request
     Edge->>Worker: Route to Worker
@@ -167,7 +167,7 @@ flowchart TD
 
 ## Admin Endpoints
 
-All admin endpoints require NIP-98 authentication from a pubkey listed in `ADMIN_PUBKEYS` or with `"admin"` in their D1 whitelist `cohorts` column.
+All admin endpoints require NIP-98 authentication from an admin key. Admin means the key is in the relay's `ADMIN_PUBKEYS` variable or has `is_admin = 1` in the relay D1 `whitelist` table (set through `/api/whitelist/set-admin`). The `cohorts` column does not grant admin.
 
 | Endpoint | Method | Body | Response |
 |----------|--------|------|----------|
@@ -265,16 +265,18 @@ graph TD
 
 | Binding | Type | Purpose |
 |---------|------|---------|
-| `DB` | D1Database | `dreamlab-relay` -- events + whitelist + trust tables |
-| `REPLAY_DB` | D1Database | `dreamlab-auth` -- shared NIP-98 replay table (cross-worker) |
+| `DB` | D1Database | `dreamlab-relay-v2` -- events + whitelist + trust tables |
+| `REPLAY_DB` | D1Database | `dreamlab-auth-v2` -- shared NIP-98 replay table (cross-worker) |
 | `RELAY` | DurableObjectNamespace | NostrRelayDO |
 | `RELAY_NAME` | [vars] | Display name for NIP-11 |
+| `ADMIN_PUBKEYS` | [vars] | Static admin keys, mirrored from `dreamlab.toml` |
 | `ALLOWED_ORIGIN` / `ALLOWED_ORIGINS` | [vars] | CORS origins |
 | `ZONE_CONFIG` | [vars] | JSON zone/cohort access model (deny-by-default if absent) |
 | `MESH_MODE` / `MESH_PEER_RELAYS` / `MESH_FEDERATED_KINDS` | [vars] | Mesh federation (currently `standalone`, no peers) |
 
-Admin authority at the relay is the D1 `whitelist.is_admin` column (written via
-`/api/whitelist/set-admin`), not an `ADMIN_PUBKEYS` env var.
+The relay treats a key as admin if it is in the `ADMIN_PUBKEYS` variable (checked
+first) or has `is_admin = 1` in the D1 `whitelist` table (written via
+`/api/whitelist/set-admin`).
 Source: `forum-config/deploy/relay-worker.wrangler.toml`.
 
 ---

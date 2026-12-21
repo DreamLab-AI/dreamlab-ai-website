@@ -5,9 +5,9 @@
 **Date:** 2026-07-08
 **Version:** 1.0
 **Parent:** [Meta-PRD Gap-Close Sprint](../../../VisionFlow/docs/PRD-gap-close-sprint.md) · work package "dreamlab-ai-website (DreamLab Edge)"
-**Governed by:** [ADR-004 Gap-Close Sprint Governance](../../../VisionFlow/docs/ADR-004-gap-close-sprint-governance.md), [ADR-002 Ecosystem Alignment Governance], [ADR-040 Gap-Close Edge Decisions](../adr/040-gap-close-edge-decisions.md)
+**Governed by:** [ADR-004 Gap-Close Sprint Governance](../../../VisionFlow/docs/ADR-004-gap-close-sprint-governance.md), [ADR-002 Ecosystem Alignment Governance], [ADR-040 Gap-Close Edge Decisions](../archive/adr/040-gap-close-edge-decisions.md)
 **Bounded context:** [DDD Gap-Close Edge Context](../ddd/10-gap-close-edge-context.md), conformist to [DDD Gap-Close Context](../../../VisionFlow/docs/DDD-gap-close-context.md)
-**Local decisions this slice extends:** [ADR-037 Config Single Source of Truth](../adr/037-config-single-source-of-truth.md), [ADR-038 Kit-Ref Pin Governance](../adr/038-kit-ref-pin-governance.md)
+**Local decisions this slice extends:** [ADR-037 Config Single Source of Truth](../archive/adr/037-config-single-source-of-truth.md), [ADR-038 Kit-Ref Pin Governance](../archive/adr/038-kit-ref-pin-governance.md)
 **Wave:** P2 (REC-12 is a P2 commitment; the render surfaces block on the forum's P0 COM-13 and P1 F8 deliverables)
 
 ## TL;DR

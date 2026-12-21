@@ -1,5 +1,12 @@
 # Forum Deployment Sequence — Code-Derived Cartography
 
+> **Historical snapshot (June 2026). Do not deploy from it.** Since then
+> `workers-deploy.yml` became manual dispatch only, the Workers were renamed with a
+> `-v2` suffix, the search Worker is not provisioned and the native pod tier was
+> removed. For the current state see
+> [`BASELINE-architecture.md`](../BASELINE-architecture.md) and
+> [the deployment guide](../deployment/README.md).
+
 **Date:** 2026-06-11
 **Method:** Static trace of actual CI files, wrangler manifests, and Rust source.
 No secrets reproduced; CI secret names are referenced by name only.

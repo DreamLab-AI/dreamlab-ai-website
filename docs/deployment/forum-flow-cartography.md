@@ -1,5 +1,12 @@
 # Forum Flow Cartography — DreamLab Community (`/community/`)
 
+> **Historical snapshot (June 2026). Do not deploy from it.** Since then
+> `workers-deploy.yml` became manual dispatch only, the Workers were renamed with a
+> `-v2` suffix, the search Worker is not provisioned and the native pod tier was
+> removed. For the current state see
+> [`BASELINE-architecture.md`](../BASELINE-architecture.md) and
+> [the deployment guide](README.md).
+
 **Date:** 2026-06-09
 **Method:** Diagram-Driven Diagnosis, read-only static trace, file:line evidence only.
 **Live system:** https://dreamlab-ai.com/community/ — Leptos/WASM forum client + 5 Cloudflare Workers (`nostr-rust-forum` kit), configured by `forum-config/dreamlab.toml`.

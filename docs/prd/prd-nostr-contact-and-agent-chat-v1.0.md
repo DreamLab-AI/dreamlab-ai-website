@@ -1,10 +1,15 @@
 # PRD: Nostr Contact Ingress & Website Agent Chat
 
+> **Note, 2026-12-21.** Where this document says "agentbox", it means the retired
+> agent host that ran the `junkiejarvis` bridge. Do not send work or checks there.
+> No replacement host is recorded in this repository; apply agent-side requirements
+> to whichever service answers as `junkiejarvis`.
+
 **Version:** 1.0
 **Date:** 2026-07-14
 **Author:** DreamLab Engineering
 **Status:** Draft
-**Depends on:** [ADR-041](../adr/041-anonymous-contact-dm-ingress.md), [ADR-042](../adr/042-website-agent-chat-routing.md), [DDD-11](../ddd/11-website-nostr-ingress-context.md)
+**Depends on:** [ADR-041](../archive/adr/041-anonymous-contact-dm-ingress.md), [ADR-042](../archive/adr/042-website-agent-chat-routing.md), [DDD-11](../ddd/11-website-nostr-ingress-context.md)
 
 ---
 
@@ -126,7 +131,7 @@ Every criterion below is falsifiable; "unit test" means a Vitest test in `src/co
 3. `cd forum-config && cargo test` green (Phase 2 touches `dreamlab.toml`).
 4. Manual end-to-end verification against the production relay (Phase 1: DM arrives in admin inbox; Phase 2: junkiejarvis reply round trip).
 5. Env-var parity table (§7.4) fully satisfied — no surface ships an empty-string bake-in.
-6. Cross-references landed: [ADR-041](../adr/041-anonymous-contact-dm-ingress.md), [ADR-042](../adr/042-website-agent-chat-routing.md), [DDD-11](../ddd/11-website-nostr-ingress-context.md), and the docs indexes.
+6. Cross-references landed: [ADR-041](../archive/adr/041-anonymous-contact-dm-ingress.md), [ADR-042](../archive/adr/042-website-agent-chat-routing.md), [DDD-11](../ddd/11-website-nostr-ingress-context.md), and the docs indexes.
 
 ---
 
@@ -236,7 +241,7 @@ The erasure trade-off is stated plainly in §5.3 and carried as Risk R5.
 
 ## 4. Phase 2: Agent Chat (Feature B)
 
-Decisions covered: D1, D2 (nostr-tools only; no NDK), D3 (extends `openDmSession`), D5 (session model), D6 (keepalive + subscribe-before-publish), D7 (env parity, Phase-2 slice), D10 (roster entry). The junkiejarvis contract and routing decision are specified in [ADR-042](../adr/042-website-agent-chat-routing.md).
+Decisions covered: D1, D2 (nostr-tools only; no NDK), D3 (extends `openDmSession`), D5 (session model), D6 (keepalive + subscribe-before-publish), D7 (env parity, Phase-2 slice), D10 (roster entry). The junkiejarvis contract and routing decision are specified in [ADR-042](../archive/adr/042-website-agent-chat-routing.md).
 
 ### 4.1 Session Model (D5)
 
@@ -353,8 +358,8 @@ The variable was never configured anywhere (`forum-deployment-sequence.md:287`),
 
 | ADR | Decision coverage | Required by |
 |-----|-------------------|-------------|
-| [ADR-041 — Anonymous contact DM ingress](../adr/041-anonymous-contact-dm-ingress.md) | D1 (client-side direct publish), D4 (fire-and-forget one-shot key + payload schema), D8 (whitelist runbook), D9 (GDPR posture) | Phase 1 |
-| [ADR-042 — Website agent chat routing](../adr/042-website-agent-chat-routing.md) | D1, D2 (nostr-tools only, no NDK), D5 (session model), D6 (keepalive + subscribe-before-publish), junkiejarvis contract | Phase 2 |
+| [ADR-041 — Anonymous contact DM ingress](../archive/adr/041-anonymous-contact-dm-ingress.md) | D1 (client-side direct publish), D4 (fire-and-forget one-shot key + payload schema), D8 (whitelist runbook), D9 (GDPR posture) | Phase 1 |
+| [ADR-042 — Website agent chat routing](../archive/adr/042-website-agent-chat-routing.md) | D1, D2 (nostr-tools only, no NDK), D5 (session model), D6 (keepalive + subscribe-before-publish), junkiejarvis contract | Phase 2 |
 
 Numbering note: earlier ghost references in this repo's config/docs (PRD-010, PRD-012, ADR-073, ADR-084/085) were never committed and belong to a superseded numbering epoch; they are not dependencies of anything. The live ADR series continues at 041/042.
 

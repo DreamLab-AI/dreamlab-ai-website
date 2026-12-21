@@ -1,9 +1,14 @@
 # DDD: Website Nostr Ingress Bounded Context
 
+> **Note, 2026-12-21.** Where this document says "agentbox", it means the retired
+> agent host that ran the `junkiejarvis` bridge. Do not send work or checks there.
+> No replacement host is recorded in this repository; apply agent-side requirements
+> to whichever service answers as `junkiejarvis`.
+
 **Status:** Living document
 **Date:** 2026-07-14
 **Scope:** The anonymous, website-originated write path onto the relay — contact-signup DMs to the human admin and the visitor chat session with junkiejarvis
-**Governed by:** [ADR-041 Anonymous Contact DM Ingress](../adr/041-anonymous-contact-dm-ingress.md), [ADR-042 Website Agent Chat Routing](../adr/042-website-agent-chat-routing.md)
+**Governed by:** [ADR-041 Anonymous Contact DM Ingress](../archive/adr/041-anonymous-contact-dm-ingress.md), [ADR-042 Website Agent Chat Routing](../archive/adr/042-website-agent-chat-routing.md)
 **Conformist to:** Forum/Relay context (nostr-rust-forum kit — admission rules; see §2)
 
 ---
