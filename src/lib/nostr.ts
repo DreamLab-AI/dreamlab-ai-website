@@ -829,7 +829,24 @@ export class DmSession {
     }
   }
 
-  /** How many verified wrap ids a session remembers for de-duplication. */
+  /**
+   * How many verified wrap ids a session remembers for de-duplication.
+   *
+   * Once more than this many verified wraps have arrived, the oldest id is
+   * forgotten and a relay could deliver that genuine, agent-signed reply again
+   * (review 2026-12-21). That would be more than a duplicate line: the deployed
+   * agent does not echo the request id, so a replayed uncorrelated reply
+   * settles the oldest pending turn (`TurnRegistry.settleUncorrelated`) with
+   * the old answer. It is not reachable today, so the limit stays a plain
+   * count: only wraps that pass the verified unwrap, including the pin to the
+   * agent's key, are remembered, so evicting one takes 256 more genuine agent
+   * replies to this session's own key; the key lives only as long as one
+   * `DmSession`, and the chat closes a session within
+   * `MAX_TURNS_PER_SESSION` (12) turns (`AIChatFab.tsx`). Revisit (bound by
+   * time as well, or key by sender) if that budget grows towards this limit,
+   * the agent starts sending many messages per turn, or a session runs without
+   * a sender pin (then any key can write replies, and replay is moot).
+   */
   static readonly SEEN_WRAP_LIMIT = 256;
 
   /** Number of wrap ids currently remembered (for tests and diagnostics). */
