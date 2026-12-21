@@ -714,6 +714,67 @@ describe("DmSession reply rejection and channel health", () => {
     session.close();
   });
 
+  it("a forged copy with the genuine wrap's id, arriving first, does not suppress the reply", async () => {
+    const jarvis = generateEphemeralIdentity();
+    const onRejectedReply = vi.fn();
+    const { main, sockets, identity, onReply, session } = await connect({
+      expectedSenderPk: jarvis.pk,
+      onRejectedReply,
+      replyRelays: [REPLY_A],
+    });
+    const wrap = nip17.wrapEvent(jarvis.sk, { publicKey: identity.pk }, "the genuine answer");
+    // Same id, but a signature that does not verify, and a tampered body.
+    const badSig = { ...wrap, sig: "0".repeat(128) };
+    const badBody = { ...wrap, content: wrap.content.slice(0, -4) + "AAAA" };
+
+    const reply = sockets.find((s) => s.url === REPLY_A)!;
+    reply.fireOpen();
+    reply.emit(["EVENT", "inbox", badSig]);
+    main.emit(["EVENT", "inbox", badBody]);
+    expect(onReply).not.toHaveBeenCalled();
+    main.emit(["EVENT", "inbox", wrap]);
+
+    expect(onReply).toHaveBeenCalledTimes(1);
+    expect(onReply).toHaveBeenCalledWith("the genuine answer");
+    expect(onRejectedReply.mock.calls.map((c) => c[0])).toEqual(["unwrap-failed", "unwrap-failed"]);
+
+    // The genuine wrap, once delivered, is a duplicate everywhere after.
+    reply.emit(["EVENT", "inbox", wrap]);
+    expect(onReply).toHaveBeenCalledTimes(1);
+    expect(onRejectedReply.mock.calls.at(-1)![0]).toBe("duplicate");
+    // And a forged copy arriving after it is still only a forgery.
+    reply.emit(["EVENT", "inbox", badSig]);
+    expect(onRejectedReply.mock.calls.at(-1)![0]).toBe("unwrap-failed");
+    expect(onReply).toHaveBeenCalledTimes(1);
+    session.close();
+  });
+
+  it("remembers a bounded number of delivered wraps, forgetting the oldest first", async () => {
+    const jarvis = generateEphemeralIdentity();
+    const onRejectedReply = vi.fn();
+    const { main, identity, onReply, session } = await connect({
+      expectedSenderPk: jarvis.pk,
+      onRejectedReply,
+    });
+    const limit = DmSession.SEEN_WRAP_LIMIT;
+    expect(limit).toBeGreaterThan(0);
+    const wraps = Array.from({ length: limit + 1 }, (_, i) =>
+      nip17.wrapEvent(jarvis.sk, { publicKey: identity.pk }, `answer ${i}`),
+    );
+    for (const w of wraps) main.emit(["EVENT", "inbox", w]);
+    expect(onReply).toHaveBeenCalledTimes(limit + 1);
+    expect(session.seenWrapCount()).toBe(limit);
+
+    // The newest is still remembered...
+    main.emit(["EVENT", "inbox", wraps[limit]]);
+    expect(onRejectedReply.mock.calls.at(-1)![0]).toBe("duplicate");
+    expect(onReply).toHaveBeenCalledTimes(limit + 1);
+    // ...the oldest was forgotten, so it is delivered again.
+    main.emit(["EVENT", "inbox", wraps[0]]);
+    expect(onReply).toHaveBeenCalledTimes(limit + 2);
+    session.close();
+  }, 60_000);
+
   it("marks a reply relay healthy on EOSE and resets its retry budget", async () => {
     vi.useFakeTimers();
     const onReplyChannelStatus = vi.fn();

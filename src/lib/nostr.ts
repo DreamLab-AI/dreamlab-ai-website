@@ -578,7 +578,11 @@ export class DmSession {
   private readonly replyExhausted = new Set<string>();
   // The agent signs one wrap and fans it out to every relay it knows, so the
   // same event id can arrive on several sockets (and again as stored history
-  // after a listener reconnects). First arrival wins.
+  // after a listener reconnects). The first copy that VERIFIES wins: an id is
+  // remembered only after its wrap passed the verified unwrap, because the id
+  // is just a claim until then, and a forged copy carrying the genuine id must
+  // not suppress the genuine reply. Bounded (oldest forgotten first) so an
+  // open relay cannot grow it without limit.
   private readonly seenWrapIds = new Set<string>();
 
   private readonly expectedSenderPk?: string;
@@ -825,12 +829,30 @@ export class DmSession {
     }
   }
 
+  /** How many verified wrap ids a session remembers for de-duplication. */
+  static readonly SEEN_WRAP_LIMIT = 256;
+
+  /** Number of wrap ids currently remembered (for tests and diagnostics). */
+  seenWrapCount(): number {
+    return this.seenWrapIds.size;
+  }
+
+  private rememberWrap(id: string): void {
+    this.seenWrapIds.add(id);
+    while (this.seenWrapIds.size > DmSession.SEEN_WRAP_LIMIT) {
+      const oldest = this.seenWrapIds.values().next().value as string;
+      this.seenWrapIds.delete(oldest);
+    }
+  }
+
   private deliverReply(event: Event): void {
     if (this.seenWrapIds.has(event.id)) {
-      this.onRejectedReply("duplicate", event); // same wrap from another relay
+      // Only verified wraps are remembered. A copy whose own id and signature
+      // check is the same signed wrap from another relay; one that does not is
+      // a forgery reusing the id, and is reported as such.
+      this.onRejectedReply(verifyEvent(event) ? "duplicate" : "unwrap-failed", event);
       return;
     }
-    this.seenWrapIds.add(event.id);
     let rumor: UnwrappedRumor;
     try {
       // Verified unwrap: signed seal, sender pin (when configured), and
@@ -842,6 +864,9 @@ export class DmSession {
       this.onRejectedReply("unwrap-failed", event);
       return; // not addressed to us, undecryptable, wrong sender, or forged
     }
+    // Verified: the id now names this signed wrap, so later copies of it are
+    // duplicates (whatever happens to the rumor below).
+    this.rememberWrap(event.id);
     if (rumor.pubkey === this.identity.pk) {
       this.onRejectedReply("self-authored", event);
       return;
