@@ -118,7 +118,7 @@ graph TB
         GSA["GraphStateActor<br/>Neo4j sync"]
     end
 
-    subgraph "Agentbox (Docker: agentbox)"
+    subgraph "Agent runtime (as built in Agentbox, now retired; replacement parts not decided)"
         direction TB
         NB["nostr-bridge.js<br/>agent ↔ relay"]
         RC["relay-consumer.js<br/>pod bridge"]
@@ -148,7 +148,7 @@ graph LR
         K30200["30200 BeadStamp"]
     end
 
-    subgraph "Agentbox (per-agent keys)"
+    subgraph "Agent runtime (per-agent keys; as built in Agentbox, now retired)"
         K38200["38200 JobEstimate"]
         K38201["38201 JobSettlement"]
         K38000["38000-38099 AgentIntent"]
