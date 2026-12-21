@@ -18,7 +18,7 @@
 // (the deploy gate proves it is set; set-worker-secrets.yml proves how it is
 // pushed), rather than quietly omitted from the mirror set.
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { parseToml } from "./toml-lite.mjs";
@@ -779,6 +779,7 @@ export function checkOperationalMirrors(root) {
   }
   if (wd) errors.push(...checkRelayDeployJob(wd, manifests.relay?.workerName));
   if (wd) errors.push(...checkDeployJobsBranchGuard(wd));
+  errors.push(...checkCloudflareWorkflowGuards(root));
 
   return { ok: errors.length === 0, errors };
 }
@@ -870,6 +871,53 @@ function checkDeployJobsBranchGuard(text) {
     if (!hasDefaultBranchGuard(job?.if)) {
       errors.push(`workflow-deploy: job ${name} must run only from the default branch (\`${DEFAULT_BRANCH_GUARD}\` as a top-level && term of its if, with no top-level ||)`);
     }
+  }
+  return errors;
+}
+
+/**
+ * What makes a workflow job a deploy or secret-writing job for
+ * {@link checkWorkflowFileGuards}: a Cloudflare repository secret, or a push to
+ * the `gh-pages` mirror (the publish action's `publish_branch: gh-pages` or a
+ * `git push` naming it). Matched on the parsed job, so comments never count.
+ */
+const CLOUDFLARE_DEPLOY_MARKER = /secrets\.CLOUDFLARE_|gh-pages/i;
+
+/**
+ * Review 2026-12-21, finding 12: every job, in any workflow file, that names a
+ * `secrets.CLOUDFLARE_*` secret or pushes to `gh-pages` must run only from the
+ * default branch ({@link DEFAULT_BRANCH_GUARD} as a top-level `&&` term of its
+ * `if`, no top-level `||`). A reusable-workflow job (`uses:`) that neither names
+ * such a secret nor passes `secrets: inherit` is exempt, as `gate` is. A file
+ * with no such job is not checked. `file` is only used in messages.
+ */
+export function checkWorkflowFileGuards(text, file) {
+  let doc;
+  try {
+    doc = parseYaml(text, { uniqueKeys: true });
+  } catch (e) {
+    return [`workflow-deploy: ${file} is not valid YAML: ${e.message}`];
+  }
+  const jobs = doc?.jobs && typeof doc.jobs === "object" ? doc.jobs : {};
+  const errors = [];
+  for (const [name, job] of Object.entries(jobs)) {
+    const reusable = job && typeof job === "object" && typeof job.uses === "string";
+    const inherits = reusable && job.secrets === "inherit";
+    if (!CLOUDFLARE_DEPLOY_MARKER.test(JSON.stringify(job ?? {})) && !inherits) continue;
+    if (!hasDefaultBranchGuard(job?.if)) {
+      errors.push(`workflow-deploy: ${file} job ${name} deploys or writes secrets and must run only from the default branch (\`${DEFAULT_BRANCH_GUARD}\` as a top-level && term of its if, with no top-level ||)`);
+    }
+  }
+  return errors;
+}
+
+/** Run {@link checkWorkflowFileGuards} over every workflow file under .github/workflows. */
+function checkCloudflareWorkflowGuards(root) {
+  const dir = join(root, ".github/workflows");
+  if (!existsSync(dir)) return [];
+  const errors = [];
+  for (const f of readdirSync(dir).filter((n) => /\.ya?ml$/.test(n)).sort()) {
+    errors.push(...checkWorkflowFileGuards(readFileSync(join(dir, f), "utf8"), `.github/workflows/${f}`));
   }
   return errors;
 }
