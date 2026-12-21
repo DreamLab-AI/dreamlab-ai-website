@@ -800,7 +800,7 @@ const NON_DEPLOY_JOBS = new Set(["gate", "health-check"]);
  * repository secret (the Cloudflare token among them), a wrangler deploy,
  * publish or secret command, or the wrangler action.
  */
-const DEPLOY_MARKER = /\$\{\{\s*secrets\.|\bwrangler\s+(deploy|publish|secret|versions|rollback)\b|wrangler-action/i;
+const DEPLOY_MARKER = /\$\{\{\s*secrets\s*(?:\.|\[)|\bwrangler\s+(deploy|publish|secret|versions|rollback)\b|wrangler-action/i;
 
 /**
  * Split an Actions expression on `op` (`&&` or `||`) at parenthesis depth 0,
@@ -881,7 +881,7 @@ function checkDeployJobsBranchGuard(text) {
  * the `gh-pages` mirror (the publish action's `publish_branch: gh-pages` or a
  * `git push` naming it). Matched on the parsed job, so comments never count.
  */
-const CLOUDFLARE_DEPLOY_MARKER = /secrets\.CLOUDFLARE_|gh-pages/i;
+const CLOUDFLARE_DEPLOY_MARKER = /secrets\s*(?:\.|\[\s*['"])CLOUDFLARE_|gh-pages/i;
 
 /**
  * Review 2026-12-21, finding 12: every job, in any workflow file, that names a
