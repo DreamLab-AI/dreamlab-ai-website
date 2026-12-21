@@ -33,3 +33,27 @@ jobs:
             echo "::error::pin-parity emitted no verdict token"
             exit 1
           fi
+
+  # WEB-NOSTR-BBS-CONFIG-CRATE-DRIFT: the clients and workers build from the kit
+  # SOURCE at KIT_REF, forum-config links the kit's library crates from crates.io,
+  # and both carry one version number. Fail when a published crate is not the
+  # source at KIT_REF (file hashes of the .crate against the kit's crate
+  # directory). crates.io unreachable: reported as SKIPPED, not as a pass.
+  # Not part of the deploy gate (test-and-lint.yml): a red run here asks for the
+  # kit's next release and a repin; it does not stop a deploy.
+  kit-crate-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20'
+      - name: Clone kit (nostr-rust-forum) at KIT_REF
+        run: |
+          set -euo pipefail
+          KIT_REF=$(grep -oP "^\s*KIT_REF:\s*'\K[0-9a-f]{40}" .github/workflows/deploy.yml)
+          git clone --filter=blob:none --no-checkout https://github.com/DreamLab-AI/nostr-rust-forum.git kit
+          git -C kit checkout --detach "$KIT_REF"
+      - name: Published kit crates equal the kit source at KIT_REF
+        run: node scripts/check-kit-crate-parity.mjs --kit kit --github
