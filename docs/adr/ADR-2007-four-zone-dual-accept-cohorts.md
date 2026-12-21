@@ -1,6 +1,6 @@
 ---
 id: ADR-2007
-title: Gate access with four zones on dual-accept cohorts and a single encrypted zone
+title: Gate access by zone on dual-accept cohorts (amended 2026-12-21 - five zones, every zone except zone1 encrypted)
 date: 2026-08-31
 decision_status: accepted
 implementation_status: complete
@@ -16,6 +16,36 @@ lineage: distils legacy 022-nip29-group-access-model, 033-multi-admin-moderation
 ---
 
 # ADR-2007 — Gate access with four zones on dual-accept cohorts and a single encrypted zone
+
+> **Correction, 2026-12-21. Do not use this record to turn encryption off.**
+> The original title, Decision, Consequences and Verification below say there are
+> four zones and that only `zone3` is encrypted. That is no longer true. At
+> `828d66ef` there are **five** zones, and **every zone except `zone1` is end-to-end
+> encrypted**:
+>
+> | Zone | Visibility | `encrypted` | Agents hold the key |
+> |---|---|---|---|
+> | `zone1` Welcome | public | `false` | not applicable |
+> | `zone2` Minimoonoir | locked | `true` | no |
+> | `zone3` Family | locked | `true` | no |
+> | `zone4` DreamLab | locked | `true` | yes |
+> | `chat-with-agents` | locked | `true` | yes |
+>
+> Checked in `forum-config/dreamlab.toml` `[[zones]]` and in its four projections:
+> `ZONE_CONFIG_JSON` in `deploy.yml`, and `ZONE_CONFIG` in the relay, auth and pod
+> Worker manifests. The master switch is on (`[encryption] enabled = true`,
+> `ENCRYPTION_ENABLED`). `scripts/check-config-mirrors.mjs` fails CI if the copies
+> disagree, but not if all of them are changed together. This is configuration
+> evidence; the deployed behaviour was not tested.
+>
+> Setting `encrypted = false` on `zone2`, `zone4` or `chat-with-agents` to match the
+> text below would remove their members' protection. Changing `encrypted` or
+> `agent_keys` on any zone needs a new decision by the owner.
+>
+> What still holds: `zone2` to `zone4` accept both the zone id and the legacy slug,
+> and neither may be dropped until every legacy grant is migrated.
+> `chat-with-agents` is newer and has one cohort. The current model is in
+> [`IDENTITY-zones.md`](../IDENTITY-zones.md).
 
 ## External review qualification — 2026-11-02
 

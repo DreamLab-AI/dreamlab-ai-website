@@ -17,6 +17,13 @@ lineage: distils legacy 042-website-agent-chat-routing (Amendment 1), 041-anonym
 
 # ADR-2008 — Route Talk-to-AI over Nostr gift-wrap and read replies from open relays
 
+> **Note, 2026-12-21.** The routing decision stands. The section "Acceptance
+> progress — 2026-09-05" says echoing `X-DreamLab-Request` is "an agentbox-side
+> change". Agentbox has been retired as the agent runtime, so do not make the change
+> there. It belongs in whichever service answers as `junkiejarvis`; no replacement
+> host for that service is recorded in this repository. Until the agent echoes the
+> header, a reply without an id can only settle the oldest pending question.
+
 ## Context
 
 The marketing "Talk to AI" FAB could call an ordinary HTTP chat endpoint. Instead

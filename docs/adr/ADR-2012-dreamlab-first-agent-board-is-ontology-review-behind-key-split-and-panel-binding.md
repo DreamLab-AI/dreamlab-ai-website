@@ -17,6 +17,23 @@ acceptance_boundary:
 
 # ADR-2012 — DreamLab's first agent board is ontology review, activated only after the admin key split and panel binding
 
+> **Note, 2026-12-21 (checked at `828d66ef`).** Still proposed and not built. Before
+> anyone acts on it:
+>
+> - **Decision 4 cannot be followed.** It stores prompt versions and run records on
+>   the native pod tier (`[native_pod]`, `git_enabled = true`). The kit removed that
+>   tier in 1.0.0-beta.21 and this site no longer configures it. Do not restore it.
+>   No replacement store is decided; choose one before this record is accepted.
+> - **Precondition (a) is met in the repository.** `visionclaw-server` is no longer in
+>   `[admin].static_pubkeys`; the only static admin is the operator key. Do not run
+>   `docs/deployment/admin-key-split-runbook.md`. The auth Worker's `ADMIN_PUBKEYS`
+>   secret and any admins held in D1 cannot be seen from here, so check them before
+>   activation.
+> - **Precondition (b) has moved on.** Forum ADR-2024 is accepted, and the kit has a
+>   first implementation (kit `70a40569`, default `warn`). The kit pinned here
+>   (`9b551c1`) does not contain it.
+> - At the pinned kit an admin can still decide any case, as Context says.
+
 ## Context
 - Forum ADR-2035 (proposed) turns a kanban board into a governed agent workflow: an agent column dispatches, and the agent's result returns as a 31402 case. Forum ADR-2013 already defines the ontology-governance panel, which is staged and whose 31400 is unpublished.
 - DreamLab enables kanban in the `family` and `dreamlab` zones and governance in `[features]`. It registers `knowledge-enrichment-agent` both as a governance publisher and as an `[[agents]]` row (`forum-config/dreamlab.toml` `[governance]`, `[[agents]]`).

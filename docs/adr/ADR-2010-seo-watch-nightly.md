@@ -15,6 +15,19 @@ repo: dreamlab-ai-website
 
 # ADR-2010 — A nightly SEO and agent-searchability watch runs alongside the dream engine and proposes through draft PRs
 
+> **Note, 2026-12-21. The host is retired and no replacement is decided.**
+> The Decision says the job is supervised by the Agentbox container, and
+> Verification points to `./agentbox.sh rebuild`. Agentbox has been retired as the
+> agent runtime: do not rebuild it or add jobs to it. Where this job runs next is the
+> owner's decision and has not been made.
+>
+> `activation_status: live` rests on the last observed run, 30 October 2026. Whether
+> the job has run since the host was retired is unknown. The script no longer has
+> default paths: without `SEO_WATCH_STATE_DIR` it stops with exit code 2. To run it by
+> hand from a checkout, set that variable to a directory outside the repository and
+> run `node scripts/seo-watch/run.mjs audit`. See
+> [Operator-host jobs](../deployment/README.md#operator-host-jobs).
+
 ## External review qualification — 2026-11-02
 
 The [dated source reconciliation](external-review-2026-11-02.md) records the current
