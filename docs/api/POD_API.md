@@ -130,7 +130,7 @@ The auth-worker creates the following ACL during pod provisioning:
 
 ```mermaid
 graph TD
-    subgraph "R2 Bucket: dreamlab-pods"
+    subgraph "R2 Bucket: dreamlab-pods-v2"
         subgraph "pods/{pubkey}/"
             PROFILE["profile/card<br/>JSON-LD profile"]
             PUB_MEDIA["media/public/{file}<br/>Publicly readable images"]
@@ -190,10 +190,10 @@ This works because the default ACL grants `foaf:Agent` (anyone) Read access on `
 
 | Binding | Type | Purpose |
 |---------|------|---------|
-| `PODS` | R2Bucket | `dreamlab-pods` -- all pod storage |
+| `PODS` | R2Bucket | `dreamlab-pods-v2` -- all pod storage |
 | `POD_META` | KVNamespace | ACL documents + pod metadata |
 | `ADMIN_KV_RO` | KVNamespace | Read-only view of admin flags (auth-worker is the write authority) |
-| `REPLAY_DB` | D1Database | `dreamlab-auth` -- shared NIP-98 replay table + payment/quota tables |
+| `REPLAY_DB` | D1Database | `dreamlab-auth-v2` -- shared NIP-98 replay table + payment/quota tables |
 | `EXPECTED_ORIGIN` | [vars] | `https://dreamlab-ai.com` (browser CORS origin) |
 | `POD_BASE_URL` | [vars] | `https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev` (public WebID/pod URI origin) |
 | `PAY_ENABLED` / `PAY_COST_SATS` / `PAY_TOKEN_*` | [vars] | Micropayment / quota configuration |

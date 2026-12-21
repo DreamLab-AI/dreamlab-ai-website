@@ -37,8 +37,8 @@ sequenceDiagram
     actor User
     participant Client as Leptos Client<br/>(WASM)
     participant Auth as auth-worker<br/>(Rust)
-    participant D1 as D1: dreamlab-auth
-    participant R2 as R2: dreamlab-pods
+    participant D1 as D1: dreamlab-auth-v2
+    participant R2 as R2: dreamlab-pods-v2
     participant KV as KV: POD_META
 
     User->>Client: Click "Create Account"
@@ -80,7 +80,7 @@ sequenceDiagram
     actor User
     participant Client as Leptos Client<br/>(WASM)
     participant Auth as auth-worker<br/>(Rust)
-    participant D1 as D1: dreamlab-auth
+    participant D1 as D1: dreamlab-auth-v2
 
     Client->>Auth: POST /auth/login/options<br/>{ pubkey: "64-char hex" }
     Auth->>D1: Look up credential by pubkey

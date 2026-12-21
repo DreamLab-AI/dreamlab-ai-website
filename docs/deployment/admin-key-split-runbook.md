@@ -1,6 +1,14 @@
 # Runbook: visionclaw-server admin/governance key split
 
-**Status:** Pending operator execution (blocked-operational)
+> **Done another way. Do not run these steps (21 December 2026).** The split took
+> effect at the v2 go-live (November 2026), when a new operator key became the only
+> static admin. `visionclaw-server` is now only a governance publisher. Following the
+> steps below would add retired service and bot keys back as admins. The admin set is
+> `[admin].static_pubkeys` in `forum-config/dreamlab.toml`, mirrored in the relay, pod
+> and search Worker manifests and in the auth Worker's `ADMIN_PUBKEYS` secret, which
+> `set-worker-secrets.yml` writes only when it matches the TOML. Kept as history.
+
+**Status:** Superseded by the v2 go-live (was: pending operator execution)
 **Owner:** DreamLab Edge operator (holds the Cloudflare account + key material)
 **Governs:** ADR-040 D3, gap-close edge PRD WP-3 AC2, ADR-037 O2 (`ADMIN_PUBKEYS` fragmentation)
 **Precondition for:** WP-3 falsification clearance (visionclaw-server key must appear only in `[governance]`)

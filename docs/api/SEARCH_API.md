@@ -53,7 +53,7 @@ graph LR
     end
 
     subgraph "Storage"
-        R2[(R2: dreamlab-vectors<br/>dreamlab.rvf)]
+        R2[(R2: dreamlab-vectors-v2<br/>dreamlab.rvf)]
         KV[(KV: SEARCH_CONFIG<br/>id-label mapping)]
     end
 
@@ -77,7 +77,7 @@ sequenceDiagram
     participant Client as Leptos Client
     participant Worker as search-api Worker
     participant WASM as rvf_wasm (WASM)
-    participant R2 as R2: dreamlab-vectors
+    participant R2 as R2: dreamlab-vectors-v2
     participant KV as KV: SEARCH_CONFIG
 
     Note over Worker: First request in isolate
@@ -242,7 +242,7 @@ The WASM engine uses `u64` labels internally. The Rust worker translates between
 
 | Resource | Location | Key | Content |
 |----------|----------|-----|---------|
-| Vector store | R2 (`dreamlab-vectors`) | `dreamlab.rvf` | Binary .rvf vector container |
+| Vector store | R2 (`dreamlab-vectors-v2`) | `dreamlab.rvf` | Binary .rvf vector container |
 | ID-label mapping | KV (`SEARCH_CONFIG`) | `dreamlab.rvf:mapping` | `{ "pairs": [["id", label]], "next": N }` |
 
 ---
@@ -251,10 +251,10 @@ The WASM engine uses `u64` labels internally. The Rust worker translates between
 
 | Binding | Type | Purpose |
 |---------|------|---------|
-| `VECTORS` | R2Bucket | `dreamlab-vectors` -- .rvf storage |
+| `VECTORS` | R2Bucket | `dreamlab-vectors-v2` -- .rvf storage |
 | `SEARCH_CONFIG` | KVNamespace | ID-label mapping + config |
 | `AI` | Workers AI | `@cf/baai/bge-small-en-v1.5` semantic embeddings (384-dim) |
-| `REPLAY_DB` | D1Database | `dreamlab-auth` -- shared NIP-98 replay table |
+| `REPLAY_DB` | D1Database | `dreamlab-auth-v2` -- shared NIP-98 replay table |
 | `ALLOWED_ORIGIN` / `ALLOWED_ORIGINS` | [vars] | CORS origins |
 | `RVF_STORE_KEY` | [vars] | R2 key (`dreamlab.rvf`) |
 | `ADMIN_PUBKEYS` | [vars] | Static admin set for admin-gated search ops |

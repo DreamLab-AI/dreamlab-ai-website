@@ -44,7 +44,7 @@ flowchart TB
     PAGES --> SITE["Marketing at /"]
     PAGES --> FORUM["Leptos forum at /community/"]
     PAGES --> BBS["Retro client at /community/bbs/"]
-    CI --> WORKERS["Cloudflare auth, pod, preview, relay and search workers"]
+    CI -->|"manual dispatch"| WORKERS["Cloudflare auth, pod, preview and relay workers"]
     SITE -->|"Nostr contact and agent chat"| WORKERS
     FORUM --> WORKERS
     BBS --> WORKERS
@@ -66,7 +66,7 @@ The workflows pin a kit source commit as `KIT_REF` (the current one is `CANONICA
 
 ## Community and contact flows
 
-The current overlay defines a public **Welcome** zone and locked **Minimoonoir**, **Family** and **DreamLab** zones. Their configured cohorts, encryption and agent-key policy are in the TOML and relay binding; they replace the older public/friends/family/business labels shown in some screenshots.
+The current overlay defines a public **Welcome** zone and locked **Minimoonoir**, **Family**, **DreamLab** and **Chat with agents** zones (the last is for admins and agent accounts). Every locked zone is end-to-end encrypted. Their configured cohorts, encryption and agent-key policy are in the TOML and relay binding; they replace the older public/friends/family/business labels shown in some screenshots.
 
 Access checks belong at the relay and services. A visible locked tile is a presentation of policy, not enforcement by itself. Browser and worker projections must agree; the repository's mirror checks cover those duplicated values.
 
@@ -106,7 +106,7 @@ These repository screenshots show earlier branding, zone labels and UI states. T
 
 ## Where it sits in VisionFlow
 
-[VisionFlow](https://github.com/DreamLab-AI/VisionFlow) owns the cross-estate guide. This repository is the commercial site and operator deployment. [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) owns the community kit; [Agentbox](https://github.com/DreamLab-AI/agentbox) owns configured agent services. Knowledge tooling and [Loom](https://github.com/DreamLab-AI/loom) have separate runtimes and acceptance evidence. Hosting this site does not deploy the whole estate.
+[VisionFlow](https://github.com/DreamLab-AI/VisionFlow) owns the cross-estate guide. This repository is the commercial site and operator deployment. [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) owns the community kit; [Stratum](https://github.com/DreamLab-AI/stratum) is the agent runtime and replaced Agentbox. Some scheduled jobs for this site were set up in the old Agentbox container and have no decided replacement host; see [Operator-host jobs](docs/deployment/README.md#operator-host-jobs). Knowledge tooling and [Loom](https://github.com/DreamLab-AI/loom) have separate runtimes and acceptance evidence. Hosting this site does not deploy the whole estate.
 
 ## Working status
 
@@ -116,9 +116,9 @@ Use [the baseline](docs/BASELINE-architecture.md), [identity/zones](docs/IDENTIT
 
 ## Jev option (experimental, estate deployment enabled)
 
-Two operator-side uses of TypeSafe System One typed decisions (Choice / Score / Noul). Both are **proposed research candidates with no measured uplift**; confidence floors are unfitted. Neither runs in the browser bundle, so the vendor key never reaches a visitor. The claim check runs after deterministic `postbuild` checks; enquiry tagging runs in the existing inbox watch. Agentbox projects the enable flag and a local endpoint into its service and shell environments at boot. Other deployments retain the library default of off.
+Two operator-side uses of TypeSafe System One typed decisions (Choice / Score / Noul). Both are **proposed research candidates with no measured uplift**; confidence floors are unfitted. Neither runs in the browser bundle, so the vendor key never reaches a visitor. The claim check runs after deterministic `postbuild` checks; enquiry tagging runs in the existing inbox watch. The retired Agentbox host set the enable flag and a local endpoint at boot; no replacement is decided, so set them explicitly wherever these run. Without them the default is off.
 
-Flag: `DREAMLAB_JEV=1` (default off; with it unset no request is built and nothing leaves the process). Endpoint, first match wins, otherwise Jev is unavailable and behaviour is unchanged: `DREAMLAB_JEV_ENDPOINT` (+ `DREAMLAB_JEV_MODEL`, `DREAMLAB_JEV_KEY_ENV` naming the variable that holds a bearer token); the agentbox loopback proxy (`AGENTBOX_SYSTEM_ONE_PROXY=1`, `AGENTBOX_SYSTEM_ONE_ENDPOINT`, `AGENTBOX_SYSTEM_ONE_MODEL`, no auth header); `https://api.typesafe.ai/v1/systemone` with `TYPESAFE_API_KEY`. Hard 4 s deadline, no retries. Fallback reasons (logged, never request content): `flag-off`, `no-endpoint`, `timeout`, `http-<code>`, `malformed`, `low-confidence`.
+Flag: `DREAMLAB_JEV=1` (default off; with it unset no request is built and nothing leaves the process). Endpoint, first match wins, otherwise Jev is unavailable and behaviour is unchanged: `DREAMLAB_JEV_ENDPOINT` (+ `DREAMLAB_JEV_MODEL`, `DREAMLAB_JEV_KEY_ENV` naming the variable that holds a bearer token); the retired Agentbox host's loopback proxy, still read by the code but not for new use (`AGENTBOX_SYSTEM_ONE_PROXY=1`, `AGENTBOX_SYSTEM_ONE_ENDPOINT`, `AGENTBOX_SYSTEM_ONE_MODEL`, no auth header); `https://api.typesafe.ai/v1/systemone` with `TYPESAFE_API_KEY`. Hard 4 s deadline, no retries. Fallback reasons (logged, never request content): `flag-off`, `no-endpoint`, `timeout`, `http-<code>`, `malformed`, `low-confidence`.
 
 **DW-02-S1-01, enquiry topic tag (local-only, unconditionally).** The contact form has no server: the browser gift-wraps the enquiry straight to the relay (`src/pages/Contact.tsx`, `src/lib/nostr.ts`). The only operator-side code holding decrypted enquiries is the nightly inbox watch, so that is where this sits. For `enquiry` entries only, `scripts/lib/enquiry-topic.mjs` asks Jev for one topic from the form's own catalogue (`ENQUIRY_TYPES`, kept in step by a test) and whether a needed fact is missing, and the digest line gains ` · ~<topic>[ · needs-info]`. What leaves: the message text (first 1,500 characters) and the type the sender picked; never name or email. Enquiries the sender filed as `privacy` are never sent. It is local-only with no switch to widen it (audit 2026-11-26 C-1), matching the privacy page: the TypeSafe vendor endpoint and the agentbox System One proxy are never used, and an explicit `DREAMLAB_JEV_ENDPOINT` is used only with `DREAMLAB_JEV_LOCAL=1` and a literal loopback (`localhost`, 127/8, `[::1]`) or RFC 1918 host; with no such endpoint there is no tagging. At most 10 enquiries are tagged per run; floor `DREAMLAB_JEV_TOPIC_MIN_CONFIDENCE` (default 0.5). Delivery, the sender's own choice, consent, state persistence and the exit code are untouched, and nothing is sent to a CRM or replied to. The contact notice and privacy page describe local AI topic tagging.
 

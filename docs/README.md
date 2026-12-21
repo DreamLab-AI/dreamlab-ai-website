@@ -1,8 +1,8 @@
 # DreamLab AI -- Documentation Hub
 
-**Last updated:** 2026-07-14 | **Repository:** [DreamLab-AI/dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website) | **Project README:** [../README.md](../README.md)
+**Last updated:** 2026-12-21 | **Repository:** [DreamLab-AI/dreamlab-ai-website](https://github.com/DreamLab-AI/dreamlab-ai-website) | **Project README:** [../README.md](../README.md)
 
-This documentation covers the full DreamLab AI platform: a React marketing site, a Rust/Leptos WASM community forum (including the Agent Control Surface governance dashboard), and five Cloudflare Workers providing authentication, storage, relay, search, and link preview services.
+This documentation covers the full DreamLab AI platform: a React marketing site, a Rust/Leptos WASM community forum (including the Agent Control Surface governance dashboard), and the Cloudflare Workers providing authentication, storage, relay and link preview services. The kit also has a search Worker, which is not provisioned here.
 
 ---
 
@@ -26,7 +26,7 @@ graph TB
         POD["pod-worker<br/>Solid Pods on R2<br/>WAC ACL"]
         PREVIEW["preview-worker<br/>OG metadata<br/>SSRF protection"]
         RELAY["relay-worker<br/>WebSocket NIP-01/42/98<br/>D1 + Durable Objects"]
-        SEARCH["search-worker<br/>RuVector WASM<br/>.rvf format"]
+        SEARCH["search-worker<br/>RuVector WASM<br/>.rvf format<br/>not provisioned"]
     end
 
     subgraph "Cloudflare Storage"
@@ -95,7 +95,11 @@ All product requirement documents live in [`prd/`](prd/); sprint plans, snag lis
 
 ### Architecture Decision Records
 
-Full index of all 42 ADRs. See [adr/README.md](adr/README.md) for conventions and supersession chains.
+**The current records are ADR-2001 onwards, indexed in [adr/README.md](adr/README.md).**
+The table below lists the older series (001 to 042), kept for history only. Records
+013 to 044 are frozen in [`archive/adr/`](archive/adr/README.md); 001 to 012 were
+deleted and survive in git history. The Status column is what each said when it was
+frozen. Do not work from it.
 
 | ADR | Title | Status | Link |
 |-----|-------|--------|------|
@@ -111,21 +115,21 @@ Full index of all 42 ADRs. See [adr/README.md](adr/README.md) for conventions an
 | 010 | Return to Cloudflare Platform | Accepted | [adr/README.md](adr/README.md) |
 | 011 | Images to Solid Pods | Accepted | [adr/README.md](adr/README.md) |
 | 012 | Hardening Sprint | Accepted | [adr/README.md](adr/README.md) |
-| 013 | Rust/Leptos 0.7 as Forum UI Framework | Accepted | [adr/013-rust-leptos-forum-framework.md](adr/013-rust-leptos-forum-framework.md) |
-| 014 | Hybrid Validation Phase Before Full Rewrite | Accepted | [adr/014-hybrid-validation-phase.md](adr/014-hybrid-validation-phase.md) |
-| 015 | Selective Workers Port Strategy (3 Rust, 2 TS) | Accepted | [adr/015-workers-port-strategy.md](adr/015-workers-port-strategy.md) |
-| 016 | nostr-sdk 0.44.x as Nostr Protocol Layer | Accepted | [adr/016-nostr-sdk-protocol-layer.md](adr/016-nostr-sdk-protocol-layer.md) |
-| 017 | passkey-rs for WebAuthn/FIDO2 with PRF Extension | Accepted | [adr/017-passkey-rs-webauthn-prf.md](adr/017-passkey-rs-webauthn-prf.md) |
-| 018 | Testing Strategy for Rust Port | Accepted | [adr/018-testing-strategy-rust-port.md](adr/018-testing-strategy-rust-port.md) |
-| 019 | Versioned Planning Governance and Tranche-Based Delivery | Accepted | [adr/019-plan-governance-and-delivery-structure.md](adr/019-plan-governance-and-delivery-structure.md) |
+| 013 | Rust/Leptos 0.7 as Forum UI Framework | Accepted | [adr/013-rust-leptos-forum-framework.md](archive/adr/013-rust-leptos-forum-framework.md) |
+| 014 | Hybrid Validation Phase Before Full Rewrite | Accepted | [adr/014-hybrid-validation-phase.md](archive/adr/014-hybrid-validation-phase.md) |
+| 015 | Selective Workers Port Strategy (3 Rust, 2 TS) | Accepted | [adr/015-workers-port-strategy.md](archive/adr/015-workers-port-strategy.md) |
+| 016 | nostr-sdk 0.44.x as Nostr Protocol Layer | Accepted | [adr/016-nostr-sdk-protocol-layer.md](archive/adr/016-nostr-sdk-protocol-layer.md) |
+| 017 | passkey-rs for WebAuthn/FIDO2 with PRF Extension | Accepted | [adr/017-passkey-rs-webauthn-prf.md](archive/adr/017-passkey-rs-webauthn-prf.md) |
+| 018 | Testing Strategy for Rust Port | Accepted | [adr/018-testing-strategy-rust-port.md](archive/adr/018-testing-strategy-rust-port.md) |
+| 019 | Versioned Planning Governance and Tranche-Based Delivery | Accepted | [adr/019-plan-governance-and-delivery-structure.md](archive/adr/019-plan-governance-and-delivery-structure.md) |
 | 020-025 | WebGPU Fallback, Offline-First, NIP-29, Relay Hardening, Security Sprint, Solid Pod Upgrade | Accepted | See [adr/README.md](adr/README.md) |
 | 026-031 | Forum Professionalisation, Canonical Identity, AGPL Boundary, JSON-LD, Signer Abstraction, DM Protocol | Accepted | See [adr/README.md](adr/README.md) |
-| 032 | Agent Job Marketplace (NIP-90) | Superseded by 036 | [adr/032-agent-job-marketplace-nip90.md](adr/032-agent-job-marketplace-nip90.md) |
+| 032 | Agent Job Marketplace (NIP-90) | Superseded by 036 | [adr/032-agent-job-marketplace-nip90.md](archive/adr/032-agent-job-marketplace-nip90.md) |
 | 033-034 | Multi-Admin Moderation, Relay NIP Conformance | Accepted / Proposed | See [adr/README.md](adr/README.md) |
 | 035-039 | AGPL Combined-Work, Device-Key Delegation, Config SSoT, Kit-Ref Pin Governance, /connect Onboarding | Accepted | See [adr/README.md](adr/README.md) |
-| 040 | Gap-Close Edge Decisions | Proposed | [adr/040-gap-close-edge-decisions.md](adr/040-gap-close-edge-decisions.md) |
-| 041 | Anonymous Contact-DM Ingress (Client-Side Gift-Wrap Publish) | Proposed | [adr/041-anonymous-contact-dm-ingress.md](adr/041-anonymous-contact-dm-ingress.md) |
-| 042 | Website Agent Chat Routing ("Talk to AI" → junkiejarvis DM) | Proposed | [adr/042-website-agent-chat-routing.md](adr/042-website-agent-chat-routing.md) |
+| 040 | Gap-Close Edge Decisions | Proposed | [adr/040-gap-close-edge-decisions.md](archive/adr/040-gap-close-edge-decisions.md) |
+| 041 | Anonymous Contact-DM Ingress (Client-Side Gift-Wrap Publish) | Proposed | [adr/041-anonymous-contact-dm-ingress.md](archive/adr/041-anonymous-contact-dm-ingress.md) |
+| 042 | Website Agent Chat Routing ("Talk to AI" → junkiejarvis DM) | Proposed | [adr/042-website-agent-chat-routing.md](archive/adr/042-website-agent-chat-routing.md) |
 
 **Supersession chain:** ADR-003 (GCP) -> ADR-010 (Cloudflare) | ADR-007 (SvelteKit) -> ADR-013 (Rust/Leptos) | ADR-008 (PostgreSQL) -> ADR-010 (D1)
 
@@ -332,24 +336,28 @@ sequenceDiagram
 
 ## Zone-Based Access Control
 
-Four access zones with relay-level and client-level enforcement. The deployed
-zone set is authored in `forum-config/dreamlab.toml` `[[zones]]` and mirrored
+Five access zones with relay-level and client-level enforcement: Welcome is
+public; Minimoonoir, Family, DreamLab and Chat with agents are locked and
+end-to-end encrypted. Agents hold the zone key only for DreamLab and Chat with
+agents. The zone set is authored in `forum-config/dreamlab.toml` `[[zones]]` and mirrored
 into the relay's `ZONE_CONFIG` var and the client's `window.__ENV__.ZONE_CONFIG`
 (`forum-config/deploy/relay-worker.wrangler.toml`, `.github/workflows/deploy.yml`).
 
 ```mermaid
 graph TB
     subgraph "Zone Hierarchy"
-        PL["public<br/>MiniMooNoir landing<br/>read: everyone; write: friends, agent, admin"]
-        FR["friends<br/>cohort: friends<br/>relay-ACL"]
-        FA["family<br/>cohort: family<br/>NIP-44 encrypted"]
-        BU["business / DreamLab<br/>cohort: business<br/>relay-ACL"]
+        PL["Welcome (zone1)<br/>public, not encrypted<br/>write: approved members and agents"]
+        MM["Minimoonoir (zone2)<br/>cohort: zone2 or minimoonoir<br/>encrypted"]
+        FA["Family (zone3)<br/>cohort: zone3 or family<br/>encrypted"]
+        DL["DreamLab (zone4)<br/>cohort: zone4 or dreamlab<br/>encrypted, agents hold the key"]
+        CA["Chat with agents<br/>cohort: chat-with-agents<br/>encrypted, agents hold the key"]
     end
 
     USER["Authenticated User"] --> PL
-    USER -.->|"if friends cohort"| FR
-    USER -.->|"if family cohort"| FA
-    USER -.->|"if business cohort"| BU
+    USER -.->|"if in cohort"| MM
+    USER -.->|"if in cohort"| FA
+    USER -.->|"if in cohort"| DL
+    USER -.->|"if in cohort"| CA
 
     subgraph "Enforcement"
         RELAY_CHECK["Relay: whitelist + ZONE_CONFIG<br/>cohort gate (deny-by-default)<br/>before event storage"]
@@ -357,18 +365,21 @@ graph TB
     end
 
     PL --> RELAY_CHECK
-    FR --> RELAY_CHECK
+    MM --> RELAY_CHECK
     FA --> RELAY_CHECK
-    BU --> RELAY_CHECK
+    DL --> RELAY_CHECK
+    CA --> RELAY_CHECK
     PL --> CLIENT_CHECK
-    FR --> CLIENT_CHECK
+    MM --> CLIENT_CHECK
     FA --> CLIENT_CHECK
-    BU --> CLIENT_CHECK
+    DL --> CLIENT_CHECK
+    CA --> CLIENT_CHECK
 
     style PL fill:#4ade80,color:#000
-    style FR fill:#60a5fa,color:#000
+    style MM fill:#60a5fa,color:#000
     style FA fill:#facc15,color:#000
-    style BU fill:#f87171,color:#000
+    style DL fill:#f87171,color:#000
+    style CA fill:#22d3ee,color:#000
 ```
 
 ---
@@ -438,7 +449,7 @@ subdomains below are the documented end-state but are **not provisioned in DNS**
 |-----------|-----------|--------|
 | `dreamlab-auth-api-v2.solitary-paper-764d.workers.dev` | `api.dreamlab-ai.com` | auth-worker (Rust) |
 | `dreamlab-pod-api-v2.solitary-paper-764d.workers.dev` | `pods.dreamlab-ai.com` | pod-worker (Rust) |
-| `dreamlab-search-api-v2.solitary-paper-764d.workers.dev` | `search.dreamlab-ai.com` | search-worker (Rust) |
+| `dreamlab-search-api-v2.solitary-paper-764d.workers.dev` | `search.dreamlab-ai.com` | search-worker (Rust; not provisioned) |
 | `dreamlab-link-preview-v2.solitary-paper-764d.workers.dev` | `preview.dreamlab-ai.com` | preview-worker (Rust) |
 | `dreamlab-nostr-relay-v2.solitary-paper-764d.workers.dev` | `relay.dreamlab-ai.com` | relay-worker (Rust, DO) |
 
@@ -457,7 +468,8 @@ subdomains below are the documented end-state but are **not provisioned in DNS**
 | Category | Files | Status |
 |----------|-------|--------|
 | Planning (PRDs) | 11 + governance config | v2.x-v8.0 delivered; gap-close edge (Proposed) + nostr contact/agent chat (Draft) in flight; governance active |
-| ADRs (001-042) | 30 files (013-042 present; 001-012 tracked in index) | Current |
+| ADRs (2001 onwards) | See [adr/README.md](adr/README.md) | Current |
+| ADRs (001-044) | 013-044 in `archive/adr/`; 001-012 deleted | Historical |
 | DDD | 12 (11 numbered + README) | Aligned to v2.0.0 baseline + governance events + edge/ingress contexts |
 | API | 5 | Current for Rust port |
 | Security | 7 | Current for Rust port (2 docs + 4 QE audits + 1 coverage report) |

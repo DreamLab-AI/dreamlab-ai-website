@@ -20,7 +20,7 @@ This document defines the Nostr-Solid Bridge bounded context for the DreamLab co
 > against the raw event pubkey and **never reads** the DID-doc verification method)
 > are **unchanged**. The `DidTier`/`Tier3RelayEnriched` and
 > `VerificationMethod { public_key_hex }` shapes below are retained as historical
-> design notes only; see [ADR-027](../adr/027-canonical-identity-stack.md) and the
+> design notes only; see [ADR-027](../archive/adr/027-canonical-identity-stack.md) and the
 > backend `ADR-125-did-nostr-multikey-convergence.md` for the binding spec.
 
 ## Context Overview

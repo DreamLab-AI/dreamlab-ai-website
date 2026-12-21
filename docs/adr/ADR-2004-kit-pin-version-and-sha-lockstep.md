@@ -17,6 +17,17 @@ lineage: distils legacy 038-kit-ref-pin-governance (the 2026-06-15 forum-wipe po
 
 # ADR-2004 — Pin the upstream kit by crates.io version and git SHA moved in lockstep
 
+> **Note, 2026-12-21 (checked at `828d66ef`).** The lockstep rule stands and CI
+> enforces it. Two things below are no longer true:
+>
+> - **The pin values.** The four library crates are at `=1.0.0-beta.23` and
+>   `KIT_REF` is `9b551c1d4419f26fb6258607ea81ca5f2657216e`. Do not copy a pin from
+>   this record; read `docs/architecture/kit-compatibility-record.md`.
+> - **A re-pin does not deploy the Workers.** `workers-deploy.yml` has no push
+>   trigger. After merging a re-pin that changes Worker code, dispatch it by hand
+>   (target `workers`, `relay` or `all`). Until then the clients can run ahead of
+>   the Workers, which is the mismatch this record exists to prevent.
+
 ## Context
 
 This repo is a thin operator overlay: forum client, workers, and Nostr crates all

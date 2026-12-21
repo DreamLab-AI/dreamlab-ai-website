@@ -12,7 +12,7 @@ sources:
   - .github/workflows/deploy.yml
   - docs/archive/adr/027-canonical-identity-stack.md
 date: 2026-08-31
-reverified: "2026-12-20 at 46730393 (zones, admin roster, poker host only; other citations not re-checked)"
+reverified: "2026-12-21 at 828d66ef (zones, admin roster, poker host only; other citations not re-checked)"
 ---
 
 # DreamLab AI — Identity, Zones & DM Routing Baseline
@@ -126,9 +126,10 @@ rotation.
 The poker table's house seat (ADR-2009; kit ADR-2020) is the registered agent
 `poker-citizen` (`dreamlab.toml` `[[agents]]`, pubkey `d4bda43a…86df9`, cohorts
 `dreamlab` + `agent`), a `nostr-bbs-poker-citizen` service
-holding its own key. It was deployed in the Agentbox container; Agentbox has
-been retired as the agent runtime and where the house seat runs now is
-undecided (`docs/deployment/README.md`, "Operator-host jobs"). Members'
+holding its own key. Since 19 December 2026 both house seats run in a separate
+deployment run by the operator, not in the retired Agentbox container, and their
+keys were removed from there; never start a second house with the same key
+(ADR-2009, correction of 2026-12-21). Members'
 browsers and the house exchange NIP-59 gift wraps whose rumor kind is 20779 (not 14), so DM inboxes never show a hand; the
 relay admits them because the house is whitelisted. Every settled hand is one
 DREAM transfer on `sidestr:dreamlab` carrying `hand:<root>`; the forum keeps no
@@ -178,10 +179,9 @@ signs every request with the member's own key.
 
 ## Known divergences & open items
 
-- **"Friends" zone does not exist.** `README.md` markets "locked Friends, Family,
-  and DreamLab" zones; the config has no `friends` zone — the second zone is
-  `minimoonoir` (`dreamlab.toml:88-91`). "Friends"/"cohort" language in the
-  marketing copy has no config referent.
+- **"Friends" zone does not exist.** The config has no `friends` zone; the
+  second zone is `minimoonoir` (`dreamlab.toml:88-91`). Older screenshots and
+  documents still say "Friends".
 - **"Public MiniMooNoir landing" is misleading.** The public zone is `zone1`
   Welcome (`visibility = "public"`); `minimoonoir` (`zone2`) is
   `visibility = "locked"` (`dreamlab.toml:83,97`). MiniMooNoir is the BBS node
@@ -189,10 +189,9 @@ signs every request with the member's own key.
 - **DID/Multikey convergence is unrealised here** (see Current State). Treat any
   claim that this repo emits `did:nostr` Multikey documents as false until a code
   path produces one; the `ADR-125` binding spec is not in-tree.
-- **`admin-key-split-runbook.md` still reads "Pending operator execution".**
-  The split it describes is in effect (beema is the only static admin,
-  `visionclaw-server` only a governance publisher); the runbook's status line
-  predates the v2 go-live.
+- **`admin-key-split-runbook.md` is history.** The split it describes is in
+  effect (beema is the only static admin, `visionclaw-server` only a governance
+  publisher). Do not run its steps.
 - **Roster `authorised_by` is authored but not rendered.** The kit renders the
   authorising principal from server-side D1 `agent_registry.registered_by`, not
   from `[[agents]]`; `ForumConfig` does not parse the table

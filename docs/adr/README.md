@@ -22,7 +22,8 @@ corpus 013–044, frozen precisely because it drifted from the code).
 **Making a decision:** copy [`TEMPLATE.md`](TEMPLATE.md) to `ADR-NNNN-slug.md`
 (next free number), fill the three-axis status honestly, update the affected
 governing document **in the same change**, and regenerate this index
-(`node scripts/adr-index-gen.cjs docs/adr` — it fails CI on invalid frontmatter).
+(`node scripts/adr-index-gen.cjs docs/adr`; it exits 1 on invalid frontmatter. No
+workflow runs it, so run it yourself).
 
 _12 record(s). Regenerate with_ `node scripts/adr-index-gen.cjs docs/adr`.
 
@@ -34,7 +35,7 @@ _12 record(s). Regenerate with_ `node scripts/adr-index-gen.cjs docs/adr`.
 | [ADR-2004](ADR-2004-kit-pin-version-and-sha-lockstep.md) | Pin the upstream kit by crates.io version and git SHA moved in lockstep | 2026-08-31 | accepted | complete | live | — | — | jjohare | dreamlab-ai-website |
 | [ADR-2005](ADR-2005-config-hand-synced-mirrors.md) | Accept hand-synced config mirrors; defer the single-source generator | 2026-08-31 | accepted | partial | live | — | — | jjohare | dreamlab-ai-website |
 | [ADR-2006](ADR-2006-raw-schnorr-nip42-identity.md) | Identify principals by raw-hex Schnorr pubkey over NIP-42; defer DID/Multikey to the kit | 2026-08-31 | accepted | complete | live | — | — | jjohare | dreamlab-ai-website |
-| [ADR-2007](ADR-2007-four-zone-dual-accept-cohorts.md) | Gate access with four zones on dual-accept cohorts and a single encrypted zone | 2026-08-31 | accepted | complete | live | — | — | jjohare | dreamlab-ai-website |
+| [ADR-2007](ADR-2007-four-zone-dual-accept-cohorts.md) | Gate access by zone on dual-accept cohorts (amended 2026-12-21 - five zones, every zone except zone1 encrypted) | 2026-08-31 | accepted | complete | live | — | — | jjohare | dreamlab-ai-website |
 | [ADR-2008](ADR-2008-talk-to-ai-nostr-dm-routing.md) | Route Talk-to-AI over Nostr gift-wrap and read replies from open relays | 2026-08-31 | accepted | complete | live | — | — | jjohare | dreamlab-ai-website |
 | [ADR-2009](ADR-2009-dream-poker-table-house-seat.md) | Run the poker table's house seat as a DreamLab agent, settle hands in DREAM on sidestr:dreamlab, and schedule games on the calendar | 2026-10-03 | accepted | complete | live | — | — | jjohare | dreamlab-ai-website |
 | [ADR-2010](ADR-2010-seo-watch-nightly.md) | A nightly SEO and agent-searchability watch runs alongside the dream engine and proposes through draft PRs | 2026-10-12 | accepted | complete | live | — | — | jjohare | dreamlab-ai-website |

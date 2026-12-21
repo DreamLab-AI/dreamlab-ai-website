@@ -17,6 +17,27 @@ lineage: builds on ADR-2008 (gift-wrap transport), kit ADR-2015 (member wallets,
 
 # ADR-2009 — Run the poker table's house seat as a DreamLab agent, settle hands in DREAM on sidestr:dreamlab, and schedule games on the calendar
 
+> **Correction, 2026-12-21. The house no longer runs in the Agentbox container.**
+> Decisions 1 and 2, the end of Consequences and the key path under Verification
+> describe the original host. On 19 December 2026 the house seats, the practice-table
+> coach and the block producers of both chains moved to a separate deployment run by
+> the operator, and their keys were removed from the old container (from the
+> operator's deployment record, not checked on the hosts).
+>
+> - **Never put a house, treasury or chain-signer key back on the old host**, and
+>   never start a second house or producer with a key that is already in use. Two
+>   producers signing one chain can split it, and two houses would spend the same
+>   funds.
+> - There are now two house seats: `poker-citizen` for `sidestr:dreamlab` and
+>   `poker-citizen-blakes7` for `sidestr:dreamlab-txbt4` (`[poker].citizens` in
+>   `forum-config/dreamlab.toml`).
+> - **Moving `KIT_REF` no longer moves the house.** The house is built from its own
+>   kit pin, outside this repository. When last read that pin was kit `c8b8c4e`, while
+>   this site is at `9b551c1`. Both declare table protocol `VERSION` 1, but the
+>   newer kit adds messages for tables of several players that the older house does
+>   not have. No hand between the two versions has been recorded here. Move the house
+>   pin and play one hand before relying on the newer tables.
+
 ## Context
 
 The kit's practice table (pin 457cb8e) played chips worth nothing; its money phase waited for a

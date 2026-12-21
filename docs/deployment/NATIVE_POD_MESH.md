@@ -15,8 +15,8 @@
 > record, so the tunnel in Step 1 is not in place (never created, or removed),
 > while `forum-config/dreamlab.toml` still has `[native_pod] enabled = true`. The
 > forum's Pod Browser therefore reports the mesh pod server as unreachable. The
-> pod server in the agentbox is running. Parked by the owner; the open item and
-> the two ways to close it are in
+> pod server in the agentbox is running. Closed on 2026-12-09 by removing the tier
+> (see the notice at the top); the history is in
 > [ADR-2002](../adr/ADR-2002-split-hosting-pages-workers.md).
 
 ---

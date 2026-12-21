@@ -1,6 +1,6 @@
 # Cloudflare Workers Deployment
 
-**Last updated:** 2026-03-16 | [Back to Documentation Index](../README.md)
+**Last updated:** 2026-12-21 | [Back to Documentation Index](../README.md)
 
 ---
 
@@ -58,8 +58,8 @@ graph TB
     end
 
     subgraph "D1 Databases"
-        D1_AUTH[(dreamlab-auth<br/>credentials, challenges)]
-        D1_RELAY[(dreamlab-relay<br/>events, whitelist)]
+        D1_AUTH[(dreamlab-auth-v2<br/>credentials, challenges)]
+        D1_RELAY[(dreamlab-relay-v2<br/>events, whitelist)]
     end
 
     subgraph "KV Namespaces"
@@ -69,8 +69,8 @@ graph TB
     end
 
     subgraph "R2 Buckets"
-        R2_PODS[(dreamlab-pods<br/>Profile cards, media)]
-        R2_VECTORS[(dreamlab-vectors<br/>.rvf vector stores)]
+        R2_PODS[(dreamlab-pods-v2<br/>Profile cards, media)]
+        R2_VECTORS[(dreamlab-vectors-v2<br/>.rvf vector stores)]
     end
 
     subgraph "Durable Objects"
@@ -113,17 +113,20 @@ graph TB
     SEARCH -- "REPLAY_DB (NIP-98 replay)" --> D1_AUTH
 ```
 
-The `nip98_replay` table lives in the shared `dreamlab-auth` D1 database so a NIP-98 token replayed against a *different* worker is still detected (bindings in `forum-config/deploy/*.wrangler.toml`).
+The `nip98_replay` table lives in the shared `dreamlab-auth-v2` D1 database so a NIP-98 token replayed against a *different* worker is still detected (bindings in `forum-config/deploy/*.wrangler.toml`).
 
 ---
 
 ## Rust Workers Build
 
-All 5 workers are Rust crates from the `nostr-rust-forum` kit. The deploy
-workflow clones the kit into `kit/` (pinned to the SHA in
-`forum-config/Cargo.lock`), copies the DreamLab `wrangler.toml` overrides from
-`forum-config/deploy/`, then compiles each crate to `wasm32-unknown-unknown`
-via `worker-build`:
+All five Workers are Rust crates from the `nostr-rust-forum` kit.
+`workers-deploy.yml` runs on **manual dispatch only**, from the default branch. It
+clones the kit into `kit/` at `KIT_REF` (set in the workflow), copies the DreamLab
+`wrangler.toml` overrides from `forum-config/deploy/`, then compiles each crate to
+`wasm32-unknown-unknown` via `worker-build`. The default target, `workers`, deploys
+the auth, pod and link preview Workers; `relay` deploys the relay; `all` deploys
+both. The search Worker is **not provisioned** and is not deployed. To build by
+hand:
 
 ```bash
 # Kit is cloned to ./kit by the deploy workflow (see .github/workflows/workers-deploy.yml)
@@ -143,7 +146,7 @@ Output lands in `build/worker/`. Wrangler deploys from the generated `shim.mjs`.
 ### Example: auth-worker
 
 ```toml
-name = "dreamlab-auth-api"
+name = "dreamlab-auth-api-v2"
 main = "build/worker/shim.mjs"
 compatibility_date = "2025-09-01"
 
@@ -154,7 +157,7 @@ command = "worker-build --release"
 ### Example: relay-worker (with Durable Objects)
 
 ```toml
-name = "dreamlab-nostr-relay"
+name = "dreamlab-nostr-relay-v2"
 main = "build/worker/shim.mjs"
 compatibility_date = "2025-09-01"
 
@@ -178,8 +181,8 @@ new_sqlite_classes = ["NostrRelayDO"]
 
 | Database | Worker | Tables |
 |----------|--------|--------|
-| `dreamlab-auth` | auth-worker | `webauthn_credentials`, `challenges` |
-| `dreamlab-relay` | relay-worker | `events`, `whitelist` |
+| `dreamlab-auth-v2` | auth-worker | `webauthn_credentials`, `challenges` |
+| `dreamlab-relay-v2` | relay-worker | `events`, `whitelist` |
 
 ### KV Namespaces
 
@@ -195,8 +198,8 @@ new_sqlite_classes = ["NostrRelayDO"]
 
 | Bucket | Worker(s) | Content |
 |--------|-----------|---------|
-| `dreamlab-pods` | auth-worker, pod-worker | User pod files (profiles, media, data) |
-| `dreamlab-vectors` | search-worker | .rvf binary vector stores |
+| `dreamlab-pods-v2` | auth-worker, pod-worker | User pod files (profiles, media, data) |
+| `dreamlab-vectors-v2` | search-worker | .rvf binary vector stores |
 
 ### Durable Objects
 
@@ -213,22 +216,25 @@ Non-secret configuration (`RP_ID`, `RP_NAME`, `EXPECTED_ORIGIN`, `POD_BASE_URL`,
 plaintext `[vars]` in `forum-config/deploy/*.wrangler.toml` — do NOT push those
 as secrets. Only true secret material is set via `wrangler secret put`:
 
-```bash
-# auth-worker — the only worker with required CF secrets
-echo "<admin-pubkey[,admin-pubkey...]>" | wrangler secret put ADMIN_PUBKEYS --name dreamlab-auth-api
+> **Never overwrite `PRF_SERVER_SECRET` on the live auth Worker.** Every member's
+> passkey login is derived from it, so a new value breaks every existing passkey.
+> Check first with `wrangler secret list --name dreamlab-auth-api-v2`. Generate a
+> value only for a new deployment that has none.
 
-# REQUIRED — operator-generated, never committed. The auth-worker mixes this
-# server-held secret into the WebAuthn PRF → HKDF derivation. If it is unset,
-# register/login return HTTP 500 at request time. Generate a fresh 32-byte
-# value and set it before the first deploy:
-openssl rand -hex 32 | wrangler secret put PRF_SERVER_SECRET --name dreamlab-auth-api
-```
+| Worker | Secret | Set with |
+|--------|--------|----------|
+| `dreamlab-auth-api-v2` | `ADMIN_PUBKEYS` | `set-worker-secrets.yml`, which refuses a value that differs from `dreamlab.toml` |
+| `dreamlab-auth-api-v2` | `PRF_SERVER_SECRET` | `set-worker-secrets.yml`, which writes it only when the Worker has none |
+| `dreamlab-auth-api-v2`, `dreamlab-nostr-relay-v2` | `TYPESAFE_API_KEY` | `set-worker-secrets.yml` |
+| `dreamlab-nostr-relay-v2` | `VAPID_PRIVATE_KEY` | `set-relay-vapid-secret.yml` |
+| `dreamlab-pod-api-v2` | `MEDIA_TICKET_KEY` | `set-pod-media-ticket-secret.yml`; without it, zone videos do not play |
 
-The `workers-deploy.yml` pipeline blocks the auth-worker deploy if
-`PRF_SERVER_SECRET` or `ADMIN_PUBKEYS` is absent.
-The relay-worker takes no `ADMIN_PUBKEYS` secret — its admin authority is the
-D1 `whitelist.is_admin` column. The search-worker's `ADMIN_PUBKEYS` is a
-plaintext `[vars]` value in `search-worker.wrangler.toml`.
+These workflows run on manual dispatch and read the matching GitHub secrets.
+`workers-deploy.yml` blocks the auth deploy if any of its three secrets is absent,
+and the relay deploy if either of its two is absent.
+The relay takes `ADMIN_PUBKEYS` as a plaintext `[vars]` value. It treats a key as
+admin if it is in that list or has `is_admin = 1` in the relay D1 `whitelist` table.
+The pod and search manifests also carry `ADMIN_PUBKEYS` in `[vars]`.
 `NATIVE_POD_ADMIN_KEY` / `NATIVE_POD_URL` are retired with the native pod tier
 (kit 1.0.0-beta.21, ADR-2045); delete them from the auth worker if still set
 (`wrangler secret delete NATIVE_POD_ADMIN_KEY --name dreamlab-auth-api-v2`).
@@ -237,15 +243,14 @@ plaintext `[vars]` value in `search-worker.wrangler.toml`.
 
 ## Operator-Provided Values
 
-These values are **operator data**. They are deliberately NOT committed to this
-repo and NOT generated by the deploy pipeline — the pipeline only *validates*
-that they are present, and fails fast if they are missing or still hold a
-`REPLACE_WITH_*` placeholder.
+These values are **operator data**. The deploy pipeline does not generate them. It
+only *validates* that they are present, and fails fast if they are missing or still
+hold a placeholder. Secret values are never committed; resource ids are.
 
 | Value | Where | How to provision | Failure if missing |
 |-------|-------|------------------|--------------------|
-| `ADMIN_KV` namespace id | `forum-config/deploy/auth-worker.wrangler.toml` (`ADMIN_KV`), `pod-worker.wrangler.toml` (`ADMIN_KV_RO`) — shipped as `REPLACE_WITH_NEW_ADMIN_KV_ID` | `wrangler kv:namespace create dreamlab-admin-kv`, paste the returned id (the `workers-deploy.yml` pipeline also auto-provisions and substitutes it). | Admin-flag writes/reads 500 at request time. |
-| `PRF_SERVER_SECRET` | auth-worker secret | `openssl rand -hex 32 \| wrangler secret put PRF_SERVER_SECRET --name dreamlab-auth-api` | WebAuthn register/login 500 at request time. |
+| `ADMIN_KV` namespace id | `forum-config/deploy/auth-worker.wrangler.toml` (`ADMIN_KV`), `pod-worker.wrangler.toml` (`ADMIN_KV_RO`) | Already set to a real id. A new deployment creates its own namespace and pastes the id in both files; no workflow provisions it. | Admin-flag writes/reads 500 at request time. |
+| `PRF_SERVER_SECRET` | auth-worker secret | Already required for every deploy. Do not regenerate it (see [Secrets Management](#secrets-management)). | WebAuthn register/login 500 at request time. |
 
 **Fail-fast enforcement (R-09).** Two checks now surface these as *deploy-time*
 errors instead of request-time 500s:
@@ -256,8 +261,10 @@ errors instead of request-time 500s:
    manifests.
 2. The `workers-deploy.yml` "Validate required auth-worker secrets are set"
    step runs `wrangler secret list` before `wrangler deploy` and blocks the
-   deploy if `PRF_SERVER_SECRET` or `ADMIN_PUBKEYS` is absent. Deploy pipelines
-   can also call `deploy_config::validate_required_secrets()` directly.
+   deploy if `PRF_SERVER_SECRET` or `ADMIN_PUBKEYS` is absent. Separate steps do the
+   same for `TYPESAFE_API_KEY` and for the relay's secrets. (No workflow can call
+   `deploy_config::validate_required_secrets()`: it needs the secret values, which
+   only the operator holds.)
 
 ---
 
@@ -274,8 +281,10 @@ These require operator access to live infrastructure or to secret material and
   `operator-jjohare` entry in `dreamlab.toml`, re-set `ADMIN_PUBKEYS` on the
   auth-worker and relay-worker, and update the relay D1 whitelist. (Agents must
   not touch `dreamlab.toml` or live secrets.)
-- **Provision the real `ADMIN_KV` namespace id** and **set `PRF_SERVER_SECRET`**
-  — see [Operator-Provided Values](#operator-provided-values) above.
+  *Note, 21 December 2026:* `operator-jjohare` is no longer a static admin; the only
+  static admin is the operator key minted for the v2 go-live. This repository does
+  not record whether the old key was rotated. It is still named as the authorising
+  operator for the agents and as a default Stratum delegate.
 
 ---
 
@@ -298,36 +307,38 @@ of the deploy. No wrangler binding, var or secret changed. See
 
 | Subdomain | Worker Name | Protocol |
 |-----------|------------|----------|
-| `api.dreamlab-ai.com` | `dreamlab-auth-api` | HTTPS |
-| `pods.dreamlab-ai.com` | `dreamlab-pod-api` | HTTPS |
-| `search.dreamlab-ai.com` | `dreamlab-search-api` | HTTPS |
-| `preview.dreamlab-ai.com` | `dreamlab-link-preview` | HTTPS |
-| `relay.dreamlab-ai.com` | `dreamlab-nostr-relay` | WSS |
+| `api.dreamlab-ai.com` | `dreamlab-auth-api-v2` | HTTPS |
+| `pods.dreamlab-ai.com` | `dreamlab-pod-api-v2` | HTTPS |
+| `search.dreamlab-ai.com` | `dreamlab-search-api-v2` | HTTPS |
+| `preview.dreamlab-ai.com` | `dreamlab-link-preview-v2` | HTTPS |
+| `relay.dreamlab-ai.com` | `dreamlab-nostr-relay-v2` | WSS |
 
 ---
 
 ## Cron Keep-Warm
 
-> **Not configured in this deployment.** The kit's default `wrangler.toml` files declare `*/5 * * * *` crons for the relay and search workers, but the DreamLab deploy replaces every `wrangler.toml` with `forum-config/deploy/*.wrangler.toml`, none of which declare `[triggers] crons`. No cron triggers are live; the table below describes the kit defaults only.
+The DreamLab manifests replace the kit's defaults. Whether a declared cron is live
+depends on the last deploy of that Worker.
 
-| Worker | Kit-default cron action |
-|--------|-------------|
-| relay-worker | `*/5 * * * *` (D1 ping / sweep) |
-| search-worker | `*/5 * * * *` (warm store from R2) |
+| Worker | Declared cron | Purpose |
+|--------|---------------|---------|
+| relay-worker | `*/5 * * * *` | Advisory moderation triage |
+| pod-worker | `17 * * * *` | Hourly sweep of expired videos |
+| search-worker | none | Not provisioned |
 
 ---
 
 ## WASM Size Limits
 
-Cloudflare paid plan allows 10 MB compressed WASM per Worker. Monitor binary sizes and apply `wasm-opt -Oz` if any Worker exceeds 5 MB.
+Cloudflare paid plan allows 10 MB compressed WASM per Worker. Monitor binary sizes and apply `wasm-opt -Oz` if any Worker exceeds 5 MB. `workers-deploy.yml` has no separate `wasm-opt` step.
 
-| Worker | Expected Size | Optimization |
-|--------|--------------|-------------|
-| auth-worker | ~2 MB | `wasm-opt -Oz` in CI |
-| pod-worker | ~1 MB | `wasm-opt -Oz` in CI |
-| preview-worker | ~1 MB | `wasm-opt -Oz` in CI |
-| relay-worker | ~2 MB | `wasm-opt -Oz` in CI |
-| search-worker | ~1 MB | `wasm-opt -Oz` in CI |
+| Worker | Expected Size |
+|--------|--------------|
+| auth-worker | ~2 MB |
+| pod-worker | ~1 MB |
+| preview-worker | ~1 MB |
+| relay-worker | ~2 MB |
+| search-worker | ~1 MB |
 
 ---
 
@@ -338,6 +349,8 @@ Cloudflare paid plan allows 10 MB compressed WASM per Worker. Monitor binary siz
 | `CLOUDFLARE_API_TOKEN` | Workers deploy (Scripts:Edit, D1:Edit, KV:Edit, R2:Edit) |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account identifier |
 
+The secret-writing workflows read more; see [Required Secrets](README.md#required-secrets).
+
 ---
 
 ## Related Documents
@@ -345,7 +358,7 @@ Cloudflare paid plan allows 10 MB compressed WASM per Worker. Monitor binary siz
 | Document | Description |
 |----------|-------------|
 | [Deployment Overview](README.md) | Architecture, CI/CD pipeline, environments, DNS |
-| [Native Pod Mesh](NATIVE_POD_MESH.md) | Native pod tier (git support): CF Tunnel, agentbox sidecar, wrangler secrets, build env |
+| [Native Pod Mesh](NATIVE_POD_MESH.md) | History only: the native pod tier was removed on 2026-12-09. Do not follow it |
 | [Auth API](../api/AUTH_API.md) | auth-worker endpoints and D1 schema |
 | [Pod API](../api/POD_API.md) | pod-worker endpoints and R2 layout |
 | [Nostr Relay](../api/NOSTR_RELAY.md) | relay-worker endpoints and DO config |

@@ -2,10 +2,11 @@
 
 The deployment opts in public search reranking, public-post moderation triage,
 and the rationale-check API. Changes take effect on the next Worker
-deployment; an Agentbox rebuild does not deploy Cloudflare Workers.
+deployment (`workers-deploy.yml`, manual dispatch).
 
 Search and relay use Typesafe Jev (`jev-latest`). Set the `TYPESAFE_API_KEY` GitHub repository secret
-and run `set-worker-secrets.yml` to provision it into the search, relay and auth Workers. The
+and run `set-worker-secrets.yml` to provision it into the relay and auth Workers. The search
+Worker is not provisioned, so search reranking is configured but not running. The
 deploy workflow checks the Worker secret names before deploying. Keys remain
 outside Wrangler plaintext variables. The relay's five-minute cron invokes the
 existing advisory sweep; it does not hide or moderate posts automatically.
@@ -17,7 +18,7 @@ default. To keep the rationale private, set `JEV_RATIONALE_CHECK_LOCAL_ONLY=1`;
 the route then refuses Typesafe and returns its existing unavailable result
 until an authenticated sovereign endpoint is configured (`JEV_ENDPOINT`,
 `JEV_MODEL`, the key name and `JEV_LOCAL=1`, only after verifying it runs local
-inference). Docker DNS and Agentbox loopback are unreachable from Cloudflare.
+inference). Container-internal names and loopback addresses are unreachable from Cloudflare.
 There is no forum-client button yet; clients can use the existing signed API
 route.
 
