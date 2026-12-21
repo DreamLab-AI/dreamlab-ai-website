@@ -27,7 +27,8 @@
 //      proves write, AUTH-gated read and decrypt end to end without touching the
 //      admin inbox or triggering an agent reply. Probes are excluded from counts.
 //   3. Inbox: REQ the monitor's wraps for the last 3 days (NIP-59 randomises wrap
-//      created_at up to 2 days back), verify seal signature + author binding,
+//      created_at up to 2 days back), verify the whole NIP-59 chain (wrap and seal
+//      signatures, kind-14 rumor, author binding; scripts/lib/nip59-unwrap.mjs),
 //      dedupe by wrap id against the state file, and classify.
 //   4. Alert: only if there are new messages or a health failure, send ONE
 //      NIP-17 digest DM to the operator (read in Amethyst) over the cloud relay.
@@ -41,13 +42,13 @@
 //      in INBOX_WATCH_OPERATOR_ENV_FILES).
 import fs from "node:fs";
 import path from "node:path";
-import { finalizeEvent, generateSecretKey, getPublicKey, verifyEvent } from "nostr-tools/pure";
+import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure";
 import * as nip17 from "nostr-tools/nip17";
 import { disclosureProblem, ingressProblem, privilegeProblem } from "../lib/website-info.mjs";
 import { digestLines, deliveryOutcome, nextUntil, markDisplayedSeen } from "../lib/digest.mjs";
 import { tagEnquiries } from "../lib/enquiry-topic.mjs";
-import * as nip44 from "nostr-tools/nip44";
 import { requiredSettingOrExit } from "../lib/required-setting.mjs";
+import { unwrapVerified } from "../lib/nip59-unwrap.mjs";
 
 const DRY = process.argv.includes("--dry-run");
 const ALWAYS = process.argv.includes("--always");
@@ -196,17 +197,6 @@ async function fetchWraps(url, sk, pk, since) {
     try { conn.ws.close(); } catch { /* ignore */ }
   }
   return [...all.values()];
-}
-
-/** NIP-59 unwrap with the trust chain nostr-tools' own unwrap skips. */
-function unwrapVerified(wrap, sk) {
-  const seal = JSON.parse(nip44.decrypt(wrap.content, nip44.getConversationKey(sk, wrap.pubkey)));
-  if (seal.kind !== 13) throw new Error("not a seal");
-  if (!verifyEvent(seal)) throw new Error("bad seal signature");
-  const rumor = JSON.parse(nip44.decrypt(seal.content, nip44.getConversationKey(sk, seal.pubkey)));
-  if (rumor.pubkey !== seal.pubkey) throw new Error("rumor/seal author mismatch");
-  if (typeof rumor.content !== "string") throw new Error("rumor has no content");
-  return rumor;
 }
 
 /** Turn a rumor into { kind, source, name, email, excerpt } for the digest. */
