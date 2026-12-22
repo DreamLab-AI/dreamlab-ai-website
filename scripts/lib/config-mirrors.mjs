@@ -291,6 +291,14 @@ export function checkConfigMirrors(root) {
     }
   }
 
+  // 4c. The pod worker's copy of the gate. It is "false" while encrypted
+  //     attachments roll out and "true" after, so it need not equal the relay's.
+  const podGate = wrangler.pod?.doc.vars?.ENCRYPTION_ENABLED;
+  const podGateSite = `${WRANGLER.pod} [vars].ENCRYPTION_ENABLED`;
+  if (podGate !== undefined && podGate !== "true" && podGate !== "false") {
+    errors.push(`encryption-enabled: ${podGateSite} must be "true" or "false"`);
+  }
+
   // 5. Service endpoints - authored TOML vs the client build variables and the
   //    worker-side base URLs that must address the same deployment.
   compare("relay-url", "Nostr relay endpoint", [
@@ -318,7 +326,7 @@ export function checkConfigMirrors(root) {
 
   // 6. Completeness sweep: a governed key appearing in a wrangler [vars] block
   //    that no enumerated mirror covers is an unchecked mirror.
-  const covered = new Set();
+  const covered = new Set([podGateSite]);
   for (const m of mirrors) for (const s of m.sites) covered.add(s);
   for (const [name, entry] of Object.entries(wrangler)) {
     for (const key of Object.keys(entry.doc.vars ?? {})) {
