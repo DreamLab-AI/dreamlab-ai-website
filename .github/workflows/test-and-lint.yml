@@ -105,7 +105,7 @@ jobs:
       # ── Rust gates (forum-config overlay only) ──────────────────────────
       # The forum kit (nostr-rust-forum) is not vendored here. forum-config/
       # links its crates from crates.io at the exact versions pinned in
-      # forum-config/Cargo.toml (nostr-bbs-* =1.0.0-beta.23; the old 3.0.0-rc
+      # forum-config/Cargo.toml (nostr-bbs-* =1.0.0-beta.25; the old 3.0.0-rc
       # line is yanked), and the workflows check the kit out at KIT_REF for
       # the worker builds. The forum-config/ overlay is the only Rust code
       # in this repository.
