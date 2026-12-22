@@ -263,6 +263,22 @@ describe("the encryption gate cannot be switched on in one place only", () => {
     expectDrift(root, "encryption-enabled");
   });
 
+  // The pod worker's copy lags on purpose while encrypted attachments roll out,
+  // so it is held to a clear value, not to the relay's.
+  it.each([["true", true], ["false", true], ["on", false], ["", false]])(
+    "the pod worker's gate may be %j: %s",
+    (value, ok) => {
+      const root = makeFixtureRepo((r) => {
+        r.edit("forum-config/deploy/pod-worker.wrangler.toml", (t) =>
+          t.replace(/^ENCRYPTION_ENABLED = .*\n/m, "")
+            .replace(/^\[vars\]$/m, `[vars]\nENCRYPTION_ENABLED = "${value}"`),
+        );
+      });
+      if (ok) expect(checkConfigMirrors(root).errors).toEqual([]);
+      else expectDrift(root, "pod-worker.wrangler.toml [vars].ENCRYPTION_ENABLED");
+    },
+  );
+
   it("catches a zone's agent_keys drifting between TOML and relay", () => {
     const root = makeFixtureRepo((r) => {
       r.replaceOnce("forum-config/dreamlab.toml", "agent_keys        = true", "agent_keys        = false");
