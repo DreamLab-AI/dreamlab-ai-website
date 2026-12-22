@@ -1,0 +1,50 @@
+# Weekly run of the audit phase of the SEO watch (scripts/seo-watch, ADR-2010)
+# against the public site. Read-only: it fetches public pages and reports. The
+# advise and propose phases, which call a model and open pull requests, are not
+# run here. Browser checks (hydration, Lighthouse) are skipped: no browser sidecar.
+name: SEO watch
+
+on:
+  schedule:
+    - cron: '20 6 * * 1' # Mondays, 06:20 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Audit the public site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.repository == 'DreamLab-AI/dreamlab-ai-website'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      # `audit` always exits 0 and prints its findings as JSON, so the verdict is
+      # taken here: any high or medium finding fails the run.
+      - name: Run the audit
+        env:
+          SEO_WATCH_STATE_DIR: ${{ runner.temp }}/seo-watch
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/seo-audit.json"
+          node scripts/seo-watch/run.mjs audit --no-browser > "$out"
+          jq -r '"## SEO watch \(.date)", "",
+            "\(.roster | length) pages: \(.counts.high) high, \(.counts.medium) medium, \(.counts.low) low", "",
+            (.findings[] | "- **\(.severity)** `\(.check)` \(.page): \(.detail)")' "$out" | tee -a "$GITHUB_STEP_SUMMARY"
+          failing=$(jq '.counts.high + .counts.medium' "$out")
+          if [ "$failing" -ne 0 ]; then
+            echo "::error::SEO watch: $failing high or medium finding(s); see the job summary."
+            exit 1
+          fi

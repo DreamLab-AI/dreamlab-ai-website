@@ -27,6 +27,9 @@ repo: dreamlab-ai-website
 > hand from a checkout, set that variable to a directory outside the repository and
 > run `node scripts/seo-watch/run.mjs audit`. See
 > [Operator-host jobs](../deployment/README.md#operator-host-jobs).
+>
+> Since 22 December 2026 the `SEO watch` workflow runs the audit phase weekly, without
+> the browser checks. It does not advise or propose, so it does not replace the nightly job.
 
 ## External review qualification — 2026-11-02
 

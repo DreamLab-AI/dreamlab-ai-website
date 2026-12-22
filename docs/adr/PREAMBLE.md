@@ -18,5 +18,5 @@ corpus 013–044, frozen precisely because it drifted from the code).
 **Making a decision:** copy [`TEMPLATE.md`](TEMPLATE.md) to `ADR-NNNN-slug.md`
 (next free number), fill the three-axis status honestly, update the affected
 governing document **in the same change**, and regenerate this index
-(`node scripts/adr-index-gen.cjs docs/adr`; it exits 1 on invalid frontmatter. No
-workflow runs it, so run it yourself).
+(`bash scripts/adr-ledger.sh write`). The `Decision record index` workflow fails
+when the index and the records disagree or a record's frontmatter is invalid.

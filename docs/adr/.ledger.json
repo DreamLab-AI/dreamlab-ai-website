@@ -1,0 +1,5 @@
+{
+  "repo": "dreamlab-ai-website",
+  "exclude": ["external-review-2026-11-02.md"],
+  "regenerate": "bash scripts/adr-ledger.sh write"
+}
