@@ -69,8 +69,8 @@ Check [platform.openai.com/docs/models](https://platform.openai.com/docs/models)
 ### Google (Gemini Models)
 
 **Consoles & Dashboards:**
-- 🏠 [Google AI Studio](https://aistudio.google.dev) — API keys, playground, docs
-- 🔑 [API Keys](https://aistudio.google.dev/apikey) — Create and manage keys
+- 🏠 [Google AI Studio](https://aistudio.google.com) — API keys, playground, docs
+- 🔑 [API Keys](https://aistudio.google.com/apikey) — Create and manage keys
 - 📊 [Google Cloud Console](https://console.cloud.google.com) — Billing (if using paid tier)
 
 **Documentation:**
@@ -82,7 +82,7 @@ Check [platform.openai.com/docs/models](https://platform.openai.com/docs/models)
 **Tools:**
 - 🧰 [Google Generative AI SDK (Python)](https://github.com/google-gemini/generative-ai-python) — Official Python library
 - 🧰 [Google Generative AI SDK (JavaScript)](https://github.com/google-gemini/generative-ai-js) — Official JS library
-- 🎮 [AI Studio Playground](https://aistudio.google.dev) — Test in browser with free tier
+- 🎮 [AI Studio Playground](https://aistudio.google.com) — Test in browser with free tier
 
 **Current Models (mid-2026):**
 
@@ -91,7 +91,7 @@ Check [platform.openai.com/docs/models](https://platform.openai.com/docs/models)
 | Gemini 2.5 Pro | `gemini-2.5-pro` | 2M | Massive context, code analysis |
 | Gemini 2.5 Flash | `gemini-2.5-flash` | 1M | Fast, cheap, generous free tier |
 
-Check [aistudio.google.dev](https://aistudio.google.dev) for current free-tier limits and pricing.
+Check [aistudio.google.com](https://aistudio.google.com) for current free-tier limits and pricing.
 
 ### Groq (Open-Source Models, Free Tier)
 

@@ -99,7 +99,7 @@ You can install the PromptCode extension from the Visual Studio Code marketplace
 
 ### Further Reading
 *   For Claude Code documentation, visit [docs.anthropic.com](https://docs.anthropic.com/en/docs/claude-code).
-*   For model capabilities, check [console.anthropic.com](https://console.anthropic.com/) and [aistudio.google.dev](https://aistudio.google.dev/).
+*   For model capabilities, check [console.anthropic.com](https://console.anthropic.com/) and [aistudio.google.com](https://aistudio.google.com/).
 
 ---
 

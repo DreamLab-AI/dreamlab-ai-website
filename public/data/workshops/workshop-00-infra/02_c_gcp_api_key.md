@@ -13,7 +13,7 @@ In 2026, you have several excellent options for AI coding assistance:
 | Provider | Free Tier | Best For | Where to Sign Up |
 |----------|-----------|----------|------------------|
 | **Anthropic (Claude)** | Claude.ai free tier; API credits for new users | Complex reasoning, long contexts, coding agents | [console.anthropic.com](https://console.anthropic.com/) |
-| **Google (Gemini)** | Generous free tier | Multimodal tasks, cost-effective | [aistudio.google.dev](https://aistudio.google.dev/) |
+| **Google (Gemini)** | Generous free tier | Multimodal tasks, cost-effective | [aistudio.google.com](https://aistudio.google.com/) |
 | **OpenAI** | Free credits for new users | General purpose, widely supported | [platform.openai.com](https://platform.openai.com/) |
 | **GitHub Copilot** | Free for students/educators and OSS maintainers | Native VS Code integration | [github.com/features/copilot](https://github.com/features/copilot) |
 
@@ -90,7 +90,7 @@ If you want to use the Claude API directly in your own scripts, or configure thi
 ### Steps to Get Your Gemini API Key
 
 1. **Visit Google AI Studio:**
-   - Go to [https://aistudio.google.dev/](https://aistudio.google.dev/)
+   - Go to [https://aistudio.google.com/](https://aistudio.google.com/)
    - Click "Get API key"
 
 2. **Sign in with Google Account:**

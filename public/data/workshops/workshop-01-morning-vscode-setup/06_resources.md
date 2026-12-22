@@ -22,10 +22,10 @@ This comprehensive resource collection supports your ongoing journey from AI con
 ### AI Integration
 
 **Continue (Free AI)**
-- 📖 [Continue Documentation](https://continue.dev/docs)
+- 📖 [Continue Documentation](https://docs.continue.dev/)
 - 💬 [Continue Discord Community](https://discord.gg/vapESyrFmJ)
 - 🎥 [Continue Setup Tutorial](https://continue.dev/docs/quickstart)
-- 📝 [Model Provider Comparison](https://continue.dev/docs/models)
+- 📝 [Model Provider Comparison](https://docs.continue.dev/customize/models)
 
 **GitHub Copilot**
 - 📖 [Copilot Documentation](https://docs.github.com/en/copilot)

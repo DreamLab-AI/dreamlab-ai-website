@@ -112,7 +112,7 @@ This workshop requires accounts with AI providers. Here is what to expect:
 - API key format: `sk-proj-...`
 
 **3. Google AI Studio (Gemini models)**
-- URL: https://aistudio.google.dev
+- URL: https://aistudio.google.com
 - Requires: Google account
 - Billing: **Free tier** — no credit card needed to start
 - Models available: Gemini 2.5 Pro, Gemini 2.5 Flash

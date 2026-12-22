@@ -242,7 +242,7 @@ Check [console.anthropic.com](https://console.anthropic.com) for current pricing
 #### Setup Steps
 
 **A. Get Free API Key**
-1. Visit: https://aistudio.google.dev/apikey
+1. Visit: https://aistudio.google.com/apikey
 2. Sign in with Google account
 3. Click "Create API Key"
 4. Select "Create API key in new project"
@@ -250,7 +250,7 @@ Check [console.anthropic.com](https://console.anthropic.com) for current pricing
 
 **B. Free Tier Limits**
 
-Google offers a generous free tier — check [aistudio.google.dev](https://aistudio.google.dev) for current limits (typically 15+ RPM, 1.5M+ tokens/day).
+Google offers a generous free tier — check [aistudio.google.com](https://aistudio.google.com) for current limits (typically 15+ RPM, 1.5M+ tokens/day).
 
 💡 **Tip**: Gemini's free tier is VERY generous. Perfect for experimentation!
 
@@ -267,7 +267,7 @@ Google offers a generous free tier — check [aistudio.google.dev](https://aistu
 | 2.5 Flash | 1M | Fastest, cheapest |
 | 2.5 Pro | **2M** | Entire codebases! |
 
-Check [aistudio.google.dev](https://aistudio.google.dev) for current pricing.
+Check [aistudio.google.com](https://aistudio.google.com) for current pricing.
 
 🎯 **Use case**: Gemini 2.5 Pro can analyse your ENTIRE project in one prompt!
 
