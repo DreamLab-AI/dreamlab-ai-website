@@ -199,11 +199,7 @@ jobs:
       - name: Install wrangler ${{ env.WRANGLER_VERSION }}
         run: npm install -g wrangler@${{ env.WRANGLER_VERSION }}
 
-      # Fail fast (deploy time, not request time) when an operator-provided
-      # server secret is missing on the auth-worker. The kit auth-worker derives
-      # the WebAuthn PRF salt from PRF_SERVER_SECRET; absent, register/login 500
-      # on the first request. R-09: surface this as a deploy blocker instead.
-      # Secrets are operator data — this only checks presence, never sets values.
+      # Presence of the TypeSafe System One key by name; never reads its value.
       - name: Validate public System One credential
         if: matrix.config == 'auth-worker'
         working-directory: kit/crates/${{ matrix.kit_crate }}
@@ -218,6 +214,11 @@ jobs:
             exit 1
           fi
 
+      # Fail fast (deploy time, not request time) when an operator-provided
+      # server secret is missing on the auth-worker. The kit auth-worker derives
+      # the WebAuthn PRF salt from PRF_SERVER_SECRET; absent, register/login 500
+      # on the first request. R-09: surface this as a deploy blocker instead.
+      # Secrets are operator data — this only checks presence, never sets values.
       - name: Validate required auth-worker secrets are set
         if: matrix.config == 'auth-worker'
         working-directory: kit/crates/${{ matrix.kit_crate }}
