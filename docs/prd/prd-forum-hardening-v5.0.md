@@ -191,6 +191,6 @@ After:
 ## 9. Dependencies
 
 - Existing relay must accept NIP-01 OK responses (confirmed working)
-- Admin privkey: `a617d2109bdd3f1a607d5a837e885178f6367af296885d7f058c26b2bd03221a`
+- Admin pubkey (public; this line was mislabelled "privkey" until 22 December 2026): `a617d2109bdd3f1a607d5a837e885178f6367af296885d7f058c26b2bd03221a`
 - Trunk build: `trunk build --release --public-url /community/`
 - Deploy: GitHub Pages via `.github/workflows/deploy.yml`

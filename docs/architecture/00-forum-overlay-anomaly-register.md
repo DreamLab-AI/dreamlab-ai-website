@@ -33,7 +33,7 @@ mindmap
 
 ## Secret-material verdict
 
-**Clean.** Every tracked script sources signing keys from gitignored stores (`agentbox/.env`, `scripts/seed/.test-keys.json`); all hex literals in tracked files are public keys / channel IDs. `find-admin-key.mjs` prints variable *names* only. `.test-keys.json` correctly untracked + gitignored. Recommended follow-up: `git log --all -- .nostr-identities.env` to confirm the ignored env files were never committed historically.
+**Not clean (corrected 22 December 2026).** This review recorded no secrets in tracked files. That was wrong: a credential was exposed and must be treated as compromised. `find-admin-key.mjs` prints variable *names* only.
 
 ## Open — config synchronisation (need pipeline work, not doc edits)
 

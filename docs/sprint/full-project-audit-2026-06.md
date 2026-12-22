@@ -211,7 +211,7 @@ All three verified: `tsc` clean, 48 BBS tests green, production build green.
   dual-pin rule omits the 4th location (`rust-ci.yml`). **CLAUDE.md updated in this commit.**
 - **Positives:** least-privilege `permissions` everywhere; no `pull_request_target`; no
   `${{ github.event.* }}` in `run:`; secrets via `env:` (never logged/inlined); Trunk
-  SHA256-verified; **no hardcoded secrets** (all 64-hex literals are public keys); complete
+  SHA256-verified; secret scan recorded as clean (corrected 22 December 2026: a credential was exposed and must be treated as compromised); complete
   `.gitignore` coverage (`.env`, `.test-keys.json`, `.mcp.json`, `.claude/`, `.agentic-qe/`).
 
 ---

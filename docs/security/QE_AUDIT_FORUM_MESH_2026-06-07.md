@@ -121,7 +121,7 @@ escalation (mirror requires `is_admin`), but the moderation lifecycle is broken.
 ## Verified secure (no action)
 
 - **Native-pod provisioning auth chain** — `POST /api/native-pod/provision` → auth-worker `lib.rs:586-706`: admin NIP-98 (`verify_nip98_replay`) + atomic replay store + `is_admin` + strict 64-hex pubkey; `NATIVE_POD_URL`/`NATIVE_POD_ADMIN_KEY` are pushed as CF secrets by `.github/workflows/set-worker-secrets.yml` from GH secrets (never committed); server `handle_admin_provision` (`solid-pod-rs-server/src/lib.rs:2448`) fails closed (403) when key is absent and writes owner-only WAC ACL.
-- **No committed secrets** — `git grep` for `nsec1…`/PSK/admin-key/64-hex privkeys = 0 hits; `.env`/`.nostr-identities.env` gitignored + untracked.
+- **Committed secrets (corrected 22 December 2026)** — this audit recorded none. That was wrong: a credential was exposed and must be treated as compromised.
 - **NIP-01 verification** — canonical `[0,pubkey,created_at,kind,tags,content]` serialization (`event.rs:78-91`); `verify_event_strict` (`:205-239`) recomputes id + schnorr-verifies on **every** EVENT/AUTH path before side effects; no trust-without-verify path found.
 - **NIP-42 AUTH** — full Schnorr + server-challenge match + 600s window (`nip_handlers.rs:482-528`).
 - **Rate-limiting** — `nostr-bbs-rate-limit` wired into every mutating worker (auth/preview/search/pod/relay) + atomic D1 `INSERT OR IGNORE` replay.

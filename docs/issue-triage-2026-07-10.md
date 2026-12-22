@@ -119,6 +119,6 @@ Two confirmed security findings sit outside the GitHub issue tracker and are
   `docs/deployment/admin-key-split-runbook.md`. **No key is minted or deployed
   here** — it is a four-location atomic change that includes an auth-worker CF
   secret CI cannot reach, so it is staged for the operator.
-- **Credential rotation** — live Cloudflare API token, GitHub tokens and 8
-  secp256k1 keys (all git-ignored, none committed) flagged for rotation in
+- **Credential rotation** — Cloudflare, GitHub and Nostr credentials were exposed and
+  must be treated as compromised; flagged for rotation in
   `CLOSEOUT-SECURITY-AUDIT.md`.
