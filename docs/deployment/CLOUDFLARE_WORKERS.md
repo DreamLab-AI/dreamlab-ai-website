@@ -273,11 +273,8 @@ errors instead of request-time 500s:
 These require operator access to live infrastructure or to secret material and
 **must be performed by an operator**, not by any agent or CI job:
 
-- **Rotate the `operator-jjohare` admin keypair (R-01).** A previous revision of
-  the test fixtures embedded a private key that derived to the live admin pubkey
-  in `forum-config/dreamlab.toml`. The test fixtures have since been decoupled
-  to a throwaway keypair, but **the live key must still be rotated** because the
-  old key remains in git history. Generate a fresh admin keypair, update the
+- **Rotate the `operator-jjohare` admin keypair (R-01).** The private key was
+  exposed and must be treated as compromised. Generate a fresh admin keypair, update the
   `operator-jjohare` entry in `dreamlab.toml`, re-set `ADMIN_PUBKEYS` on the
   auth-worker and relay-worker, and update the relay D1 whitelist. (Agents must
   not touch `dreamlab.toml` or live secrets.)

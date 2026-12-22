@@ -73,7 +73,7 @@ knowledge-enrichment-agent).
 
 1. **Mint the key.** Generate a fresh Nostr keypair for the operator/admin
    identity (e.g. `nak key generate` or the forum client's key tools). Record the
-   nsec in the operator's secret store and in `.nostr-identities.env` (git-ignored)
+   nsec in the operator's secret store
    as `OPERATOR_ADMIN_PUBKEY` / `OPERATOR_ADMIN_NSEC`. This is the value that
    substitutes for `<64-hex minted by operator>` everywhere below.
 

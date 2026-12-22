@@ -7,8 +7,7 @@ const POD_API = 'https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev';
 const SEARCH_API = 'https://dreamlab-search-api-v2.solitary-paper-764d.workers.dev';
 const LINK_PREVIEW_API = 'https://dreamlab-link-preview-v2.solitary-paper-764d.workers.dev';
 // SECURITY: throwaway test-only secret key (hex), generated locally. MUST NEVER
-// reuse a live operator identity (e.g. operator-jjohare in dreamlab.toml). A
-// prior revision embedded the live admin private key here; do not reintroduce it.
+// reuse a live operator identity (e.g. operator-jjohare in dreamlab.toml).
 // (Named *_NSEC for historical reasons but holds a 64-char hex secret key.)
 const ADMIN_NSEC = '7ce4076eb09286c50075e2663bddac3eaadec6c539db9c84f7ea682977101caa';
 

@@ -29,7 +29,7 @@ import { PAGE_OG_CONFIGS } from "@/lib/og-meta";
  * from the Index outcome cards, so keep the id stable.
  */
 
-// The five substrates, each anchored to its public repository.
+// The six substrates, each anchored to its public repository.
 const substrates = [
   {
     id: "visionclaw",
@@ -61,17 +61,17 @@ const substrates = [
     repoLabel: "DreamLab-AI/loom",
   },
   {
-    id: "agentbox",
-    name: "Agentbox",
-    tagline: "Sovereign agent runtime",
+    id: "stratum",
+    name: "Stratum",
+    tagline: "Shared sovereign node",
     icon: Bot,
     iconBg: "bg-purple-500/10",
     iconColor: "text-purple-400",
     borderClass: "border-purple-500/30 hover:border-purple-500/50",
     description:
-      "Agents here bootstrap with their own secp256k1 keypairs and run a reproducible Nix runtime carrying 124 skills and 180+ tools; two of its Rust workspaces, prose-sanitiser and diagram-ir, are published on crates.io. Their working data lives in Solid pods they own, so when an agent leaves, its memory and identity leave with it.",
-    repo: "https://github.com/DreamLab-AI/agentbox",
-    repoLabel: "DreamLab-AI/agentbox",
+      "A shared Linux node, written in Rust, for private coding workspaces, personal data and scheduled jobs. Each member signs in with a Nostr key, keeps files in a Solid pod and grants applications access to selected folders; approved applications run as isolated jobs on a rootless daemon. It is alpha software.",
+    repo: "https://github.com/DreamLab-AI/stratum",
+    repoLabel: "DreamLab-AI/stratum",
   },
   {
     id: "solid-pod-rs",
@@ -163,9 +163,9 @@ const principles = [
     title: "Sovereign agent autonomy",
     body: (
       <>
-        Agents bootstrap with their own keypairs and a reproducible Nix
-        runtime: 124 skills, 180+ tools. Their data is owned in Solid pods,
-        not in a platform database. Agents take everything with them when
+        Agents act under their own keypairs, and approved applications run as
+        isolated jobs with access only to the folders a member has granted.
+        Data is owned in Solid pods, not in a platform database. Agents take everything with them when
         they leave.
       </>
     ),
@@ -313,7 +313,7 @@ const Ecosystem = () => {
               </ul>
             </div>
 
-            {/* Five substrates diagram */}
+            {/* Six substrates diagram */}
             <div className="lg:sticky lg:top-24">
               <div className="bg-background/60 backdrop-blur border border-cyan-500/20 rounded-2xl p-6 md:p-8 shadow-xl shadow-cyan-500/5">
                 <h3 className="text-sm font-semibold text-cyan-300 mb-8 text-center uppercase tracking-wider">
@@ -356,10 +356,10 @@ const Ecosystem = () => {
                   <text x="240" y="45" textAnchor="middle" fill="rgb(34,211,238)" fontWeight="800" fontSize="15" fontFamily="system-ui, sans-serif">VisionClaw</text>
                   <text x="240" y="68" textAnchor="middle" fill="rgb(120,200,220)" fontSize="12" fontFamily="system-ui, sans-serif">OWL 2 EL + GPU</text>
 
-                  {/* Agentbox (top-right) */}
+                  {/* Stratum (top-right) */}
                   <rect x="345" y="40" width="120" height="85" rx="14" fill="rgba(139,92,246,0.1)" stroke="rgb(139,92,246)" strokeWidth="2.5" />
-                  <text x="405" y="70" textAnchor="middle" fill="rgb(196,181,253)" fontWeight="800" fontSize="15" fontFamily="system-ui, sans-serif">Agentbox</text>
-                  <text x="405" y="93" textAnchor="middle" fill="rgb(170,150,200)" fontSize="12" fontFamily="system-ui, sans-serif">124 Skills</text>
+                  <text x="405" y="70" textAnchor="middle" fill="rgb(196,181,253)" fontWeight="800" fontSize="15" fontFamily="system-ui, sans-serif">Stratum</text>
+                  <text x="405" y="93" textAnchor="middle" fill="rgb(170,150,200)" fontSize="12" fontFamily="system-ui, sans-serif">Shared node</text>
 
                   {/* DreamLab Edge (bottom-right) */}
                   <rect x="345" y="375" width="120" height="85" rx="14" fill="rgba(245,158,11,0.1)" stroke="rgb(245,158,11)" strokeWidth="2.5" />
@@ -395,7 +395,7 @@ const Ecosystem = () => {
         </div>
       </section>
 
-      {/* The five substrates in detail */}
+      {/* The six substrates in detail */}
       <section className="py-12 md:py-16" aria-labelledby="substrates-heading">
         <div className="container max-w-6xl mx-auto px-5 md:px-4">
           <div className="text-center mb-10 md:mb-14">

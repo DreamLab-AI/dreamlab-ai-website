@@ -7,7 +7,7 @@
 - **Agent SDK Documentation**: https://docs.anthropic.com/en/docs/build-with-claude/agent-sdk
 - **Claude Code Documentation**: https://docs.anthropic.com/en/docs/claude-code
 - **Python SDK**: https://github.com/anthropics/anthropic-sdk-python
-- **TypeScript SDK**: https://github.com/anthropics/anthropic-sdk-node
+- **TypeScript SDK**: https://github.com/anthropics/anthropic-sdk-typescript
 - **Anthropic Cookbook**: https://github.com/anthropics/anthropic-cookbook
 
 ### Model Context Protocol (MCP)

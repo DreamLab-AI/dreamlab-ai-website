@@ -164,7 +164,7 @@ Pricing changes frequently. The table below gives a rough sense of relative cost
 | | Opus 4.8 | Check console | | 200K | Top-tier reasoning |
 | | Sonnet 4.6 | ~$3.00 | ~$15.00 | 200K | Best value premium |
 | | Haiku 4.5 | ~$0.25 | ~$1.25 | 200K | Speed champion |
-| **Google** | Gemini 2.5 Flash | Check [aistudio.google.dev](https://aistudio.google.dev) | | 1M | Massive context, cheap |
+| **Google** | Gemini 2.5 Flash | Check [aistudio.google.com](https://aistudio.google.com) | | 1M | Massive context, cheap |
 | | Gemini 2.5 Pro | Check console | | 2M | Entire codebases |
 | **Groq** | Llama 4 | Check [console.groq.com](https://console.groq.com) | | 128K | Fast & free tier |
 

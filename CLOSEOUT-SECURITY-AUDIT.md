@@ -4,7 +4,7 @@
 **Method:** Fable-orchestrated Opus mesh — 7 dimensions, analyze + adversarial-verify (0 refuted). Secret VALUES redacted in this file.  
 **Note:** dreamlab is the config + deploy layer for nostr-rust-forum (forum-config/ crate + CI that deploys the forum's Cloudflare Workers and sets their secrets).
 
-> ⚠️ **OPERATOR ACTION REQUIRED — rotate now (treated as exposed):** live Cloudflare API token + GitHub OAuth token (`.env`), a GitHub PAT that was inline in `.git/config` (scrubbed from the remote; still rotate), and 8 secp256k1 private keys incl. the moderation-bot **admin** key (`.nostr-identities.env`). All gitignored / not committed, but present on a shared container and read into an audit transcript. Rotate + move to a secret manager.
+> ⚠️ **OPERATOR ACTION REQUIRED — rotate now:** Cloudflare and GitHub tokens and a set of Nostr private keys, including an **admin** key, were exposed and must be treated as compromised. Rotate them and keep the replacements in a secret manager.
 
 
 ## P1
@@ -27,29 +27,29 @@
 - **Evidence:** .github/workflows/workers-deploy.yml:200-211 (grep -qxF name-only presence check), .github/workflows/set-worker-secrets.yml:23-47 (NATIVE_POD_URL/NATIVE_POD_ADMIN_KEY steps have no `if [ -z ]` guard, unlike lines 55-58 and 72-75), forum-config/src/deploy_config.rs:223-249 (valida
 - **Decision:** Add empty-value guards to the NATIVE_POD_URL and NATIVE_POD_ADMIN_KEY steps in set-worker-secrets.yml (mirror the PRF/ADMIN_PUBKEYS guards). In workers-deploy.yml, replace the name-only bash check with an actual call to forum-config's validate_required_secrets
 
-### (deploy-misconfig) Live fine-grained GitHub PAT with push access exposed in .git/config — *CONFIRMED*
+### (deploy-misconfig) GitHub access token with push access exposed — *CONFIRMED*
 - **Category:** secret-leak
-- **Detail:** The origin remote URL embeds a fine-grained GitHub personal access token (github_pat_11ANIC73I0G7HGbLkLovII_...) for DreamLab-AI/dreamlab-ai-website with both fetch and push configured. Push access to main is directly prod-affecting: deploy.yml and workers-deploy.yml trigger on push to main and deploy the site + forum workers, so this token is a supply-chain compromise vector. It resides in the lo
-- **Evidence:** git remote -v output: origin https://x-access-token:github_pat_11ANIC73I0G7HGbLkLovII_...@github.com/DreamLab-AI/dreamlab-ai-website.git (fetch/push) — stored in .git/config of /home/devuser/workspace/dreamlab-ai-website
-- **Decision:** Revoke and rotate this PAT immediately (it has push access). Reconfigure the remote to use a credential helper or SSH deploy key rather than an inline token in the remote URL, so credentials are not left in plaintext in .git/config.
+- **Detail:** A GitHub access token with push access to this repository was exposed and must be treated as compromised. Push access to main is directly prod-affecting: deploy.yml publishes the site on a push to main, so the token is a supply-chain compromise vector.
+- **Evidence:** Withheld: this register does not record where an exposed credential was found.
+- **Decision:** Revoke and rotate the token immediately. Use a credential helper or an SSH deploy key, never a token in a remote URL.
 
-### (nostr-auth-api) Live plaintext Cloudflare API token and GitHub token in working-tree .env — *CONFIRMED*
+### (nostr-auth-api) Cloudflare API token and GitHub token exposed — *CONFIRMED*
 - **Category:** secret-leak
-- **Detail:** .env contains CLOUDFLARE_API_TOKEN=[REDACTED] CLOUDFLARE_ACCOUNT_ID=[REDACTED-hex], and GITHUB_TOKEN=[REDACTED] in plaintext. These grant deploy/redeploy access to the Cloudflare Workers that host the consumed nostr-rust-forum, so exposure is prod-affecting. Verified NOT a repo leak: .env is gitignored (.gitignore:7) an
-- **Evidence:** /home/devuser/workspace/dreamlab-ai-website/.env:26-28 (CLOUDFLARE_API_TOKEN/ACCOUNT_ID), .env:33 (GITHUB_TOKEN gho_); confirmed untracked (git ls-files --error-unmatch .env fails) and absent from history (git log --all -S count 0)
-- **Decision:** Rotate both the Cloudflare API token and the GitHub token immediately (they are known-plaintext on a shared box). Remove the CLOUDFLARE_*/GITHUB_TOKEN lines from .env and source them from a secret manager / CI secrets only; keep only VITE_ client-public vars i
+- **Detail:** A Cloudflare API token and a GitHub token were exposed and must be treated as compromised. They grant deploy access to the Cloudflare Workers that host the consumed nostr-rust-forum, so exposure is prod-affecting.
+- **Evidence:** Withheld, as above.
+- **Decision:** Rotate both tokens immediately. Source them from a secret manager or CI secrets only; keep only client-public VITE_ values in local environment files.
 
-### (secrets-committed) Eight live Nostr secp256k1 private keys — including the moderation-bot ADMIN key — in working-tree .nostr-identities.env — *CONFIRMED*
+### (secrets-committed) Nostr private keys exposed, including the moderation-bot ADMIN key — *CONFIRMED*
 - **Category:** secret-leak
-- **Detail:** .nostr-identities.env holds plaintext nsec + 32-byte hex private keys for 8 of 11 ecosystem identities: welcome-bot, moderation-bot (Admin: yes), calendar-bot, search-indexer, marketplace-agent, knowledge-enrichment-agent, and test users alice/bob/carol. These are the LIVE forum identities — their pubkeys are committed in forum-config/dreamlab.toml and whitelisted in the relay D1, and dreamlab.tom
-- **Evidence:** .nostr-identities.env:42 (MODERATION_BOT_NSEC, '# Admin: yes' at line 39), plus WELCOME_BOT_NSEC (.nostr-identities.env:27), CALENDAR_BOT_NSEC (:47), SEARCH_INDEXER_NSEC (:55), MARKETPLACE_AGENT_NSEC (:63), KNOWLEDGE_ENRICHMENT_AGENT_NSEC (:71), TEST_TRAINER_ALICE_NSEC (:79) and 
-- **Decision:** Rotate the moderation-bot admin key (and ideally all bot keys) as part of closeout, updating dreamlab.toml admin.static_pubkeys, the relay D1 whitelist, and the VisionClaw/service configs. Store private keys only in a secret manager / hardware-backed store, ne
+- **Detail:** The private keys of several forum identities, including an admin identity, were exposed and must be treated as compromised.
+- **Evidence:** Withheld, as above.
+- **Decision:** Rotate the moderation-bot admin key (and ideally all bot keys) as part of closeout, updating dreamlab.toml admin.static_pubkeys, the relay D1 whitelist, and the VisionClaw/service configs. Store private keys only in a secret manager or hardware-backed store.
 
-### (secrets-committed) Live Cloudflare API token + GitHub OAuth token present in working-tree .env (gitignored, not committed) — *CONFIRMED*
+### (secrets-committed) Cloudflare API token and GitHub OAuth token exposed — *CONFIRMED*
 - **Category:** secret-leak
-- **Detail:** The on-disk .env contains real, live-format production credentials: CLOUDFLARE_API_TOKEN=[REDACTED] (Cloudflare account-scoped API token — the account ccdf454d... is confirmed real and used by the deploy/secrets workflows), CLOUDFLARE_ACCOUNT_ID=[REDACTED-hex], and GITHUB_TOKEN=[REDACTED] (a GitHub OAuth access token). T
-- **Evidence:** .env:27 (CLOUDFLARE_API_TOKEN=[REDACTED] .env:28 (CLOUDFLARE_ACCOUNT_ID), .env:33 (GITHUB_TOKEN=[REDACTED] Verified untracked: `git ls-files --error-unmatch .env` → pathspec did not match; `git check-ignore .env` → .
-- **Decision:** Rotate the Cloudflare API token and GitHub OAuth token now (treat as exposed since they sat in a shared-container working tree). Move all real secrets out of the repo-root .env into a secret manager or an untracked location outside the checkout; keep only .env
+- **Detail:** Duplicate of the token finding above, reached independently. The tokens were exposed and must be treated as compromised.
+- **Evidence:** Withheld, as above.
+- **Decision:** Rotate the Cloudflare API token and GitHub OAuth token now. Move all real secrets into a secret manager.
 
 ### (stubs-adrs-quality) ADMIN_KV read/write split broken: deploy pipeline provisions per-worker KV namespaces, so pod-worker reads a different (empty) namespace than auth-worker writes — *plausible*
 - **Category:** deploy-misconfig
@@ -113,7 +113,7 @@
 - **Detail:** scripts/seed-forum.mjs, scripts/seed-semantic.mjs and scripts/assign-cohorts.mjs import nostr-tools (getPublicKey/finalizeEvent), @noble/hashes and ws from the absolute path /home/devuser/workspace/project2/community-forum/node_modules/... — a different project's install tree that this repo's package-lock.json does not control or pin. These scripts then SIGN Nostr events and PUBLISH them to the pr
 - **Evidence:** scripts/seed-forum.mjs:12-15; scripts/seed-semantic.mjs:10-13; scripts/assign-cohorts.mjs:12-14 (import ... from '/home/devuser/workspace/project2/community-forum/node_modules/nostr-tools/lib/esm/pure.js' and .../@noble/hashes/... and .../ws/wrapper.mjs); each script targets RELA
 - **Decision:** Rewrite the imports to bare specifiers (import { getPublicKey } from 'nostr-tools/pure') so they resolve against this repo's pinned, audited node_modules. These are manual operator scripts (not in the build/deploy path), so severity is P2 not P0, but the signi
-- **Resolved 2026-10-07:** the three scripts were dead operator code and are deleted. The owner judges the embedded key unused or already replaced, so no rotation follows; the key remains in history from `c0bcece`. Live seeding uses `scripts/seed/`, which reads `ADMIN_PRIVKEY_HEX` from the environment.
+- **Resolved 2026-10-07:** the three scripts were dead operator code and are deleted. Live seeding uses `scripts/seed/`, which reads its signing key from the environment.
 
 ### (deps-supplychain) Prod forum (Workers + WASM client) is deployed from an unmerged PR-head commit, not a merged/tagged release — *CONFIRMED*
 - **Category:** deploy-misconfig
@@ -228,14 +228,14 @@
 
 ### (secrets-committed) dreamlab.toml grants the documented non-admin visionclaw-server key primary forum-admin rights — *ADJUSTED*
 - **Category:** deploy-misconfig
-- **Detail:** forum-config/dreamlab.toml admin.static_pubkeys lists [REDACTED-hex] as the FIRST/primary admin, annotated 'matches auth-worker ADMIN_PUBKEYS CF secret'. That pubkey is visionclaw-server, which .nostr-identities.env explicitly documents as 'Admin: no — publishes governance events only', with its private key held in a separate service (VisionClaw .e
-- **Evidence:** forum-config/dreamlab.toml:37 (static_pubkeys entry '11ed6422...' commented 'power-user — primary admin'); contradicted by .nostr-identities.env visionclaw-server block ('Admin: no | Trust: 3', 'NOT admin — publishes governance events only', pubkey VISIONCLAW_SERVER_PUBKEY=[REDACTED]
+- **Detail:** forum-config/dreamlab.toml admin.static_pubkeys lists [REDACTED-hex] as the FIRST/primary admin, annotated 'matches auth-worker ADMIN_PUBKEYS CF secret'. That pubkey is visionclaw-server, which the identity roster documents as 'Admin: no — publishes governance events only', and whose key is held by a separate service.
+- **Evidence:** forum-config/dreamlab.toml:37 (static_pubkeys entry '11ed6422...' commented 'power-user — primary admin'); contradicted by the identity roster ('Admin: no | Trust: 3', 'NOT admin — publishes governance events only').
 - **Decision:** Reconcile the admin roster: either intentionally document visionclaw-server as an admin (and treat its service key as an admin credential with matching protection/rotation) or remove it from admin.static_pubkeys and rely on operator-jjohare + moderation-bot. E
 
-### (secrets-committed) Cloudflare account ID (git history) and D1 database ID (tracked migration comment) disclosed — *CONFIRMED*
+### (secrets-committed) Cloudflare account ID and D1 database ID (tracked migration comment) disclosed — *CONFIRMED*
 - **Category:** gap
-- **Detail:** Two Cloudflare identifiers are disclosed. (1) The account ID [REDACTED-hex] was committed in a wrangler.toml in history (commits 93b8c16, 30ade88) though it is absent from tracked files at HEAD. (2) The D1 database ID e3981999-e8f0-4c07-9e4b-2e50859b8524 is in a tracked comment in the init migration. These are resource identifiers, not credentials — they are not exploitable witho
-- **Evidence:** forum-config/deploy/migrations/001_init.sql:6 ('Database ID: e3981999-e8f0-4c07-9e4b-2e50859b8524'); `git log --all -S [REDACTED-hex]` → 93b8c16, 30ade88 (wrangler.toml); not present in HEAD tracked files.
+- **Detail:** Two Cloudflare identifiers, an account ID and a D1 database ID, are disclosed. These are resource identifiers, not credentials: they are not exploitable without a paired API token.
+- **Evidence:** forum-config/deploy/migrations/001_init.sql:6 (the database ID).
 - **Decision:** Accept the account/database IDs as non-secret identifiers, but ensure the paired API token (Finding 1) is rotated so the IDs remain inert. No history rewrite needed.
 
 ### (secrets-committed) Binary .claude/memory.db was committed to git history (now removed, but empty) — *CONFIRMED*
@@ -284,7 +284,7 @@
 ## Verifier-surfaced misses
 
 - [secrets-committed] Unauthenticated NIP-07 pubkey used as an identity/authorization claim (AIChatFab.tsx:60-70, 144). requestNostrAuth calls window.nostr.getPublicKey() with NO signature challenge — NIP-07 getPublicKey does not prove key ow
-- [secrets-committed] Minor accuracy defect in Finding 2: the identities file holds NINE private nsec/hex keys, not the stated eight (operator-jjohare and visionclaw-server are the two placeholder entries). Does not change severity but the ro
+- [secrets-committed] Minor accuracy defect in Finding 2: nine private keys were exposed, not the stated eight. Does not change severity.
 - [ci-deploy-secrets] Root-cause behind #8 the analyst missed: NATIVE_POD_URL is defined as BOTH a plaintext [vars] value (forum-config/deploy/auth-worker.wrangler.toml:82) AND handled as a CF secret (set-worker-secrets.yml:23-34 writes `secr
 - [ci-deploy-secrets] Compounds #1: the workers-deploy.yml 'Validate required auth-worker secrets' gate (L191-219) checks NATIVE_POD_ADMIN_KEY/PRF_SERVER_SECRET/ADMIN_PUBKEYS by NAME only (`grep -qxF` against `wrangler secret list`), so an em
 - [ci-deploy-secrets] Verified-clean (not a leak, worth stating): ADMIN_PUBKEYS committed in cleartext in relay-worker.wrangler.toml:29 and search-worker.wrangler.toml:38 are 64-hex x-only nostr PUBLIC keys — public by design, correctly not t
@@ -297,9 +297,9 @@
 - [frontend-xss] Non-material note: the Mermaid DOMPurify config (WorkshopPage.tsx:200-204) re-adds ADD_TAGS:['use'] and ADD_ATTR:['xlink:href']. <use xlink:href> can be an SVG-reference vector, but DOMPurify still sanitizes the href pro
 - [nostr-auth-api] No NEW material vulnerability found; the analyst's dimension is well-covered. Surfaces I independently cleared: (a) ruvector.db — the task's 'committed 1.5MB ruvector.db' premise is FALSE; it is gitignored (.gitignore:87
 - [nostr-auth-api] Severity-calibration note the analyst omitted and should be recorded: Finding 1's fetch is dead code because VITE_AI_CHAT_URL is unset in both .env and .env.example — the AI chat currently only returns a canned 'not conn
-- [deps-supplychain] [P1 — MATERIAL, in-scope secret leak] Hardcoded, git-committed Nostr private key. scripts/seed-forum.mjs:20, scripts/seed-semantic.mjs:17 and scripts/assign-cohorts.mjs:18 all contain `const ADMIN_PRIVKEY_HEX = [REDACTED]
-  - Resolved 2026-10-07: scripts deleted as dead code; owner judges the key unused or replaced (see the consumption-boundary entry above).
-- [deps-supplychain] [Note, not a new finding] scripts/seed/.test-keys.json contains three privkey/pubkey pairs (family-dave/friends-carol/business-bob) but is UNTRACKED (git ls-files --error-unmatch fails) — confirmed NOT committed, so thos
+- [deps-supplychain] [P1 — MATERIAL, in-scope secret leak] A Nostr private key was exposed and must be treated as compromised.
+  - Resolved 2026-10-07: the affected scripts are deleted as dead code; the owner judges the key unused or already replaced.
+- [deps-supplychain] [Note, not a new finding] Local test key pairs exist outside version control; they are not committed.
 - [stubs-adrs-quality] Secret-leak surfaces flagged in the task are all clean (strengthens the 'no committed secrets' claim): .env.example is the only tracked env file and holds placeholders + explicit 'never commit real credentials' notes; ru
 - [stubs-adrs-quality] Minor ADR-vs-code drift the analyst did not call out explicitly (subsumed by F2): ADR-037 O2 (line 24) still describes search-worker.wrangler.toml ADMIN_PUBKEYS as 'a 2-key plaintext [vars] value', but search-worker:38 n
 - [stubs-adrs-quality] Out-of-dimension (frontend-security, flag for that lane): AIChatFab.tsx requestNostrAuth (src/components/AIChatFab.tsx:60-64) only calls window.nostr.getPublicKey() with no signed NIP-98/challenge — a bare pubkey is an i

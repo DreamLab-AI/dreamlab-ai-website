@@ -1,0 +1,39 @@
+# Fails when the decision-record index (docs/adr/README.md) and the records in
+# docs/adr disagree, or when a record's front matter is invalid.
+name: Decision record index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/adr/**'
+      - 'scripts/adr-ledger.sh'
+      - '.github/workflows/adr-index.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/adr/**'
+      - 'scripts/adr-ledger.sh'
+      - '.github/workflows/adr-index.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  adr-index:
+    name: Index matches the records
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.repository == 'DreamLab-AI/dreamlab-ai-website'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # Full history: a record that lists verified_paths is compared with its verified_commit.
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '20'
+      # The script fetches the checker by commit and verifies its SHA-256 before running it.
+      - name: Check the index against the records
+        run: bash scripts/adr-ledger.sh check

@@ -10,7 +10,7 @@
 - **Tool Use Guide**: https://docs.anthropic.com/en/docs/build-with-claude/tool-use
 - **Prompt Caching**: https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching
 - **Python SDK**: https://github.com/anthropics/anthropic-sdk-python
-- **TypeScript SDK**: https://github.com/anthropics/anthropic-sdk-node
+- **TypeScript SDK**: https://github.com/anthropics/anthropic-sdk-typescript
 
 ### Model Context Protocol (MCP)
 - **MCP Specification**: https://modelcontextprotocol.io/

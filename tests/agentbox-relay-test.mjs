@@ -23,8 +23,7 @@ const FORUM_RELAY = RELAY_URL;
 const AGENTBOX_RELAY = 'ws://127.0.0.1:7777';
 
 // SECURITY: throwaway test-only keypair, generated locally. MUST NEVER reuse a
-// live operator identity (e.g. operator-jjohare in dreamlab.toml). A prior
-// revision embedded the live admin private key here; do not reintroduce it.
+// live operator identity (e.g. operator-jjohare in dreamlab.toml).
 const ADMIN_SK_HEX = '7ce4076eb09286c50075e2663bddac3eaadec6c539db9c84f7ea682977101caa';
 const ADMIN_SK = hexToBytes(ADMIN_SK_HEX);
 const ADMIN_PK = getPublicKey(ADMIN_SK);

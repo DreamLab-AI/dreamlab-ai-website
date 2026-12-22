@@ -862,7 +862,7 @@ Master AI integration! Next:
 
 - [GitHub Copilot Docs](https://docs.github.com/en/copilot)
 - [Claude Code Documentation](https://docs.anthropic.com/en/docs/claude-code)
-- [Continue.dev Documentation](https://continue.dev/docs)
+- [Continue.dev Documentation](https://docs.continue.dev/)
 - [Ollama Models](https://ollama.com/library)
 - [Aider Documentation](https://aider.chat/)
 - [Cursor AI](https://cursor.com)

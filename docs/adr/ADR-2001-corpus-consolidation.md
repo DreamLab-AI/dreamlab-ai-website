@@ -16,9 +16,10 @@ repo: dreamlab-ai-website
 # ADR-2001 — Consolidate the ADR corpus into living ground-truth docs
 
 > **Note, 2026-12-21.** The decision stands. Two statements below are out of date.
-> The ledger now has twelve records, not eight. The index check
-> (`node scripts/adr-index-gen.cjs docs/adr --check`) is run by hand: no workflow
-> runs it, so an invalid header is not caught by CI. The kit pin and workflow line
+> The ledger now has twelve records, not eight. Since
+> 22 December 2026 the index is generated and checked by `scripts/adr-ledger.sh`,
+> which replaced the `scripts/adr-index-gen.cjs` named below, and the
+> `Decision record index` workflow runs the check. The kit pin and workflow line
 > references in `BASELINE-architecture.md` had drifted and were corrected today
 > against `828d66ef`.
 
