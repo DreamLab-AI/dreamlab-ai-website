@@ -18,9 +18,10 @@ path = "src/lib.rs"
 # roster tab wired to the nine /api/governance/* endpoints, F1 member read-only view, COM-16/COM-17 decision
 # integrity + graduated escalation, REC-6 escalation-default projection. Consumed by this deployment as a thin
 # overlay (D1/D2, ADR-040). Cutover provenance is recorded in docs/architecture/kit-compatibility-record.md.
-# All four library crates are pinned at 1.0.0-beta.23 (see the CRATES.IO note below);
+# All four library crates are pinned at 1.0.0-beta.25 (see the CRATES.IO note below);
 # a client-only KIT_REF bump does not move these versions, a library change does (the
-# kit's v1.0.0-beta.23 release, 8cd5701, adds [stratum] mesh_nodes & default_delegated_pubkeys + ADR-2046;
+# kit's v1.0.0-beta.25 release, 381b3a2, adds attachments and the panel-action and expiry rules;
+# 8cd5701 (beta.23) added [stratum] mesh_nodes & default_delegated_pubkeys + ADR-2046;
 # 3307b8d (beta.22) moved all four together (JSON-LD pod cards, stricter NIP-98 pubkey);
 # 8938595 (beta.21) replaced [native_pod] with [stratum], ADR-2045; d423833 did beta.20, 6064622 beta.19, aee1997 beta.16). Superseded pin history:
 # a149da4 (v1.0.0-beta.3, BBS control-plane + live Chat/Code + pod-url clarity);
@@ -49,10 +50,10 @@ path = "src/lib.rs"
 # .github/workflows/{deploy,workers-deploy,rust-ci}.yml still pins the SOURCE
 # CLONE the client/workers are Trunk/worker-built from; the CI pin-check keeps
 # this version in lockstep with CANONICAL_KIT_VERSION in the compatibility record.
-nostr-bbs-core = "=1.0.0-beta.23"
-nostr-bbs-config = "=1.0.0-beta.23"
-nostr-bbs-mesh = "=1.0.0-beta.23"
-nostr-bbs-rate-limit = "=1.0.0-beta.23"
+nostr-bbs-core = "=1.0.0-beta.25"
+nostr-bbs-config = "=1.0.0-beta.25"
+nostr-bbs-mesh = "=1.0.0-beta.25"
+nostr-bbs-rate-limit = "=1.0.0-beta.25"
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
