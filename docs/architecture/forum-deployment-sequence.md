@@ -108,9 +108,9 @@ sequenceDiagram
     GH->>GHP: peaceiris/actions-gh-pages@v3<br/>publish_dir=./dist, cname=dreamlab-ai.com, force_orphan=true<br/>deploy.yml:226-233
     Note right of GH: Secret used: GITHUB_TOKEN (contents: write permission)
 
-    alt secrets.DREAMLAB_UK_TOKEN is set
-        GH->>MIRROR: Mirror push to TheDreamLabUK/website<br/>cname=thedreamlab.uk, force_orphan=true<br/>deploy.yml:247-258
-        Note right of GH: Secret used: DREAMLAB_UK_TOKEN (personal token)<br/>continue-on-error: true — failure does not block primary deploy
+    alt secrets.DREAMLAB_UK_DEPLOY_KEY is set
+        GH->>MIRROR: Mirror push of the main site, without the forum, to TheDreamLabUK/website<br/>cname=thedreamlab.uk, force_orphan=true<br/>deploy.yml:247-258
+        Note right of GH: Secret used: DREAMLAB_UK_DEPLOY_KEY (deploy key of that repository)<br/>continue-on-error: true — failure does not block primary deploy
     end
 
     alt vars.CLOUDFLARE_PAGES_ENABLED == 'true'
@@ -306,10 +306,10 @@ sequenceDiagram
 **Description:** `rust-ci.yml` only triggers on `workflow_dispatch`. There is no automatic trigger on `push` or `pull_request`. Combined with Finding F-1 (float on `main`), this means the kit-level fmt/clippy/test gates never run automatically. The `test-and-lint.yml` reusable workflow gates `forum-config/` (the overlay crate only) automatically, but the kit worker crates themselves have no automated CI in this repo except at the point of `wrangler deploy`.
 **Classification:** CI gap / no automatic kit-level quality gate.
 
-### F-8 — CLOUDFLARE_PAGES_ENABLED and DREAMLAB_UK_TOKEN are undocumented optional deploy paths
+### F-8 — CLOUDFLARE_PAGES_ENABLED and DREAMLAB_UK_DEPLOY_KEY are undocumented optional deploy paths
 **Severity:** LOW
 **File:line:** `.github/workflows/deploy.yml:261`, `deploy.yml:238-258`
-**Description:** `deploy.yml` has two optional deploy targets: a mirror push to `TheDreamLabUK/website` (gated on `secrets.DREAMLAB_UK_TOKEN` being non-empty) and a Cloudflare Pages deploy (gated on `vars.CLOUDFLARE_PAGES_ENABLED == 'true'`). Neither variable appears in any documentation, `README.md`, or `.env.example`. The Cloudflare Pages target is configured with `--commit-dirty=true` which bypasses dirty-working-tree rejection. The CF Pages deploy would produce a second, potentially inconsistent copy of the site alongside GitHub Pages with no documented operator intent.
+**Description:** `deploy.yml` has two optional deploy targets: a mirror push to `TheDreamLabUK/website` (gated on `secrets.DREAMLAB_UK_DEPLOY_KEY` being non-empty; documented in `docs/deployment/README.md`) and a Cloudflare Pages deploy (gated on `vars.CLOUDFLARE_PAGES_ENABLED == 'true'`). `CLOUDFLARE_PAGES_ENABLED` appears in no documentation, `README.md`, or `.env.example`. The Cloudflare Pages target is configured with `--commit-dirty=true` which bypasses dirty-working-tree rejection. The CF Pages deploy would produce a second, potentially inconsistent copy of the site alongside GitHub Pages with no documented operator intent.
 **Classification:** Undocumented optional surface / potential dual-origin inconsistency.
 
 ### F-9 — Zone config has three non-synchronized copies

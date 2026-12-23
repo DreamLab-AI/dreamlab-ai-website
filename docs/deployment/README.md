@@ -221,7 +221,7 @@ Local Workers use `wrangler dev` which simulates D1, KV, R2, and Durable Objects
 | `TYPESAFE_API_KEY` | Written to the auth and relay Workers by `set-worker-secrets.yml` |
 | `VAPID_PRIVATE_KEY` | Written to the relay by `set-relay-vapid-secret.yml` |
 | `POD_MEDIA_TICKET_KEY` | Written to the pod Worker as `MEDIA_TICKET_KEY` by `set-pod-media-ticket-secret.yml` |
-| `DREAMLAB_UK_TOKEN` | Optional: publishes the `thedreamlab.uk` mirror from `deploy.yml` |
+| `DREAMLAB_UK_DEPLOY_KEY` | Optional: private half of the write deploy key of `TheDreamLabUK/website`; publishes the `thedreamlab.uk` mirror (main site, no forum) from `deploy.yml`. DNS is at names.co.uk: four `A` records to GitHub Pages |
 
 ### Worker Secrets (set via `wrangler secret put`)
 

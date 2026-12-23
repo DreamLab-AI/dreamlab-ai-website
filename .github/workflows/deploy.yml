@@ -2,8 +2,8 @@ name: Deploy to GitHub Pages
 
 # Builds the React main site and the two Rust/WASM clients (Leptos forum and
 # retro BBS) and publishes them together to the gh-pages branch, which GitHub
-# Pages serves at dreamlab-ai.com. The same output is mirrored to thedreamlab.uk
-# when DREAMLAB_UK_TOKEN is set, and to Cloudflare Pages when the repository
+# Pages serves at dreamlab-ai.com. The main site, without the forum, is mirrored to
+# thedreamlab.uk when DREAMLAB_UK_DEPLOY_KEY is set. The whole output goes to Cloudflare Pages when the repository
 # variable CLOUDFLARE_PAGES_ENABLED is 'true'.
 #
 # Layout:
@@ -509,27 +509,37 @@ jobs:
           cname: dreamlab-ai.com
           commit_message: "Deploy React + Leptos forum from ${{ github.sha }}"
 
-      - name: Check mirror token
-        id: mirror_token
+      - name: Check mirror key
+        id: mirror_key
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
-          DREAMLAB_UK_TOKEN: ${{ secrets.DREAMLAB_UK_TOKEN }}
+          DREAMLAB_UK_DEPLOY_KEY: ${{ secrets.DREAMLAB_UK_DEPLOY_KEY }}
         run: |
-          if [ -n "${DREAMLAB_UK_TOKEN}" ]; then
+          if [ -n "${DREAMLAB_UK_DEPLOY_KEY}" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::DREAMLAB_UK_TOKEN not set — skipping mirror push to thedreamlab.uk"
+            echo "::notice::DREAMLAB_UK_DEPLOY_KEY not set — skipping mirror push to thedreamlab.uk"
           fi
 
-      - name: Deploy to thedreamlab.uk (mirror)
-        if: steps.mirror_token.outputs.available == 'true'
+      # The forum stays at dreamlab-ai.com: passkeys and the auth Worker are bound
+      # to that origin. The mirror's forum paths lead there.
+      - name: Build the thedreamlab.uk copy
+        id: mirror_build
+        if: steps.mirror_key.outputs.available == 'true'
         continue-on-error: true
+        run: node scripts/build-uk-mirror.mjs dist "${RUNNER_TEMP}/dist-uk"
+
+      # A deploy key of TheDreamLabUK/website: it can write to that repository only.
+      - name: Deploy to thedreamlab.uk (mirror)
+        if: steps.mirror_build.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
         uses: peaceiris/actions-gh-pages@373f7f263a76c20808c831209c920827a82a2847 # v3.9.3
         with:
-          personal_token: ${{ secrets.DREAMLAB_UK_TOKEN }}
+          deploy_key: ${{ secrets.DREAMLAB_UK_DEPLOY_KEY }}
           external_repository: TheDreamLabUK/website
-          publish_dir: ./dist
+          publish_dir: ${{ runner.temp }}/dist-uk
           publish_branch: gh-pages
           force_orphan: true
           cname: thedreamlab.uk
