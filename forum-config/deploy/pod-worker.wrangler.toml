@@ -44,6 +44,10 @@ SEARCH_ARCHIVISTS = "5ec4b75971fd029374e321b581850606071f64ae06df838d80c80808e30
 # Video (40 MiB, expires after 14 days) and EPUB (20 MiB) zone attachments. Kill switch: set "off" and redeploy.
 # Secret MEDIA_TICKET_KEY (64 hex) is written by set-pod-media-ticket-secret.yml.
 ZONE_MEDIA_VIDEO_EPUB = "on"
+# Rollout of encrypted attachments (kit docs/runbooks/encrypted-attachments-rollout.md, steps 2 to 4). Unset means on: the
+# worker would at once refuse the pictures that pages opened before the release still send unencrypted. Set
+# "true" and dispatch target=workers within days. Going back to an earlier kit: follow that runbook, and remove this line.
+ENCRYPTION_ENABLED = "false"
 PAY_ENABLED = "true"
 PAY_COST_SATS = "1"
 PAY_TOKEN_TICKER = "DREAM"
