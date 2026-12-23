@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 # Builds the React main site and the two Rust/WASM clients (Leptos forum and
 # retro BBS) and publishes them together to the gh-pages branch, which GitHub
 # Pages serves at dreamlab-ai.com. The main site, without the forum, is mirrored to
-# thedreamlab.uk when DREAMLAB_UK_DEPLOY_KEY is set, and to Cloudflare Pages when the repository
+# thedreamlab.uk when DREAMLAB_UK_DEPLOY_KEY is set. The whole output goes to Cloudflare Pages when the repository
 # variable CLOUDFLARE_PAGES_ENABLED is 'true'.
 #
 # Layout:
@@ -534,6 +534,7 @@ jobs:
       - name: Deploy to thedreamlab.uk (mirror)
         if: steps.mirror_build.outcome == 'success'
         continue-on-error: true
+        timeout-minutes: 5
         uses: peaceiris/actions-gh-pages@373f7f263a76c20808c831209c920827a82a2847 # v3.9.3
         with:
           deploy_key: ${{ secrets.DREAMLAB_UK_DEPLOY_KEY }}
