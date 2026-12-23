@@ -108,9 +108,9 @@ sequenceDiagram
     GH->>GHP: peaceiris/actions-gh-pages@v3<br/>publish_dir=./dist, cname=dreamlab-ai.com, force_orphan=true<br/>deploy.yml:226-233
     Note right of GH: Secret used: GITHUB_TOKEN (contents: write permission)
 
-    alt secrets.DREAMLAB_UK_TOKEN is set
-        GH->>MIRROR: Mirror push to TheDreamLabUK/website<br/>cname=thedreamlab.uk, force_orphan=true<br/>deploy.yml:247-258
-        Note right of GH: Secret used: DREAMLAB_UK_TOKEN (personal token)<br/>continue-on-error: true — failure does not block primary deploy
+    alt secrets.DREAMLAB_UK_DEPLOY_KEY is set
+        GH->>MIRROR: Mirror push of the main site, without the forum, to TheDreamLabUK/website<br/>cname=thedreamlab.uk, force_orphan=true<br/>deploy.yml:247-258
+        Note right of GH: Secret used: DREAMLAB_UK_DEPLOY_KEY (deploy key of that repository)<br/>continue-on-error: true — failure does not block primary deploy
     end
 
     alt vars.CLOUDFLARE_PAGES_ENABLED == 'true'

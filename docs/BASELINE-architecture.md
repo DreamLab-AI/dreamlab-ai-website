@@ -77,9 +77,10 @@ the forum and BBS receive `window.__ENV__` runtime-config blocks injected by
 The site origin is **GitHub Pages**, not Cloudflare Pages. The `Deploy` job
 publishes the merged `dist/` to the `gh-pages` branch via
 `peaceiris/actions-gh-pages` with `cname: dreamlab-ai.com`
-(`deploy.yml:500-507`; `CNAME:1`). A second `peaceiris` step mirrors to
-`TheDreamLabUK/website` (`thedreamlab.uk`) when `DREAMLAB_UK_TOKEN` is present
-(`deploy.yml:523-533`). A Cloudflare Pages deploy exists but is **gated off** by
+(`deploy.yml:500-507`; `CNAME:1`). A second `peaceiris` step mirrors the
+main site to `TheDreamLabUK/website` (`thedreamlab.uk`) when `DREAMLAB_UK_DEPLOY_KEY` is
+present. The mirror carries no forum: its `/community` and `/bbs` paths lead to
+`dreamlab-ai.com` (`scripts/build-uk-mirror.mjs`). A Cloudflare Pages deploy exists but is **gated off** by
 default: it runs only when the repo variable `CLOUDFLARE_PAGES_ENABLED == 'true'`
 (`deploy.yml:536-537`).
 
