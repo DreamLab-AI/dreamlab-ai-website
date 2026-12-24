@@ -118,13 +118,13 @@ Two pin mechanisms coexist:
   `docs/architecture/kit-compatibility-record.md`; a crate released alone (core's
   ER-22 beta.16) means the other three are republished to match.
 - **Client + workers** are built by cloning the kit repo at a pinned **git SHA**
-  `KIT_REF = 5de3c0982f6048803d4430103de10dc51211d0ee`, present identically in
+  `KIT_REF = cebf768983bcb99c1df0236bcddddab4baa13597`, present identically in
   `deploy.yml`, `workers-deploy.yml` and `rust-ci.yml`, and recorded as
-  `CANONICAL_KIT_SHA` in the compatibility record. It is the
-  beta.27 release commit, so the source and the published crates are the same
-  files; `kit-pin-guard.yml` (job `kit-crate-parity`) compares them. The
+  `CANONICAL_KIT_SHA` in the compatibility record. Kit PR #252 changes only the
+  browser clients and tests on top of beta.27. Published crate sources are unchanged.
+  `kit-pin-guard.yml` (job `kit-crate-parity`) compares them. The
   compatibility record is the running history of every pin and what it brought; this
-  paragraph is a snapshot (23 December 2026).
+  paragraph is a snapshot (24 December 2026).
 
 **A re-pin deploys no Worker by itself.** `workers-deploy.yml` runs only when
 dispatched by hand. After merging a re-pin that changes Worker code, dispatch it
