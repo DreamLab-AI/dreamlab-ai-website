@@ -18,6 +18,8 @@ name: Deploy Cloudflare Workers
 # Every deploy job waits for the pre-deploy gate and checks its worker's required
 # secrets by name before `wrangler deploy` (forum-config deploy_config.rs keeps the
 # lists equal to REQUIRED_AUTH_SECRETS and REQUIRED_RELAY_SECRETS).
+# The relay deploy also checks its database's named indexes first, and records the
+# point to go back to in the job summary.
 #
 # NOT deployed here, by design:
 #   - search-worker (dreamlab-search-api-v2): not provisioned on v2 (no worker, no
@@ -60,7 +62,7 @@ env:
   # in docs/architecture/kit-compatibility-record.md, which pin-parity verifies
   # against this exact SHA. Never restate the kit version or release notes here;
   # the prose rots on every repin (beta.9 / rc11 / beta.14 all went stale).
-  KIT_REF: '27166b2761b6ba383b5afa1cbf5cfdcce2034226'
+  KIT_REF: 'b33032e0227ac389b358160803e90673d2ba6b06'
 
 jobs:
   gate:
@@ -375,6 +377,82 @@ jobs:
             exit 1
           fi
           echo "[secrets] required relay secrets present: VAPID_PRIVATE_KEY, TYPESAFE_API_KEY"
+
+      # The relay's lookups name these three indexes, so a relay is deployed only
+      # to a database that has them (nostr-rust-forum
+      # docs/runbooks/applying-pending-relay-schema-changes.md, section 4). The
+      # query is read-only. Never use --file with --remote here: it prints totals
+      # only and makes the database unavailable while it runs. Anything but the
+      # exact three names, a failed or unreadable answer included, stops the job.
+      - name: Check the relay database's named indexes
+        id: relay-indexes
+        working-directory: kit/crates/${{ env.KIT_CRATE }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          # database_name of the [[d1_databases]] entry whose binding is DB.
+          DB_NAME=$(awk -F'"' '/^\[/ {b = n = ""} /^binding[ =]/ {b = $2} /^database_name[ =]/ {n = $2} b == "DB" && n != "" {print n; exit}' wrangler.toml)
+          if [ -z "$DB_NAME" ]; then
+            echo "::error::wrangler.toml names no D1 database with binding DB; refusing to deploy the relay." >&2
+            exit 1
+          fi
+          OUT="$(mktemp)"
+          SQL="SELECT name FROM sqlite_master WHERE type = 'index' AND name IN ('idx_event_tags_lookup', 'idx_event_tags_event', 'idx_events_replaceable') ORDER BY name;"
+          if ! wrangler d1 execute "$DB_NAME" --remote --json --config wrangler.toml --command "$SQL" > "$OUT"; then
+            REASON=$(jq -r '.error.text // empty' "$OUT" 2>/dev/null | tr '\r\n' '  ' || true)
+            echo "::error::could not read the index names of ${DB_NAME}; refusing to deploy the relay." \
+                 "If this is an authentication or permission error, CLOUDFLARE_API_TOKEN needs the account" \
+                 "permission D1: Read (or D1: Edit). Wrangler said: ${REASON:-see the log above}" >&2
+            exit 1
+          fi
+          if ! NAMES=$(jq -ers 'if length == 1 and (.[0] | type == "array" and length == 1) and .[0][0].success == true and (.[0][0].results | type == "array") then [.[0][0].results[].name] | sort | tojson else error("unexpected shape") end' "$OUT"); then
+            echo "::error::the index query on ${DB_NAME} gave no readable result; refusing to deploy the relay." >&2
+            exit 1
+          fi
+          WANT='["idx_event_tags_event","idx_event_tags_lookup","idx_events_replaceable"]'
+          if [ "$NAMES" != "$WANT" ]; then
+            MISSING=$(jq -nr --argjson want "$WANT" --argjson have "$NAMES" '$want - $have | join(", ")')
+            echo "::error::relay database ${DB_NAME} is missing index(es): ${MISSING:-none, but the answer was ${NAMES}}." \
+                 "Refusing to deploy the relay. Section 4 of the kit runbook" \
+                 "applying-pending-relay-schema-changes.md has the statement that puts each one back." >&2
+            exit 1
+          fi
+          echo "db_name=${DB_NAME}" >> "$GITHUB_OUTPUT"
+          echo "[indexes] ${DB_NAME} has all three: ${NAMES}"
+          echo "Named indexes found in \`${DB_NAME}\`: $(jq -r 'join(", ")' <<<"$NAMES")." >> "$GITHUB_STEP_SUMMARY"
+
+      # The point to go back to: the database's Time Travel bookmark and the
+      # worker version now serving. Neither is a secret. A failure here warns and
+      # does not stop the deploy.
+      - name: Record the rollback point
+        continue-on-error: true
+        timeout-minutes: 5
+        working-directory: kit/crates/${{ env.KIT_CRATE }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DB_NAME: ${{ steps.relay-indexes.outputs.db_name }}
+        run: |
+          set -euo pipefail
+          if ! BOOKMARK=$(wrangler d1 time-travel info "$DB_NAME" --json --config wrangler.toml | jq -er '.bookmark | strings | select(length > 0)') || [ -z "$BOOKMARK" ]; then
+            BOOKMARK="not recorded"
+            echo "::warning::could not record the D1 Time Travel bookmark of ${DB_NAME}"
+          fi
+          if ! VERSION=$(wrangler deployments status --json --config wrangler.toml | jq -er '[.versions[] | "\(.version_id) (\(.percentage)%)"] | select(length > 0) | join(", ")') || [ -z "$VERSION" ]; then
+            VERSION="not recorded"
+            echo "::warning::could not record the deployed version of ${WORKER_NAME}"
+          fi
+          {
+            echo ""
+            echo "## Relay rollback point"
+            echo ""
+            echo "Recorded before \`wrangler deploy\`."
+            echo ""
+            echo "- **Worker version** (\`${WORKER_NAME}\`): \`${VERSION}\`"
+            echo "- **D1 bookmark** (\`${DB_NAME}\`): \`${BOOKMARK}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Wrangler deploy nostr-bbs-relay-worker
         working-directory: kit/crates/${{ env.KIT_CRATE }}

@@ -943,9 +943,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-bbs-config"
-version = "1.0.0-beta.27"
+version = "1.0.0-beta.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "326286fb8e713e63afc218639e05dcdd3fee228364dfa0d5172eb6992f264301"
+checksum = "284c544a0391c5ca08cfdc755490c5ae5649e1068bafa23c42b19077762ee8e2"
 dependencies = [
  "schemars",
  "serde",
@@ -957,9 +957,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-bbs-core"
-version = "1.0.0-beta.27"
+version = "1.0.0-beta.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "42040c05a44d01748f0ce15d575b8a43a0403aa8659295e7885662030e7866a9"
+checksum = "8c1e46414070e0b344903b370aa4a0afd7742e8fd4c6c80dfb92f850ab25881e"
 dependencies = [
  "aes",
  "async-trait",
@@ -987,9 +987,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-bbs-mesh"
-version = "1.0.0-beta.27"
+version = "1.0.0-beta.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fa8ea549657d0af99677a0b65d984994755046db8fac0fd799ebe5c703529b2e"
+checksum = "08845862391a4c553a8efddff5864bf0d64c99930e2664e53dcc22d90403154d"
 dependencies = [
  "async-trait",
  "hex",
@@ -1004,9 +1004,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-bbs-rate-limit"
-version = "1.0.0-beta.27"
+version = "1.0.0-beta.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf96138a78c2cc115f0022d3f600459a7f72ed3d6cc602788df7ef68d9dba85a"
+checksum = "e3a4ccf989e082612691d318ed829d91665e6284936201f865eaaf852c007a51"
 dependencies = [
  "async-trait",
  "hex",

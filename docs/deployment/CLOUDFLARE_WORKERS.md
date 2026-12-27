@@ -125,7 +125,8 @@ clones the kit into `kit/` at `KIT_REF` (set in the workflow), copies the DreamL
 `wrangler.toml` overrides from `forum-config/deploy/`, then compiles each crate to
 `wasm32-unknown-unknown` via `worker-build`. The default target, `workers`, deploys
 the auth, pod and link preview Workers; `relay` deploys the relay; `all` deploys
-both. The search Worker is **not provisioned** and is not deployed. To build by
+both. The relay deploy checks its named indexes first (the API token needs D1: Read)
+and records the rollback point in the job summary. The search Worker is **not provisioned** and is not deployed. To build by
 hand:
 
 ```bash
