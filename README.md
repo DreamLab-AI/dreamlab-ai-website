@@ -1,35 +1,37 @@
 <div align="center">
 
+<img src="docs/brand/logo/04-golden-field-app-icon.svg" width="72" height="72" alt="DreamLab AI emblem">
+
 # DreamLab AI website
 
 ### Marketing, community and operator configuration on one public origin
 
-[Website](https://www.dreamlab-ai.com/) · [Community](https://www.dreamlab-ai.com/community/) · [Start](#local-development) · [Architecture](#how-it-is-deployed) · [Status](#working-status) · [Docs](docs/README.md)
+**React + Leptos WASM + Cloudflare Workers** · **Pinned to [`nostr-rust-forum`](https://github.com/DreamLab-AI/nostr-rust-forum)**
+
+[Website](https://www.dreamlab-ai.com/) · [Community](https://www.dreamlab-ai.com/community/) · [Preview](#preview) · [Local dev](#local-development) · [Deployment](#how-it-is-deployed) · [VisionFlow](#where-it-sits-in-visionflow) · [Status](#working-status)
 
 </div>
 
-**The company website and branded deployment of the Nostr forum kit.** This repository owns DreamLab's React content, browser-side contact/chat integration and operator overlay. The community clients, relay and service implementations come from [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) at explicitly recorded source and library pins.
+**The company website and branded deployment of the Nostr forum kit.** This repository owns DreamLab's React content, browser-side Nostr contact/chat integration and operator overlay (`forum-config/`). The community clients, relay and service implementations come from [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) at explicitly pinned source revisions and crate versions.
 
-Visitors can explore services and workshops, send an enquiry, talk to a configured agent or join a community. Operators configure zones, service identities and Cloudflare resources here. Protocol changes belong upstream in the kit; changing this repository's pin selects which implementation is built.
+Visitors can explore services and workshops, send an encrypted Nostr enquiry, talk to a configured agent or join the community. Operators configure zones, service identities and Cloudflare resources here; protocol changes belong upstream in `nostr-rust-forum`.
 
-## Follow a reader into the forum
-
-A visitor can open the public site before signing in. Once inside the community, the reader’s zone membership determines which conversations they can open. The forum and retro BBS offer two views of that community. If a thread appears in one client only, compare the signed-in identity, zone and client revisions first.
-
-<details>
-<summary><strong>Walk through the earlier site, forum, zones and events</strong></summary>
-
-These repository screenshots show earlier branding, zone labels and UI states. They illustrate the surfaces, not today's deployment or an independent proof of encryption, cohort enforcement or passkey behaviour.
+## Preview
 
 | Marketing | Community landing |
 |---|---|
-| ![Earlier marketing hero with a glowing mesh and training links](docs/images/screenshots/main-site-hero.webp) | ![Earlier signed-out MiniMooNoir forum landing](docs/images/screenshots/forum-landing.webp) |
+| ![Marketing hero with glowing mesh and training links](docs/images/screenshots/main-site-hero.webp) | ![Signed-out community forum landing](docs/images/screenshots/forum-landing.webp) |
+
+<details>
+<summary><strong>Community zones, discussions &amp; events captures</strong></summary>
 
 | Zone tiles | Friends chat |
 |---|---|
-| ![Earlier zone list with Public and Friends visible and other zones locked](docs/images/screenshots/forum-zones-friends-view.webp) | ![Earlier Friends topic with messages and a composer](docs/images/screenshots/forum-section-friends-chat.webp) |
+| ![Zone list with Public and Friends visible and locked zones](docs/images/screenshots/forum-zones-friends-view.webp) | ![Friends topic with messages and composer](docs/images/screenshots/forum-section-friends-chat.webp) |
 
-![Earlier events list containing a titled event and untitled entries](docs/images/screenshots/forum-events-freebusy-friends.webp)
+![Events list containing titled and free/busy entries](docs/images/screenshots/forum-events-freebusy-friends.webp)
+
+*Historical captures illustrating the marketing, forum, zone and event surfaces (zone labels reflect earlier branding).*
 
 </details>
 
@@ -118,7 +120,13 @@ Consult the current configuration and compatibility history for exact flags and 
 
 ## Where it sits in VisionFlow
 
-[VisionFlow](https://github.com/DreamLab-AI/VisionFlow) owns the cross-estate guide. This repository is the commercial site and operator deployment. [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) owns the community kit; [Stratum](https://github.com/DreamLab-AI/stratum) is the agent runtime and replaced Agentbox. Some scheduled jobs for this site were set up in the old Agentbox container and have no decided replacement host; see [Operator-host jobs](docs/deployment/README.md#operator-host-jobs). Knowledge tooling and [Loom](https://github.com/DreamLab-AI/loom) have separate runtimes and acceptance evidence. Hosting this site does not deploy the whole estate.
+| Sibling | Relationship |
+|---|---|
+| [VisionFlow](https://github.com/DreamLab-AI/VisionFlow) | Ecosystem canon, compatibility matrix and public research showcase |
+| [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) (`1.0.0-beta.29`) | Upstream community kit, Cloudflare workers, Leptos forum client and retro BBS pinned by this overlay |
+| [Stratum](https://github.com/DreamLab-AI/stratum) (`0.1.0-alpha.31`) | Sovereign agent runtime (replaced retired `agentbox`); some legacy operator-host jobs await migration ([details](docs/deployment/README.md#operator-host-jobs)) |
+| [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) (`0.5.0-alpha.30`) | Solid pod primitives underlying the Worker pod surface |
+| [Loom](https://github.com/DreamLab-AI/loom) & [knowledgeGraph](https://github.com/DreamLab-AI/knowledgeGraph) | Separate corpus grounding and public knowledge publication services |
 
 ## Working status
 
@@ -126,17 +134,17 @@ Consult the current configuration and compatibility history for exact flags and 
 
 Use [the baseline](docs/BASELINE-architecture.md), [identity/zones](docs/IDENTITY-zones.md), [security overview](docs/security/SECURITY_OVERVIEW.md), [deployment guide](docs/deployment/README.md) and [decision ledger](docs/adr/README.md) for their respective contracts. Older July maturity tables and pin values do not describe current source.
 
-## Jev option (experimental, estate deployment enabled)
+<details>
+<summary><strong>Jev option (experimental, off by default unless configured)</strong></summary>
 
-Two operator-side uses of TypeSafe System One typed decisions (Choice / Score / Noul). Both are **proposed research candidates with no measured uplift**; confidence floors are unfitted. Neither runs in the browser bundle, so the vendor key never reaches a visitor. The claim check runs after deterministic `postbuild` checks; enquiry tagging runs in the existing inbox watch. The retired Agentbox host set the enable flag and a local endpoint at boot; no replacement is decided, so set them explicitly wherever these run. Without them the default is off.
+Two operator-side uses of TypeSafe System One typed decisions (`Choice` / `Score` / `Noul`), neither bundled in the browser:
 
-Flag: `DREAMLAB_JEV=1` (default off; with it unset no request is built and nothing leaves the process). Endpoint, first match wins, otherwise Jev is unavailable and behaviour is unchanged: `DREAMLAB_JEV_ENDPOINT` (+ `DREAMLAB_JEV_MODEL`, `DREAMLAB_JEV_KEY_ENV` naming the variable that holds a bearer token); the retired Agentbox host's loopback proxy, still read by the code but not for new use (`AGENTBOX_SYSTEM_ONE_PROXY=1`, `AGENTBOX_SYSTEM_ONE_ENDPOINT`, `AGENTBOX_SYSTEM_ONE_MODEL`, no auth header); `https://api.typesafe.ai/v1/systemone` with `TYPESAFE_API_KEY`. Hard 4 s deadline, no retries. Fallback reasons (logged, never request content): `flag-off`, `no-endpoint`, `timeout`, `http-<code>`, `malformed`, `low-confidence`.
+- **DW-02-S1-01 — local-only enquiry topic tag (`scripts/lib/enquiry-topic.mjs`):** Runs in the operator inbox watch for `enquiry` entries (never `privacy`), strictly local-only (`DREAMLAB_JEV=1` + `DREAMLAB_JEV_LOCAL=1` + loopback/RFC-1918 endpoint; audit 2026-11-26 C-1).
+- **DW-06-S1-01 — advisory claim evidence checker (`npm run check:claims`):** Classifies README claims against [`docs/claims-register.json`](docs/claims-register.json), always advisory (exit 0), with optional Jev notes when configured.
 
-**DW-02-S1-01, enquiry topic tag (local-only, unconditionally).** The contact form has no server: the browser gift-wraps the enquiry straight to the relay (`src/pages/Contact.tsx`, `src/lib/nostr.ts`). The only operator-side code holding decrypted enquiries is the nightly inbox watch, so that is where this sits. For `enquiry` entries only, `scripts/lib/enquiry-topic.mjs` asks Jev for one topic from the form's own catalogue (`ENQUIRY_TYPES`, kept in step by a test) and whether a needed fact is missing, and the digest line gains ` · ~<topic>[ · needs-info]`. What leaves: the message text (first 1,500 characters) and the type the sender picked; never name or email. Enquiries the sender filed as `privacy` are never sent. It is local-only with no switch to widen it (audit 2026-11-26 C-1), matching the privacy page: the TypeSafe vendor endpoint and the agentbox System One proxy are never used, and an explicit `DREAMLAB_JEV_ENDPOINT` is used only with `DREAMLAB_JEV_LOCAL=1` and a literal loopback (`localhost`, 127/8, `[::1]`) or RFC 1918 host; with no such endpoint there is no tagging. At most 10 enquiries are tagged per run; floor `DREAMLAB_JEV_TOPIC_MIN_CONFIDENCE` (default 0.5). Delivery, the sender's own choice, consent, state persistence and the exit code are untouched, and nothing is sent to a CRM or replied to. The contact notice and privacy page describe local AI topic tagging.
+Both default off, time out at 4 s with no retries, and are covered by mocked-transport tests (`npx vitest run scripts/__tests__/jev-option.test.mjs`).
 
-**DW-06-S1-01, claim evidence checker (public data).** `npm run check:claims [-- --json] [-- file.md ...]` extracts list-item claims from `README.md` and classifies each against the deterministic register `docs/claims-register.json` (`{features:[{id,owner,summary}], claims:[{match,status,evidence}]}`, statuses `supported_here | upstream_only | planned | stale | unsupported`). The source-grounded register is authoritative and ships in this repository; its evidence paths are checked in the test suite. It records source ownership, not deployment proof. Advisories are also dropped when Jev says the feature notes are insufficient to judge. It runs on demand and at the end of `postbuild`, always advisory. Hosted CI without a configured endpoint keeps deterministic classifications and falls back without a model call. With `DREAMLAB_JEV=1` Jev adds *advisory* notes: a suggestion for an unclassified claim, or a disagreement with the register above `DREAMLAB_JEV_CLAIM_MIN_CONFIDENCE` (default 0.6). It never edits copy, never fails the build (always exits 0), and is not deployment evidence. At most 25 claims per run.
-
-Tests: `npx vitest run scripts/__tests__/jev-option.test.mjs` (transport mocked; no network).
+</details>
 
 ## Licence
 
