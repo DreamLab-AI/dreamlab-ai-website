@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `thedreamlab.uk` mirrors the main site. The forum stays at `dreamlab-ai.com`, and forum links on the mirror lead there. Publishing uses a deploy key (`DREAMLAB_UK_DEPLOY_KEY`) instead of a personal token.
+- Relay: a reaction or comment on something the relay no longer holds is shown only to its writer. A card or request about a board that is not stored, or that its author may not read, is refused. Kit PR #268; the relay follows by a separate dispatch.
 - Forum: swiping right further on a post, or holding its Link button, copies the post's text with its link. Swiping the same post or topic row again now works. Kit PR #267, forum client only.
 - Forum kit 1.0.0-beta.28: the relay and the forum and BBS clients. A banned or muted member can save only their own lists and settings. A reaction, comment or report belongs where everything it names belongs. New cards and events get random names. The relay follows by a separate dispatch; see the compatibility record.
 - The relay deploy job (`deploy-relay` in `workers-deploy.yml`) checks the relay database's named indexes first and stops unless all three are there. It records the D1 Time Travel bookmark and the serving worker version in the job summary.
