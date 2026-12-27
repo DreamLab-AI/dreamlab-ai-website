@@ -12,6 +12,27 @@
 
 Visitors can explore services and workshops, send an enquiry, talk to a configured agent or join a community. Operators configure zones, service identities and Cloudflare resources here. Protocol changes belong upstream in the kit; changing this repository's pin selects which implementation is built.
 
+## Follow a reader into the forum
+
+A visitor can open the public site before signing in. Once inside the community, the reader’s zone membership determines which conversations they can open. The forum and retro BBS offer two views of that community. If a thread appears in one client only, compare the signed-in identity, zone and client revisions first.
+
+<details>
+<summary><strong>Walk through the earlier site, forum, zones and events</strong></summary>
+
+These repository screenshots show earlier branding, zone labels and UI states. They illustrate the surfaces, not today's deployment or an independent proof of encryption, cohort enforcement or passkey behaviour.
+
+| Marketing | Community landing |
+|---|---|
+| ![Earlier marketing hero with a glowing mesh and training links](docs/images/screenshots/main-site-hero.webp) | ![Earlier signed-out MiniMooNoir forum landing](docs/images/screenshots/forum-landing.webp) |
+
+| Zone tiles | Friends chat |
+|---|---|
+| ![Earlier zone list with Public and Friends visible and other zones locked](docs/images/screenshots/forum-zones-friends-view.webp) | ![Earlier Friends topic with messages and a composer](docs/images/screenshots/forum-section-friends-chat.webp) |
+
+![Earlier events list containing a titled event and untitled entries](docs/images/screenshots/forum-events-freebusy-friends.webp)
+
+</details>
+
 ## Local development
 
 For the marketing site, use Node 20 or later:
@@ -32,6 +53,14 @@ npm test -- --run
 ```
 
 The production build also generates content, prerenders routes and checks discovery output through the scripts in [`package.json`](package.json). Community/worker builds require the pinned Rust/WASM toolchain and operator resources described in [deployment](docs/deployment/README.md). Keep credentials in the configured secret stores, not source files.
+
+## Which repository should change?
+
+| Change | Start here |
+|---|---|
+| Copy, navigation or which zones this community offers | This site and its operator configuration |
+| How the clients show an unread thread or how the relay checks a decision | [Forum kit](https://github.com/DreamLab-AI/nostr-rust-forum) |
+| A fixed kit still behaves differently here | Compare the workflow source pin with [the library pins](forum-config/Cargo.toml), then check which clients and workers actually deployed |
 
 ## How it is deployed
 
@@ -84,23 +113,6 @@ The history since the September README update includes:
 - Content generation, prerender/discovery checks, route normalisation, SEO monitoring and refreshed company branding.
 
 Consult the current configuration and compatibility history for exact flags and revisions. Source changes and an accepted nightly experiment are not proof that production has deployed them.
-
-</details>
-
-<details>
-<summary><strong>Earlier captured screens</strong></summary>
-
-These repository screenshots show earlier branding, zone labels and UI states. They illustrate the surfaces, not today's deployment or an independent proof of encryption, cohort enforcement or passkey behaviour.
-
-| Marketing | Community landing |
-|---|---|
-| ![Earlier marketing hero with a glowing mesh and training links](docs/images/screenshots/main-site-hero.webp) | ![Earlier signed-out MiniMooNoir forum landing](docs/images/screenshots/forum-landing.webp) |
-
-| Zone tiles | Friends chat |
-|---|---|
-| ![Earlier zone list with Public and Friends visible and other zones locked](docs/images/screenshots/forum-zones-friends-view.webp) | ![Earlier Friends topic with messages and a composer](docs/images/screenshots/forum-section-friends-chat.webp) |
-
-![Earlier events list containing a titled event and untitled entries](docs/images/screenshots/forum-events-freebusy-friends.webp)
 
 </details>
 
