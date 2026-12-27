@@ -6,6 +6,13 @@ import { Header } from "@/components/Header";
 
 const CHAINS = [
   {
+    id: "sidestr:dream",
+    label: "DREAM",
+    parent: "Bitcoin testnet5",
+    signer: "d67d8a3bee60335c4d857a059c6920ebc6bae20b9ab42acb4502cae19ba5ef5f",
+    repo: "sidestr-dream",
+  },
+  {
     id: "sidestr:dreamlab",
     label: "DreamLab",
     parent: "Bitcoin testnet4",
