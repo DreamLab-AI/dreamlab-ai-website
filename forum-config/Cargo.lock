@@ -833,6 +833,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "ipnet"
+version = "2.12.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
+
+[[package]]
 name = "itoa"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -943,9 +949,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-bbs-config"
-version = "1.0.0-beta.28"
+version = "1.0.0-beta.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "284c544a0391c5ca08cfdc755490c5ae5649e1068bafa23c42b19077762ee8e2"
+checksum = "ef6773c8729431c450dbeb73f151b9ea9551e465b26318476599e4dafe8073d4"
 dependencies = [
  "schemars",
  "serde",
@@ -957,9 +963,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-bbs-core"
-version = "1.0.0-beta.28"
+version = "1.0.0-beta.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c1e46414070e0b344903b370aa4a0afd7742e8fd4c6c80dfb92f850ab25881e"
+checksum = "65f19ddec1b719b01dda2709540347f8ceadfc38efb92dbbe49e7f447ffc07d9"
 dependencies = [
  "aes",
  "async-trait",
@@ -987,9 +993,9 @@ dependencies = [
 
 [[package]]
 name = "nostr-bbs-mesh"
-version = "1.0.0-beta.28"
+version = "1.0.0-beta.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "08845862391a4c553a8efddff5864bf0d64c99930e2664e53dcc22d90403154d"
+checksum = "a421d66520215b394236dc2c63161c2f4e1add99d9342a1d5d89ca97082b3cd5"
 dependencies = [
  "async-trait",
  "hex",
@@ -1004,14 +1010,15 @@ dependencies = [
 
 [[package]]
 name = "nostr-bbs-rate-limit"
-version = "1.0.0-beta.28"
+version = "1.0.0-beta.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3a4ccf989e082612691d318ed829d91665e6284936201f865eaaf852c007a51"
+checksum = "e1d1f84795a3b7229b0f1f56a579ebb8ee92a8503c16c1ad013235f0103ee350"
 dependencies = [
  "async-trait",
  "hex",
  "js-sys",
  "nostr-bbs-core",
+ "serde",
  "sha2 0.10.9",
  "solid-pod-rs",
  "wasm-bindgen",
@@ -1547,9 +1554,9 @@ checksum = "8ed6a63f02c8539c91a8685a86f4099661ba3da017932f6ebbea6de3f0fa7c90"
 
 [[package]]
 name = "solid-pod-rs"
-version = "0.5.0-alpha.27"
+version = "0.5.0-alpha.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a282c4f3961d98a932898a412dd51d9a928f8bce307d9c76c9d24a17e06768f"
+checksum = "dac5f911b5d2af428ae3a87b9a12603af432eb4445f98b09aee3ff91cd5fac9b"
 dependencies = [
  "async-trait",
  "base64",
@@ -1558,6 +1565,7 @@ dependencies = [
  "getrandom 0.2.17",
  "getrandom 0.4.3",
  "hex",
+ "ipnet",
  "js-sys",
  "k256",
  "mime_guess",
