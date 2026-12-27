@@ -100,15 +100,22 @@ env:
   # the open relays the agent also publishes to. MUST stay a subset of the
   # agent's own relay fan-out (set where the agent runs) or replies are never seen.
   VITE_REPLY_RELAYS: 'wss://relay.damus.io,wss://relay.primal.net'
-  # Member wallets on sidestr:dreamlab (testnet4) and DREAM tips (forum ADR-2015).
+  # Member wallets and DREAM tips (forum ADR-2015). Since kit ADR-2054 DREAM is
+  # on sidestr:dream beside Bitcoin testnet5.
   # 'on' shows the Wallet nav item, the tip control on posts and "Send DREAM" on
   # profiles; anything else renders the forum exactly as before.
   SIDESTR_WALLET: 'on'
-  # The sidestr chains the wallet, tips and poker tables offer (kit ADR-2021):
-  # sidestr:dreamlab (DREAM, parent testnet4) and sidestr:dreamlab-txbt4
-  # (BLAKES7, parent BLAKE2b testnet4 fork). asset_id is the BLAKES7 issue
-  # txid; until it is set the chain shows sats only.
-  SIDESTR_CHAINS_JSON: '[{"id":"sidestr:dreamlab","mirror":"https://raw.githubusercontent.com/DreamLab-AI/sidestr-dreamlab/main"},{"id":"sidestr:dreamlab-txbt4","asset_id":"10f8c355f7bbdafb80101146a5973d554a27dd2ee9475f191c2b0b483b43ee5b","ticker":"BLAKES7","label":"BLAKES7","mirror":"https://raw.githubusercontent.com/DreamLab-AI/sidestr-dreamlab-txbt4/main"}]'
+  # The sidestr chains the wallet, tips and poker tables offer (kit ADR-2021,
+  # ADR-2054): sidestr:dream (DREAM, parent testnet5; its asset id is compiled
+  # into the kit) and sidestr:dreamlab-txbt4 (BLAKES7, parent BLAKE2b testnet4
+  # fork). asset_id is the BLAKES7 issue txid; until it is set the chain shows
+  # sats only. sidestr:dream has no faucet and no poker house seat, so it has
+  # no poker table. The first DREAM chain, sidestr:dreamlab (parent testnet4),
+  # is still pinned in the kit and is no longer offered: to go back, put
+  # {"id":"sidestr:dreamlab","mirror":"https://raw.githubusercontent.com/DreamLab-AI/sidestr-dreamlab/main"}
+  # in place of the first entry. Its seat stays in POKER_CONFIG_JSON below,
+  # unused while the chain is not offered.
+  SIDESTR_CHAINS_JSON: '[{"id":"sidestr:dream","mirror":"https://raw.githubusercontent.com/DreamLab-AI/sidestr-dream/main"},{"id":"sidestr:dreamlab-txbt4","asset_id":"10f8c355f7bbdafb80101146a5973d554a27dd2ee9475f191c2b0b483b43ee5b","ticker":"BLAKES7","label":"BLAKES7","mirror":"https://raw.githubusercontent.com/DreamLab-AI/sidestr-dreamlab-txbt4/main"}]'
   # Poker tables. 'on' shows the poker route (mirrors dreamlab.toml
   # [features].poker); anything else hides it. POKER_CONFIG_JSON mirrors
   # dreamlab.toml [poker] BY HAND (ADR-2005 hand-synced mirror, like
@@ -144,7 +151,7 @@ env:
   # in docs/architecture/kit-compatibility-record.md, which pin-parity verifies
   # against this exact SHA. Never restate the kit version or release notes here;
   # the prose rots on every repin (beta.9 / rc11 / beta.14 all went stale).
-  KIT_REF: '76a9be97dcbfdfe3fa632a1a24cf00bd6c635b41'
+  KIT_REF: '27166b2761b6ba383b5afa1cbf5cfdcce2034226'
 
 jobs:
   gate:

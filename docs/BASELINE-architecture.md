@@ -52,13 +52,18 @@ The deploy job builds and merges **three** WASM/JS frontends under one origin:
 | `/community/bbs/` | Retro ASCII/BBS terminal client (Trunk) | kit crate `nostr-bbs-bbs-client` | `deploy.yml:401` "Build retro ASCII/BBS client with Trunk" |
 
 The forum client also carries the **poker table** at `/community/table`
-(ADR-2009; kit ADR-2020): a practice table in the browser and, because
-`forum-config/dreamlab.toml` `[poker].citizen_pubkey` names a house seat, a
-DREAM table whose hands are dealt by the `nostr-bbs-poker-citizen` service and
-settled on `sidestr:dreamlab`. The service runs in a separate deployment run by
+(ADR-2009; kit ADR-2020): a practice table in the browser and a table for each
+offered chain that has a house seat. `forum-config/dreamlab.toml`
+`[poker].citizen_pubkey` names the house seat of a DREAM table on
+`sidestr:dreamlab`, dealt by the `nostr-bbs-poker-citizen` service; that table
+is shown only while that chain is offered, which it is not now. The service runs in a separate deployment run by
 the operator, not in this repository or the retired Agentbox container. Since kit ADR-2021 the forum
-offers two sidestr chains at once: `deploy.yml` `SIDESTR_CHAINS_JSON` lists
-`sidestr:dreamlab` (DREAM, parent testnet4) and `sidestr:dreamlab-txbt4`
+offers two sidestr chains at once. Since kit ADR-2054 (27 December 2026)
+`deploy.yml` `SIDESTR_CHAINS_JSON` lists `sidestr:dream` (DREAM, parent
+testnet5, mirror `raw.githubusercontent.com/DreamLab-AI/sidestr-dream/main`,
+no faucet and no house seat, so no DREAM poker table) in place of
+`sidestr:dreamlab` (the first DREAM chain, parent testnet4, still pinned in
+the kit and no longer offered), and `sidestr:dreamlab-txbt4`
 (BLAKES7, parent BLAKE2b testnet4 fork, mirror
 `raw.githubusercontent.com/DreamLab-AI/sidestr-dreamlab-txbt4/main`); the wallet has a chain
 switcher, tips may be paid in either asset, and `[poker].citizens` names one
@@ -118,9 +123,9 @@ Two pin mechanisms coexist:
   `docs/architecture/kit-compatibility-record.md`; a crate released alone (core's
   ER-22 beta.16) means the other three are republished to match.
 - **Client + workers** are built by cloning the kit repo at a pinned **git SHA**
-  `KIT_REF = 76a9be97dcbfdfe3fa632a1a24cf00bd6c635b41`, present identically in
+  `KIT_REF = 27166b2761b6ba383b5afa1cbf5cfdcce2034226`, present identically in
   `deploy.yml`, `workers-deploy.yml` and `rust-ci.yml`, and recorded as
-  `CANONICAL_KIT_SHA` in the compatibility record. Kit PRs #251 to #253 change
+  `CANONICAL_KIT_SHA` in the compatibility record. Kit PRs #251 to #253 and #261 change
   only the browser clients, tests and documentation on top of beta.27. Published crate sources are unchanged.
   `kit-pin-guard.yml` (job `kit-crate-parity`) compares them. The
   compatibility record is the running history of every pin and what it brought; this

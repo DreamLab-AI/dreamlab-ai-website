@@ -169,8 +169,10 @@ route in this overlay. (A React prototype previously lived at `/bbs`; it was rem
 in favour of the upstream Rust port — see `docs/sprint/bbs-rust-port-spec.md`.)
 
 The forum's poker table is at `/community/table` (kit crate, not a React
-route): a practice table, and a DREAM table dealt by the `poker-citizen` house
-seat (deployed in the Agentbox container; its home after the move to Stratum is
+route): a practice table, and a BLAKES7 table dealt by a house seat. The DREAM
+table, dealt by the `poker-citizen` house seat on `sidestr:dreamlab`, is not
+shown since DREAM moved to `sidestr:dream`, which has no house seat (kit
+ADR-2054). (The seats were deployed in the Agentbox container; its home after the move to Stratum is
 undecided, see `docs/deployment/README.md` "Operator-host jobs"; `forum-config/dreamlab.toml` `[poker]`, mirrored
 into `deploy.yml` `POKER_CONFIG_JSON`; ADR-2009). Game times are calendar
 events tagged `poker`, scheduled from the table by admins/moderators.
