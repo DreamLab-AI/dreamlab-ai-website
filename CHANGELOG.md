@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Forum kit 1.0.0-beta.29: the relay, auth and pod workers follow one rule on what a suspended or silenced admin can do, and on-device search uses `candle-core` 0.11.1. The workers follow by a separate dispatch; see the compatibility record.
 - `thedreamlab.uk` mirrors the main site. The forum stays at `dreamlab-ai.com`, and forum links on the mirror lead there. Publishing uses a deploy key (`DREAMLAB_UK_DEPLOY_KEY`) instead of a personal token.
 - Relay: a reaction or comment on something the relay no longer holds is shown only to its writer. A card or request about a board that is not stored, or that its author may not read, is refused. Kit PR #268; the relay follows by a separate dispatch.
 - Forum: swiping right further on a post, or holding its Link button, copies the post's text with its link. Swiping the same post or topic row again now works. Kit PR #267, forum client only.
