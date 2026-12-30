@@ -1,5 +1,5 @@
 /**
- * Image optimization utilities for DreamLab AI website
+ * Image optimization utilities for dreamlab AI website
  */
 
 /**
@@ -368,7 +368,7 @@ export const getDominantColor = async (
 };
 
 /**
- * Critical images for the DreamLab AI website
+ * Critical images for the dreamlab AI website
  * These should be preloaded on page load
  */
 export const CRITICAL_IMAGES = {

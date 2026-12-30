@@ -46,7 +46,7 @@ A sudden drop to zero for a search crawler you allow is an incident worth invest
 
 The only way to see how assistants describe you is to ask them, consistently.
 
-1. Write 10–20 questions a real prospect might ask. Mix **category** questions ("residential AI training in the UK"), **comparison** questions ("DreamLab vs …"), and **brand** questions ("what does DreamLab AI do?").
+1. Write 10–20 questions a real prospect might ask. Mix **category** questions ("residential AI training in the UK"), **comparison** questions ("dreamlab vs …"), and **brand** questions ("what does dreamlab AI do?").
 2. Run them monthly in the assistants your audience uses, with web search on and off where the product allows.
 3. Record: were you mentioned, were you cited with a link, were the facts correct, and who else appeared?
 4. Track the trend, not individual answers. Responses vary between runs; a single answer proves little.
@@ -56,7 +56,7 @@ An illustrative log might look like this:
 | Question | Assistant | Mentioned | Cited | Facts correct | Others named |
 |----------|-----------|-----------|-------|---------------|--------------|
 | Residential AI training in the Lake District | ChatGPT (search on) | Yes | Yes | Yes | — |
-| What does DreamLab AI do? | Claude (search off) | Yes | — | Partly (old team size) | — |
+| What does dreamlab AI do? | Claude (search off) | Yes | — | Partly (old team size) | — |
 
 That "Partly" is the most useful entry in the table: it tells you which fact is stale somewhere on the web.
 
@@ -64,7 +64,7 @@ You can automate the panel with the API skills from Phase 3 and the agents from 
 
 ## Third-Party "AI Visibility" Graders
 
-Several tools now score sites for "AI readiness". DreamLab ran three of them before writing ADR-043. They are useful as checklists — they flagged the thin pre-rendered HTML and rated the structured data as shallow — but the concrete JSON-LD errors listed in Chapter 3 came from a separate manual audit, not from any grader. Their overall scores are each vendor's own model, not a measurement of any real assistant. Use them to find issues; do not chase the number.
+Several tools now score sites for "AI readiness". dreamlab ran three of them before writing ADR-043. They are useful as checklists — they flagged the thin pre-rendered HTML and rated the structured data as shallow — but the concrete JSON-LD errors listed in Chapter 3 came from a separate manual audit, not from any grader. Their overall scores are each vendor's own model, not a measurement of any real assistant. Use them to find issues; do not chase the number.
 
 ## A Monthly Routine
 

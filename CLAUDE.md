@@ -1,14 +1,14 @@
-# Claude Code Configuration - DreamLab AI Website
+# Claude Code Configuration - dreamlab AI Website
 
 ## Project Overview
 
-DreamLab AI is a premium AI training and consulting platform. This repo is the
-**branded deployment** of the DreamLab stack: a React marketing SPA at `/`, a
+dreamlab AI is a premium AI training and consulting platform. This repo is the
+**branded deployment** of the dreamlab stack: a React marketing SPA at `/`, a
 Rust/Leptos WASM community forum at `/community/`, and five Rust Cloudflare
 Workers. The forum source code lives **upstream** in the
 [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) kit — this
 repo only carries the operator overlay (`forum-config/`) that pins the kit and
-supplies DreamLab branding, zones, and Cloudflare resource IDs.
+supplies dreamlab branding, zones, and Cloudflare resource IDs.
 
 - **Domain:** dreamlab-ai.com
 - **Hosting:** GitHub Pages (static dual-SPA) + Cloudflare Workers (backend)
@@ -109,7 +109,7 @@ forum-config/          # Operator overlay for the nostr-rust-forum kit
   Cargo.toml           # Pins nostr-bbs-* crates at the kit commit (dual-pin rule!)
   dreamlab.toml        # Operator config: branding, [[zones]], governance, [mesh]
   src/                 # Branding + per-worker entry shims
-  deploy/              # Per-worker wrangler.toml with DreamLab CF resource IDs
+  deploy/              # Per-worker wrangler.toml with dreamlab CF resource IDs
 
 scripts/
   generate-workshop-list.mjs   # Pre-build: workshops → src/data/workshop-list.json

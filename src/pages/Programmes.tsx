@@ -843,7 +843,7 @@ const ProgrammesDesktop = () => {
         <div className="container px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+              &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
             </p>
             <div className="flex space-x-6">
               <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
@@ -873,7 +873,7 @@ const COURSES_JSON_LD = JSON.stringify({
       name: p.title,
       description: p.description,
       url: 'https://dreamlab-ai.com/programmes/',
-      provider: { '@type': 'Organization', name: 'DreamLab AI Consulting Ltd', sameAs: 'https://dreamlab-ai.com/' },
+      provider: { '@type': 'Organization', name: 'dreamlab AI Consulting Ltd', sameAs: 'https://dreamlab-ai.com/' },
       offers: { '@type': 'Offer', category: 'Paid', availability: 'https://schema.org/InStock', description: SITE_FACTS.pricingNote },
       hasCourseInstance: {
         '@type': 'CourseInstance',
@@ -881,7 +881,7 @@ const COURSES_JSON_LD = JSON.stringify({
         courseWorkload: p.duration,
         location: {
           '@type': 'Place',
-          name: 'DreamLab, Lake District',
+          name: 'dreamlab, Lake District',
           address: { '@type': 'PostalAddress', addressRegion: 'Cumbria', addressCountry: 'GB' },
         },
       },
@@ -891,7 +891,7 @@ const COURSES_JSON_LD = JSON.stringify({
 
 const Programmes = () => {
   useOGMeta({
-    title: "Programmes | DreamLab Applied Innovation Lab",
+    title: "Programmes | dreamlab Applied Innovation Lab",
     description: "Outcome-based residential programmes spanning enterprise innovation, AI deployment, geospatial intelligence, immersive experiences, cyber infrastructure, and creative production. TRL 2-8, Lake District facility.",
     url: "https://dreamlab-ai.com/programmes",
   });

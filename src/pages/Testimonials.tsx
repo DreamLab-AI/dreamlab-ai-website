@@ -125,7 +125,7 @@ const TestimonialsDesktop = () => (
       <div className="container">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+            &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
           </p>
           <a href="/privacy/" className="text-sm text-muted-foreground hover:text-purple-400 transition-colors">
             Privacy Policy
@@ -183,7 +183,7 @@ const TestimonialsMobile = () => {
           <a href="https://bsky.app/profile/thedreamlab.bsky.social" target="_blank" rel="noopener noreferrer">Bluesky</a>
         </div>
         <p className="text-[12px] text-white/55 mt-6">
-          © {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+          © {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
         </p>
       </footer>
     </>
@@ -193,7 +193,7 @@ const TestimonialsMobile = () => {
 const Testimonials = () => {
   useOGMeta({
     ...PAGE_OG_CONFIGS.home,
-    title: "Success Stories | DreamLab AI",
+    title: "Success Stories | dreamlab AI",
     description: "Hear from business leaders and creatives who've transformed their work through our AI training programmes."
   });
 

@@ -43,7 +43,7 @@ const text = (html) => {
 };
 
 const parts = [
-  '# DreamLab AI — full site text',
+  '# dreamlab AI — full site text',
   '',
   `> The main pages of ${origin} as plain text, generated at build time from the published HTML. ` +
     `The short index is ${origin}/llms.txt; every free lesson has a Markdown source listed in ${origin}/workshops/llms.txt.`,

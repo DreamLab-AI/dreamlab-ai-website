@@ -1,12 +1,12 @@
-# DreamLab
+# dreamlab
 
-> DreamLab is an Applied Innovation Lab in the UK Lake District. Teams co-create
+> dreamlab is an Applied Innovation Lab in the UK Lake District. Teams co-create
 > with 40+ deep tech specialists across AI, immersive XR, cyber trust and
 > creative technology through residential programmes, embedded R&D residencies
 > and free self-guided courses. Primary calls to action: explore programmes at
 > /programmes or book a discovery call via /contact (info@dreamlab-ai.com).
 
-DreamLab serves enterprise and SME teams. The site is a React single-page
+dreamlab serves enterprise and SME teams. The site is a React single-page
 application; a Nostr-based community forum lives at /community/ and a retro
 BBS client at /community/bbs/.
 
@@ -15,7 +15,7 @@ BBS client at /community/bbs/.
 - [Programmes](https://dreamlab-ai.com/programmes/): Residential deep tech training programmes for enterprise and SME teams
 - [Co-Create](https://dreamlab-ai.com/co-create/): Embedded R&D sprints and co-creation residencies at the Lake District facility
 - [Research](https://dreamlab-ai.com/research/): Research output, system design work and demonstration videos
-- [Ecosystem](https://dreamlab-ai.com/ecosystem/): The open-source VisionFlow ecosystem DreamLab builds and operates
+- [Ecosystem](https://dreamlab-ai.com/ecosystem/): The open-source VisionFlow ecosystem dreamlab builds and operates
 - [Team](https://dreamlab-ai.com/team/): The 40+ specialist network with biographies
 - [Contact](https://dreamlab-ai.com/contact/): Enquiries and discovery-call booking (E2E-encrypted form)
 

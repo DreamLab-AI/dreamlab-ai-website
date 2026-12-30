@@ -521,7 +521,7 @@ const WorkshopIndexDesktop = () => {
         <div className="container">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+              &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
             </p>
             <div className="flex items-center gap-6">
               <Link to="/privacy" className="text-sm text-muted-foreground hover:text-purple-400 transition-colors">

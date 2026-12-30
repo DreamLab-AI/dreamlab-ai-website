@@ -27,7 +27,7 @@ export interface OGMetaConfig {
 }
 
 const DEFAULT_CONFIG: Partial<OGMetaConfig> = {
-  siteName: 'DreamLab AI Consulting Ltd.',
+  siteName: 'dreamlab AI Consulting Ltd.',
   locale: 'en_GB',
   twitterCard: 'summary_large_image',
   twitterSite: '@thedreamlab',
@@ -55,68 +55,68 @@ const OG_IMAGES = {
  */
 export const PAGE_OG_CONFIGS: Record<string, OGMetaConfig> = {
   home: {
-    title: 'AI & Agents Residential Training in the Lake District | DreamLab',
-    description: `Residential AI and agentic training in the Lake District, Cumbria. DreamLab is an Applied Innovation Lab: teams build with ${SITE_FACTS.specialists} specialists in AI, XR, cyber trust and creative technology. Free self-guided AI curriculum.`,
+    title: 'AI & Agents Residential Training in the Lake District | dreamlab',
+    description: `Residential AI and agentic training in the Lake District, Cumbria. dreamlab is an Applied Innovation Lab: teams build with ${SITE_FACTS.specialists} specialists in AI, XR, cyber trust and creative technology. Free self-guided AI curriculum.`,
     url: `${BASE_URL}/`,
     image: OG_IMAGES.default,
-    imageAlt: 'DreamLab AI residential training facility in the Lake District',
+    imageAlt: 'dreamlab AI residential training facility in the Lake District',
   },
   programmes: {
-    title: 'Programmes | DreamLab Applied Innovation Lab',
+    title: 'Programmes | dreamlab Applied Innovation Lab',
     description: 'Outcome-based residential programmes: scale innovation, operationalise AI, unlock geospatial intelligence, create immersive experiences, secure infrastructure, and modernise creative production. TRL 2-8, Lake District.',
     url: `${BASE_URL}/programmes`,
     image: OG_IMAGES.programmes,
-    imageAlt: 'DreamLab Programme Tracks',
+    imageAlt: 'dreamlab Programme Tracks',
     type: 'website',
   },
   coCreate: {
-    title: 'Co-Create With Us | DreamLab Applied Innovation Lab',
+    title: 'Co-Create With Us | dreamlab Applied Innovation Lab',
     description: 'Embed your team in our Lake District innovation lab. Enterprise residencies, SME innovation sprints, and Innovate UK KTP partnerships for deep tech co-creation.',
     url: `${BASE_URL}/co-create`,
     image: OG_IMAGES.coCreate,
-    imageAlt: 'DreamLab Co-Creation Model',
+    imageAlt: 'dreamlab Co-Creation Model',
   },
   research: {
-    title: 'Research Lineage | DreamLab Applied Innovation Lab',
+    title: 'Research Lineage | dreamlab Applied Innovation Lab',
     description: '16 years of deep tech research (Octave 2007-2023) powering applied innovation. Multi-viewpoint immersive AI, nuclear decommissioning, collaborative intelligence.',
     url: `${BASE_URL}/research`,
     image: OG_IMAGES.research,
-    imageAlt: 'DreamLab Research Heritage',
+    imageAlt: 'dreamlab Research Heritage',
   },
   ecosystem: {
-    title: 'VisionFlow Ecosystem | DreamLab AI',
-    description: 'The open software stack behind DreamLab: VisionClaw knowledge reasoning, the Loom model-swappable grounding façade, the Stratum shared sovereign node, solid-pod-rs data pods, the nostr-rust-forum community substrate, and the DreamLab edge deployment — one DID:Nostr identity spine.',
+    title: 'VisionFlow Ecosystem | dreamlab AI',
+    description: 'The open software stack behind dreamlab: VisionClaw knowledge reasoning, the Loom model-swappable grounding façade, the Stratum shared sovereign node, solid-pod-rs data pods, the nostr-rust-forum community substrate, and the dreamlab edge deployment — one DID:Nostr identity spine.',
     url: `${BASE_URL}/ecosystem`,
     image: OG_IMAGES.research,
     imageAlt: 'VisionFlow six-substrate software ecosystem',
   },
   workshops: {
-    title: 'Self-Guided Workshops | DreamLab Applied Innovation Lab',
+    title: 'Self-Guided Workshops | dreamlab Applied Innovation Lab',
     description: 'Free self-guided AI curriculum covering AI APIs, Claude Code, Codex, local AI, RAG, agents, testing, publishing and AI search discovery. No registration required.',
     url: `${BASE_URL}/workshops`,
     image: OG_IMAGES.workshops,
-    imageAlt: 'DreamLab Workshops - AI-Powered Knowledge Work',
+    imageAlt: 'dreamlab Workshops - AI-Powered Knowledge Work',
   },
   team: {
-    title: 'Our Team | DreamLab Applied Innovation Lab',
-    description: 'Meet the DreamLab specialist network across AI, XR, cyber trust, audio and creative technology. Read biographies and choose expertise for your project.',
+    title: 'Our Team | dreamlab Applied Innovation Lab',
+    description: 'Meet the dreamlab specialist network across AI, XR, cyber trust, audio and creative technology. Read biographies and choose expertise for your project.',
     url: `${BASE_URL}/team`,
     image: OG_IMAGES.team,
-    imageAlt: 'DreamLab Team - Multi-Disciplinary Expertise',
+    imageAlt: 'dreamlab Team - Multi-Disciplinary Expertise',
   },
   contact: {
-    title: 'Contact Us | DreamLab Applied Innovation Lab',
-    description: 'Get in touch with DreamLab. Book a discovery call, schedule a lab visit, or enquire about programme tracks and co-creation engagements.',
+    title: 'Contact Us | dreamlab Applied Innovation Lab',
+    description: 'Get in touch with dreamlab. Book a discovery call, schedule a lab visit, or enquire about programme tracks and co-creation engagements.',
     url: `${BASE_URL}/contact`,
     image: OG_IMAGES.team,
-    imageAlt: 'Contact DreamLab',
+    imageAlt: 'Contact dreamlab',
   },
   privacy: {
-    title: 'Privacy Policy | DreamLab AI Consulting',
-    description: 'DreamLab AI Consulting privacy policy. Learn how we protect your data and maintain your privacy.',
+    title: 'Privacy Policy | dreamlab AI Consulting',
+    description: 'dreamlab AI Consulting privacy policy. Learn how we protect your data and maintain your privacy.',
     url: `${BASE_URL}/privacy`,
     image: OG_IMAGES.default,
-    imageAlt: 'DreamLab AI Privacy Policy',
+    imageAlt: 'dreamlab AI Privacy Policy',
   },
 };
 
@@ -125,11 +125,11 @@ export const PAGE_OG_CONFIGS: Record<string, OGMetaConfig> = {
  */
 export function getWorkshopOGConfig(workshopId: string, workshopTitle: string, workshopDescription: string, pageSlug?: string): OGMetaConfig {
   return {
-    title: `${workshopTitle} | DreamLab AI Workshops`,
+    title: `${workshopTitle} | dreamlab AI Workshops`,
     description: workshopDescription,
     url: `${BASE_URL}/workshops/${workshopId}${pageSlug ? `/${pageSlug}` : ''}`,
     image: OG_IMAGES.workshops,
-    imageAlt: `DreamLab AI Workshop - ${workshopTitle}`,
+    imageAlt: `dreamlab AI Workshop - ${workshopTitle}`,
     type: 'article',
     section: 'Workshops',
   };

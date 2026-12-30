@@ -134,7 +134,7 @@ const MobileTeamCard = ({
             <div className="min-w-0">
               <DrawerTitle className="text-[18px] text-[#FAFAFA]">{name}</DrawerTitle>
               <DrawerDescription className="text-white/60">
-                {role || "DreamLab specialist"}
+                {role || "dreamlab specialist"}
               </DrawerDescription>
             </div>
           </DrawerHeader>
@@ -285,7 +285,7 @@ const TeamDesktop = ({ teamMembers, loading, selectedMembers, onToggle, onEnquir
       <div className="container">
         <div className="flex flex-col md:flex-row justify-between items-center border-t border-muted pt-8">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+            &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
           </p>
           <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
             <nav aria-label="Social media links">

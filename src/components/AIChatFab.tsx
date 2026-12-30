@@ -572,7 +572,7 @@ export const AIChatFab = () => {
               <div className="text-center text-muted-foreground text-sm py-8">
                 <MessageSquare className="w-8 h-8 mx-auto mb-3 opacity-40" />
                 <p>
-                  Ask anything about DreamLab training, workshops, or how AI
+                  Ask anything about dreamlab training, workshops, or how AI
                   agents can help your team.
                 </p>
                 <p className="mt-3 text-xs text-muted-foreground/50">

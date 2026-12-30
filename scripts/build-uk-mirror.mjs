@@ -19,7 +19,7 @@ export const FORUM_DIRS = ["community", "bbs"];
 export const FORUM_REDIRECT = `(function(){var l=window.location;if(/^\\/(community|bbs)(\\/|$)/.test(l.pathname)){l.replace(${JSON.stringify(MAIN_ORIGIN)}+l.pathname+l.search+l.hash);}})();`;
 
 const stub = (path) => `<!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><title>DreamLab community</title>
+<html lang="en-GB"><head><meta charset="utf-8"><title>dreamlab community</title>
 <link rel="canonical" href="${MAIN_ORIGIN}${path}">
 <script>${FORUM_REDIRECT}</script>
 <noscript><meta http-equiv="refresh" content="0; url=${MAIN_ORIGIN}${path}"></noscript>

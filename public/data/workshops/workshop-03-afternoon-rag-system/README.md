@@ -158,4 +158,4 @@ Or begin with the fundamentals:
 
 ---
 
-*This workshop is part of the DreamLab AI "AI-Powered Knowledge Work" series. Phase 5 of 9.*
+*This workshop is part of the dreamlab AI "AI-Powered Knowledge Work" series. Phase 5 of 9.*

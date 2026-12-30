@@ -29,7 +29,7 @@ const SUBMIT_TEXT = "Sign Up";
 const RELAY_URL = import.meta.env.VITE_RELAY_URL || "";
 const ADMIN_PUBKEY = import.meta.env.VITE_ADMIN_PUBKEY || "";
 const MONITOR_PUBKEY = import.meta.env.VITE_MONITOR_PUBKEY || "";
-const SIGNUP_SUBJECT = "DreamLab website signup";
+const SIGNUP_SUBJECT = "dreamlab website signup";
 
 /**
  * Renders an enhanced email signup form with name field and consent checkbox.
@@ -151,7 +151,7 @@ export const EmailSignupForm = () => {
             htmlFor="consent"
             className="text-xs text-muted-foreground/80 leading-tight cursor-pointer hover:text-muted-foreground transition-colors"
           >
-            I agree to receive emails from DreamLab about projects, opportunities, and news. You can unsubscribe at any time. See our <a href="/privacy/" className="underline hover:text-purple-400 transition-colors">Privacy Policy</a> for more information.
+            I agree to receive emails from dreamlab about projects, opportunities, and news. You can unsubscribe at any time. See our <a href="/privacy/" className="underline hover:text-purple-400 transition-colors">Privacy Policy</a> for more information.
           </Label>
         </div>
       </div>

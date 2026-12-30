@@ -190,7 +190,7 @@ const WorkshopPage = ({ initialManifest = null, initialContent = '' }: {
     workshopId || '',
     // pageTitle is set by the generator only where a heading collides.
     lessonPage?.pageTitle || lessonTitle || manifest?.title || 'Workshop',
-    manifest?.description || `${lessonTitle || manifest?.title || 'Self-guided learning'} — free DreamLab AI curriculum.`,
+    manifest?.description || `${lessonTitle || manifest?.title || 'Self-guided learning'} — free dreamlab AI curriculum.`,
     currentActualSlug,
   ));
 

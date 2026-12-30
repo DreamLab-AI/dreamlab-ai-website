@@ -1,5 +1,5 @@
 /**
- * The figures the site states about DreamLab, in one place. Pages import from
+ * The figures the site states about dreamlab, in one place. Pages import from
  * here instead of typing numbers by hand; the static files that cannot import
  * (index.html, public/llms.txt) are checked against this file by
  * src/data/__tests__/site-facts.test.ts.

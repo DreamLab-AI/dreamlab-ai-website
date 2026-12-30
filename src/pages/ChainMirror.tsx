@@ -14,14 +14,14 @@ const CHAINS = [
   },
   {
     id: "sidestr:dreamlab",
-    label: "DreamLab",
+    label: "dreamlab",
     parent: "Bitcoin testnet4",
     signer: "7092810a05359b29acfa1f884d0e1a8e0290309e1133198b0f059447a4c76d62",
     repo: "sidestr-dreamlab",
   },
   {
     id: "sidestr:dreamlab-txbt4",
-    label: "DreamLab txbt4",
+    label: "dreamlab txbt4",
     parent: "BLAKE2b testnet4",
     signer: "5e05b5bae0b9eff8dfd893444817558f67a6acfc8d47b0b65022d5c7c6665f2f",
     repo: "sidestr-dreamlab-txbt4",
@@ -74,7 +74,7 @@ function useSignedTips() {
 export default function ChainMirror() {
   const tips = useSignedTips();
 
-  useEffect(() => { document.title = "Experimental chains | DreamLab AI"; }, []);
+  useEffect(() => { document.title = "Experimental chains | dreamlab AI"; }, []);
 
   return (
     <div className="min-h-screen bg-[#08111f] text-slate-100">

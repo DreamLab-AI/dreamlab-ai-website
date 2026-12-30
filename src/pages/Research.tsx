@@ -39,7 +39,7 @@ const technicalSpecs = [
 
 const Research = () => {
   useOGMeta({
-    title: "Research Lineage | DreamLab Applied Innovation Lab",
+    title: "Research Lineage | dreamlab Applied Innovation Lab",
     description: "16 years of deep tech research (Octave 2007-2023) powering applied innovation. Multi-viewpoint immersive AI, nuclear decommissioning, collaborative intelligence.",
     url: "https://dreamlab-ai.com/research",
   });
@@ -340,7 +340,7 @@ const Research = () => {
               <div className="md:col-span-2">
                 <h3 className="text-2xl font-bold mb-4 text-cyan-300">From Octave to the Applied Innovation Lab</h3>
                 <p className="text-lg text-slate-200 mb-6">
-                  The Octave project represents one of the longest-running collaborative VR research programmes in the UK, continuously evolving from 2007 to 2023. That 16-year body of work (multi-user systems, real-world nuclear applications, and AI-mediated teamwork) now forms the research foundation of the DreamLab Applied Innovation Lab.
+                  The Octave project represents one of the longest-running collaborative VR research programmes in the UK, continuously evolving from 2007 to 2023. That 16-year body of work (multi-user systems, real-world nuclear applications, and AI-mediated teamwork) now forms the research foundation of the dreamlab Applied Innovation Lab.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex items-center gap-3">

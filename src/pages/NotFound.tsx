@@ -7,7 +7,7 @@ const NotFound = () => {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "404 — Page not found | DreamLab AI";
+    document.title = "404 — Page not found | dreamlab AI";
 
     if (import.meta.env.DEV) {
       console.warn(

@@ -183,7 +183,7 @@ describe("Contact page", () => {
       ENQUIRY_CONTENT,
       expect.any(Uint8Array),
       ADMIN,
-      "DreamLab website enquiry"
+      "dreamlab website enquiry"
     );
     // The wrap is published to the configured relay.
     expect(publishGiftWrapMock).toHaveBeenCalledWith(RELAY, WRAP, {

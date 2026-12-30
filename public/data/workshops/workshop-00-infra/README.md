@@ -135,11 +135,11 @@ git config --global user.name "Your Name"
 
 ## About This Workshop
 
-This workshop is part of the [DreamLab AI](https://dreamlab-ai.com/) training programme. It serves as the foundation workshop — the prerequisite infrastructure that all other DreamLab workshops build upon. Whether your next step is web development, data science, creative coding, or academic writing, the tools and workflows established here will serve you throughout.
+This workshop is part of the [dreamlab AI](https://dreamlab-ai.com/) training programme. It serves as the foundation workshop — the prerequisite infrastructure that all other dreamlab workshops build upon. Whether your next step is web development, data science, creative coding, or academic writing, the tools and workflows established here will serve you throughout.
 
 ### What Comes After This Workshop?
 
-Once you have completed this infrastructure workshop, you are prepared for any DreamLab AI specialist workshop. Each builds on the Git, GitHub, VS Code, and AI assistant foundations established here. Check the [DreamLab AI workshops page](https://dreamlab-ai.com/workshops) for the full catalogue.
+Once you have completed this infrastructure workshop, you are prepared for any dreamlab AI specialist workshop. Each builds on the Git, GitHub, VS Code, and AI assistant foundations established here. Check the [dreamlab AI workshops page](https://dreamlab-ai.com/workshops) for the full catalogue.
 
 This guide is a living document. As you work through it, feel free to contribute improvements or ask questions.
 

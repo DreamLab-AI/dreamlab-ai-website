@@ -1,16 +1,16 @@
-# DreamLab AI Website Content
+# dreamlab AI Website Content
 # Structured text extraction for WASM-based rebuild
 # Generated: 2026-01-23
 
 meta:
-  company: "DreamLab AI Consulting Ltd"
+  company: "dreamlab AI Consulting Ltd"
   email: "info@dreamlab-ai.com"
   social:
     bluesky: "https://bsky.app/profile/thedreamlab.bsky.social"
     linkedin: "https://www.linkedin.com/company/dreamlab-ai-consulting/?"
     instagram: "#" # Coming soon
   affiliate_partners:
-    - name: "DreamLab Creative Tech"
+    - name: "dreamlab Creative Tech"
       url: "https://dreamlab-ai.com"
     - name: "Agentic Alliance"
       url: "https://agenticalliance.com/"
@@ -62,7 +62,7 @@ pages:
       consent_text: "Join hundreds of industry professionals staying ahead of the curve"
 
     footer:
-      copyright: "© {year} DreamLab AI Consulting Ltd. All rights reserved."
+      copyright: "© {year} dreamlab AI Consulting Ltd. All rights reserved."
       privacy_link: "/privacy"
 
   testimonials:
@@ -84,19 +84,19 @@ pages:
       - id: "viv-andrews"
         name: "Viv Andrews"
         role: "Gorton Monastery"
-        quote: "Half an hour with DreamLab produced three years of practicable strategy. Previously unfathomable depths of planning achieved in the blink of an eye."
+        quote: "Half an hour with dreamlab produced three years of practicable strategy. Previously unfathomable depths of planning achieved in the blink of an eye."
         location_detail: "Gorton Monastery, Manchester"
         featured: true
       - id: "peter-woodbridge"
         name: "Peter Woodbridge"
-        role: "CTO, DreamLab AI (trained by DreamLab)"
+        role: "CTO, dreamlab AI (trained by dreamlab)"
         quote: "If you want to move past the superficial hype of prompt engineering and actually learn how to architect autonomous systems, Dr. John O'Hare's training is the gold standard. He quite literally taught me everything I know about Agentic AI, taking me from a conceptual understanding to being able to build and deploy sophisticated, multi-agent frameworks."
         location_detail: "Google review, October 2026"
         featured: true
       - id: "google-local-guide-2026-10"
         name: "Google reviewer"
         role: "Course attendee, Local Guide"
-        quote: "A thoroughly enjoyable few days getting familiar with Claude, GitHub and basic principles of utilising AI for engineering. I've since built, tested and released a superb desktop UI to support complex trading platform integration. As if having a mainline of functional information wasn't enough it was all delivered in their incredibly beautiful premises in the lakes. Thanks DreamLab. Dreamy."
+        quote: "A thoroughly enjoyable few days getting familiar with Claude, GitHub and basic principles of utilising AI for engineering. I've since built, tested and released a superb desktop UI to support complex trading platform integration. As if having a mainline of functional information wasn't enough it was all delivered in their incredibly beautiful premises in the lakes. Thanks dreamlab. Dreamy."
         location_detail: "Google review, October 2026"
         featured: true
       - id: "andy-mills"
@@ -127,7 +127,7 @@ pages:
     hero:
       badge: "Residential Training"
       headline: "Deep learning with no distractions"
-      description: "Train with the DreamLab collective: 40+ specialists including Emmy nominees, PhD researchers, and BAFTA-recognised talent. Multi-instructor delivery at our Lake District residential facility."
+      description: "Train with the dreamlab collective: 40+ specialists including Emmy nominees, PhD researchers, and BAFTA-recognised talent. Multi-instructor delivery at our Lake District residential facility."
       cta_primary: "Book Your Training"
       cta_secondary: "Download Brochure"
 

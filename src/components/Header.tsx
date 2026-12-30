@@ -23,18 +23,18 @@ const BLUESKY_URL = "https://bsky.app/profile/thedreamlab.bsky.social";
 
 /**
  * Wordmark used on the mobile nav bar and in the menu overlay: the golden-field
- * mark plus DREAMLAB AI. Links home. The animated SVG respects
+ * mark plus dreamlab AI. Links home. The animated SVG respects
  * prefers-reduced-motion on its own.
  */
 const Wordmark = ({ onClick }: { onClick?: () => void }) => (
   <Link
     to="/"
     onClick={onClick}
-    aria-label="DreamLab home"
+    aria-label="dreamlab home"
     className="flex items-center gap-2"
   >
     <img src="/brand/mark-animated.svg" alt="" width={24} height={24} className="w-6 h-6 shrink-0" />
-    <span className="text-[14px] font-semibold tracking-[0.14em] text-[#FAFAFA]">DREAMLAB AI</span>
+    <span className="text-[14px] font-semibold tracking-[0.14em] text-[#FAFAFA]">dreamlab AI</span>
   </Link>
 );
 
@@ -107,7 +107,7 @@ const MobileMenu = ({ open, onOpenChange }: { open: boolean; onOpenChange: (v: b
         >
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
           <Dialog.Description className="sr-only">
-            Navigate to any DreamLab destination.
+            Navigate to any dreamlab destination.
           </Dialog.Description>
 
           {/* Overlay's own nav bar, mirroring the 56px root bar */}
@@ -242,7 +242,7 @@ export const Header = () => {
             <DropdownMenuTrigger asChild>
               <button className="flex items-center gap-2 md:gap-3 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 rounded min-h-[48px] min-w-[48px] px-3 py-2" aria-label="Main navigation menu">
                 <img src="/brand/mark-animated.svg" alt="" width={36} height={36} className="w-9 h-9 shrink-0 transition-transform duration-300 group-hover:scale-110" />
-                <span className="font-semibold text-lg tracking-[0.12em] group-hover:text-purple-400 transition-colors duration-300">DREAMLAB AI</span>
+                <span className="font-semibold text-lg tracking-[0.12em] group-hover:text-purple-400 transition-colors duration-300">dreamlab AI</span>
                 <ChevronDown className="h-5 w-5 md:h-4 md:w-4 shrink-0 text-muted-foreground group-hover:text-purple-400 transition-all duration-300 group-hover:rotate-180" aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>

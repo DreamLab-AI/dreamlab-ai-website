@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Image Optimization Script for DreamLab AI Website
+# Image Optimization Script for dreamlab AI Website
 # This script optimizes PNG images in the public directory
 
 echo "Starting image optimization..."

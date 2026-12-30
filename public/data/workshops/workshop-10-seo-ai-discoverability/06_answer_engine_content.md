@@ -18,7 +18,7 @@ Put the direct answer in the first sentence under a heading, then elaborate.
 
 > **Weak:** "There are many factors to consider when thinking about residential training, and every organisation is different…"
 >
-> **Strong:** "DreamLab's residential programmes run for five days at a dedicated facility in the Lake District. Each cohort…"
+> **Strong:** "dreamlab's residential programmes run for five days at a dedicated facility in the Lake District. Each cohort…"
 
 ### Question-shaped headings
 
@@ -46,7 +46,7 @@ Linking to primary sources makes your page more trustworthy to human readers, an
 
 ## A Visible FAQ — Done Properly
 
-A short FAQ answering the questions people actually ask is one of the most practical additions you can make. The DreamLab homepage carries a short set of question-and-answer pairs in its pre-rendered HTML, mirrored word-for-word in `FAQPage` JSON-LD (ADR-043). One answers the query the site most wants to be found for — "AI and agentic training in the Lake District" — in a single quotable paragraph. The word-for-word part matters: structured data must match visible content (Chapter 3).
+A short FAQ answering the questions people actually ask is one of the most practical additions you can make. The dreamlab homepage carries a short set of question-and-answer pairs in its pre-rendered HTML, mirrored word-for-word in `FAQPage` JSON-LD (ADR-043). One answers the query the site most wants to be found for — "AI and agentic training in the Lake District" — in a single quotable paragraph. The word-for-word part matters: structured data must match visible content (Chapter 3).
 
 Good FAQ questions come from real sources: sales enquiries, support emails, the "People also ask" box, and the questions you hear on calls.
 
@@ -73,12 +73,12 @@ Practical steps:
 
 The proposal also suggests offering clean Markdown versions of important pages.
 
-DreamLab publishes one. Here is its opening:
+dreamlab publishes one. Here is its opening:
 
 ```markdown
-# DreamLab
+# dreamlab
 
-> DreamLab is an Applied Innovation Lab in the UK Lake District. Teams co-create
+> dreamlab is an Applied Innovation Lab in the UK Lake District. Teams co-create
 > with 40+ deep tech specialists across AI, immersive XR, cyber trust and
 > creative technology through residential programmes, embedded R&D residencies
 > and free self-guided courses.

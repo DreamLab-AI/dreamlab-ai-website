@@ -227,7 +227,7 @@ const faqItems = [
 
 const Ventures = () => {
   useOGMeta({
-    title: "Venture Lab | DreamLab Applied Innovation",
+    title: "Venture Lab | dreamlab Applied Innovation",
     description: `Deep tech accelerator for startups and scaleups. Access ${SITE_FACTS.specialists} specialists, enterprise infrastructure, and 30 years of R&D heritage through structured build sprints, residencies, and ongoing partnership.`,
     url: "https://dreamlab-ai.com/ventures",
   });
@@ -722,7 +722,7 @@ const Ventures = () => {
         <div className="container relative z-10 px-5 md:px-4">
           <div className="flex flex-col md:flex-row justify-between items-center border-t border-purple-500/20 pt-8 gap-6">
             <p className="text-sm md:text-base text-muted-foreground text-center md:text-left">
-              &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+              &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
             </p>
             <div className="flex flex-col md:flex-row items-center gap-5 md:gap-6">
               <nav aria-label="Social media links">

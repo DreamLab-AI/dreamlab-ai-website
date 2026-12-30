@@ -1,10 +1,10 @@
 {
   "name": "dreamlab-ai-website",
-  "description": "DreamLab AI - Deep Agentic AI Training Platform for businesses and professionals",
+  "description": "dreamlab AI - Deep Agentic AI Training Platform for businesses and professionals",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "author": "DreamLab AI",
+  "author": "dreamlab AI",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",

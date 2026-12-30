@@ -20,4 +20,4 @@ The installation increased visitor engagement by 45% and extended the average vi
 
 ## Client Testimonial
 
-"The DreamLab team delivered an experience that exceeded our expectations. The seamless blend of technology and art created an engaging experience that appealed to visitors of all ages. We've received overwhelming positive feedback and have extended the installation's run twice due to popular demand." 
+"The dreamlab team delivered an experience that exceeded our expectations. The seamless blend of technology and art created an engaging experience that appealed to visitors of all ages. We've received overwhelming positive feedback and have extended the installation's run twice due to popular demand." 

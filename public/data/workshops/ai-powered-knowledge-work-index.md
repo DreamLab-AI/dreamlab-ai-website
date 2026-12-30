@@ -147,7 +147,7 @@ Make what you publish findable and citable by search engines and AI answer engin
 
 ## Concept Map (ontology-grounded)
 
-How the curriculum's concepts formally relate, drawn from the DreamLab knowledge
+How the curriculum's concepts formally relate, drawn from the dreamlab knowledge
 graph (Ontology Loom, 8,100+ classes):
 
 - **AI Agent** *requires* Tool Use + Large Language Models + Memory Management;
@@ -233,4 +233,4 @@ Ready to transform your professional practice with AI?
 
 ---
 
-*Last Updated: 2026-10-10 — Phase 10 (SEO & AI Discoverability) added; concept map grounded via the DreamLab Ontology Loom*
+*Last Updated: 2026-10-10 — Phase 10 (SEO & AI Discoverability) added; concept map grounded via the dreamlab Ontology Loom*

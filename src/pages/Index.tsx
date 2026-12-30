@@ -137,8 +137,8 @@ const cardCount = (card: { id: string; count: number }) =>
 // Featured team members
 const featuredTeam = [
   { name: "Dr John O'Hare", domain: "AI & Immersive Systems", role: "Chief Hallucination Officer", image: "/images/team/04.webp" },
-  { name: "Pete Woodbridge", domain: "CTO, DREAMLAB", role: "CTO", image: "/images/team/02.webp" },
-  { name: "Ste Moyler", domain: "Chief Creative Officer, DREAMLAB", role: "Creative Lead", image: "/images/team/03.webp" },
+  { name: "Pete Woodbridge", domain: "CTO, dreamlab", role: "CTO", image: "/images/team/02.webp" },
+  { name: "Ste Moyler", domain: "Chief Creative Officer, dreamlab", role: "Creative Lead", image: "/images/team/03.webp" },
 ];
 
 // Facility images for the desktop carousel
@@ -225,7 +225,7 @@ const IndexMobile = () => (
       sizes="100vw"
       width="640"
       height="360"
-      alt="DreamLab Innovation Facility, Lake District"
+      alt="dreamlab Innovation Facility, Lake District"
       className="w-full h-[200px] object-cover"
       loading="lazy"
     />
@@ -316,7 +316,7 @@ const IndexMobile = () => (
         <a href="https://bsky.app/profile/thedreamlab.bsky.social" target="_blank" rel="noopener noreferrer">Bluesky</a>
       </div>
       <p className="text-[12px] text-white/55 mt-6">
-        © {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+        © {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
       </p>
     </footer>
 
@@ -364,7 +364,7 @@ const IndexDesktop = () => {
             className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 animate-slide-up max-w-5xl leading-tight"
             style={{ textShadow: '0 0 40px rgba(212, 165, 116, 0.4), 0 0 80px rgba(205, 127, 50, 0.2)' }}
           >
-            <span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 text-transparent bg-clip-text">DREAMLAB AI</span>
+            <span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 text-transparent bg-clip-text">dreamlab AI</span>
           </h1>
 
           <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-foreground/90 max-w-3xl mb-8 animate-slide-up font-normal tracking-wide leading-relaxed" style={{ animationDelay: '0.1s' }}>
@@ -442,7 +442,7 @@ const IndexDesktop = () => {
             </div>
 
             <div className="relative aspect-video rounded-xl overflow-hidden shadow-2xl shadow-purple-500/10">
-              <FadeCarousel images={facilityImages} index={facilityIndex} alt="DreamLab Innovation Facility, Lake District" />
+              <FadeCarousel images={facilityImages} index={facilityIndex} alt="dreamlab Innovation Facility, Lake District" />
             </div>
           </div>
         </div>
@@ -700,7 +700,7 @@ const IndexDesktop = () => {
         <div className="container relative z-10 px-5 md:px-4">
           <div className="flex flex-col md:flex-row justify-between items-center border-t border-purple-500/20 pt-8 gap-6">
             <p className="text-sm md:text-base text-muted-foreground text-center md:text-left">
-              &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+              &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
             </p>
             <div className="flex flex-col md:flex-row items-center gap-5 md:gap-6">
               <nav aria-label="Social media links">
@@ -736,31 +736,31 @@ const IndexDesktop = () => {
 // client navigation instead of leaking into other routes' structured data.
 const FAQS: { q: string; a: string }[] = [
   {
-    q: 'Does DreamLab run AI and agentic training in the Lake District?',
-    a: 'Yes. DreamLab runs residential AI and agents training from its facility in the Lake District, Cumbria. Teams work with specialists on agentic workflows, AI integration and rapid prototyping, scoped to their own projects, and can continue with the free self-guided curriculum afterwards.',
+    q: 'Does dreamlab run AI and agentic training in the Lake District?',
+    a: 'Yes. dreamlab runs residential AI and agents training from its facility in the Lake District, Cumbria. Teams work with specialists on agentic workflows, AI integration and rapid prototyping, scoped to their own projects, and can continue with the free self-guided curriculum afterwards.',
   },
   {
-    q: 'What is DreamLab?',
-    a: `DreamLab is an Applied Innovation Lab in the UK Lake District. Teams work alongside a network of ${SITE_FACTS.specialists} deep-tech specialists on AI, immersive XR, cyber trust and creative technology through residential programmes and embedded R&D residencies.`,
+    q: 'What is dreamlab?',
+    a: `dreamlab is an Applied Innovation Lab in the UK Lake District. Teams work alongside a network of ${SITE_FACTS.specialists} deep-tech specialists on AI, immersive XR, cyber trust and creative technology through residential programmes and embedded R&D residencies.`,
   },
   {
-    q: 'Where is DreamLab located?',
-    a: 'DreamLab operates from a residential facility in the Lake District, Cumbria, United Kingdom. Programmes are residential: participants stay on site, combining focused technical work with the setting of a UNESCO World Heritage landscape.',
+    q: 'Where is dreamlab located?',
+    a: 'dreamlab operates from a residential facility in the Lake District, Cumbria, United Kingdom. Programmes are residential: participants stay on site, combining focused technical work with the setting of a UNESCO World Heritage landscape.',
   },
   {
     q: 'What do the residential programmes involve?',
-    a: "Residential programmes are intensive deep-tech training for enterprise and SME teams. Each programme pairs a team with relevant specialists from the DreamLab network to transfer applied skills in AI, XR, virtual production or cyber trust, scoped to the team's real projects.",
+    a: "Residential programmes are intensive deep-tech training for enterprise and SME teams. Each programme pairs a team with relevant specialists from the dreamlab network to transfer applied skills in AI, XR, virtual production or cyber trust, scoped to the team's real projects.",
   },
   {
     q: 'Are the self-guided courses free?',
-    a: 'Yes. DreamLab publishes a free 10-phase, 57+ hour self-guided curriculum covering AI foundations, AI APIs, Claude Code, local AI and RAG, Docker, AI agents and orchestration, QA and publishing, and SEO and AI discoverability. No registration is required.',
+    a: 'Yes. dreamlab publishes a free 10-phase, 57+ hour self-guided curriculum covering AI foundations, AI APIs, Claude Code, local AI and RAG, Docker, AI agents and orchestration, QA and publishing, and SEO and AI discoverability. No registration is required.',
   },
   {
-    q: 'Who are DreamLab programmes for?',
-    a: 'DreamLab serves enterprise and SME teams that need applied capability, not just theory: engineering groups adopting AI, studios moving into virtual production, and organisations building trustworthy, secure systems. Programmes are scoped per team rather than sold as fixed courses.',
+    q: 'Who are dreamlab programmes for?',
+    a: 'dreamlab serves enterprise and SME teams that need applied capability, not just theory: engineering groups adopting AI, studios moving into virtual production, and organisations building trustworthy, secure systems. Programmes are scoped per team rather than sold as fixed courses.',
   },
   {
-    q: 'How do I book a discovery call with DreamLab?',
+    q: 'How do I book a discovery call with dreamlab?',
     a: "Use the contact form at dreamlab-ai.com/contact or email info@dreamlab-ai.com. The contact form is end-to-end encrypted and stores nothing in a database. A discovery call scopes your team's goals before any programme is proposed.",
   },
 ];

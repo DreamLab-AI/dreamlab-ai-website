@@ -123,7 +123,7 @@ const CoCreateMobile = () => (
         <a href="https://bsky.app/profile/thedreamlab.bsky.social" target="_blank" rel="noopener noreferrer">Bluesky</a>
       </div>
       <p className="text-[12px] text-white/55 mt-6">
-        © {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+        © {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
       </p>
     </footer>
   </>
@@ -310,7 +310,7 @@ const CoCreateDesktop = () => {
               </div>
             </div>
             <div className="order-1 lg:order-2 relative aspect-video rounded-xl overflow-hidden shadow-2xl shadow-purple-500/10">
-              <FadeCarousel images={facilityImages} index={imgIndex} alt="DreamLab Innovation Facility" />
+              <FadeCarousel images={facilityImages} index={imgIndex} alt="dreamlab Innovation Facility" />
             </div>
           </div>
         </div>
@@ -404,7 +404,7 @@ const CoCreateDesktop = () => {
         <div className="container px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+              &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
             </p>
             <div className="flex space-x-6">
               <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
@@ -419,7 +419,7 @@ const CoCreateDesktop = () => {
 
 const CoCreate = () => {
   useOGMeta({
-    title: "Co-Create With Us | DreamLab Applied Innovation Lab",
+    title: "Co-Create With Us | dreamlab Applied Innovation Lab",
     description: "Embed your team in our Lake District innovation lab. Enterprise residencies, SME innovation sprints, and Innovate UK KTP partnerships for deep tech co-creation.",
     url: "https://dreamlab-ai.com/co-create",
   });

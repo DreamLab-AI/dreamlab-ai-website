@@ -367,7 +367,7 @@ Leave with a complete portfolio demonstrating advanced AI integration skills, re
 
 ## Your Instructor
 
-**Dr. John O'Hare** brings over 25 years of experience in emerging technologies, from pioneering VR systems in the 1990s to leading AI integration today. As Founder and Chief Hallucination Officer at DreamLab AI Consulting Ltd. and an HP AI Lighthouse Partner, John combines deep technical expertise with practical industry experience.
+**Dr. John O'Hare** brings over 25 years of experience in emerging technologies, from pioneering VR systems in the 1990s to leading AI integration today. As Founder and Chief Hallucination Officer at dreamlab AI Consulting Ltd. and an HP AI Lighthouse Partner, John combines deep technical expertise with practical industry experience.
 
 - PhD in collaborative technologies
 - Led 15+ person engineering teams

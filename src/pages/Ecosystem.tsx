@@ -103,14 +103,14 @@ const substrates = [
   },
   {
     id: "dreamlab-edge",
-    name: "DreamLab Edge",
+    name: "dreamlab Edge",
     tagline: "Branded edge deployment",
     icon: Globe,
     iconBg: "bg-amber-500/10",
     iconColor: "text-amber-400",
     borderClass: "border-amber-500/30 hover:border-amber-500/50",
     description:
-      "You're looking at it now. A thin operator overlay pins the upstream kit at an exact commit and supplies DreamLab branding, zones, and Cloudflare resource bindings. Static site on GitHub Pages, workers at the edge: the whole stack rebuilds from two repositories.",
+      "You're looking at it now. A thin operator overlay pins the upstream kit at an exact commit and supplies dreamlab branding, zones, and Cloudflare resource bindings. Static site on GitHub Pages, workers at the edge: the whole stack rebuilds from two repositories.",
     repo: "https://github.com/DreamLab-AI/dreamlab-ai-website",
     repoLabel: "DreamLab-AI/dreamlab-ai-website",
   },
@@ -361,9 +361,9 @@ const Ecosystem = () => {
                   <text x="405" y="70" textAnchor="middle" fill="rgb(196,181,253)" fontWeight="800" fontSize="15" fontFamily="system-ui, sans-serif">Stratum</text>
                   <text x="405" y="93" textAnchor="middle" fill="rgb(170,150,200)" fontSize="12" fontFamily="system-ui, sans-serif">Shared node</text>
 
-                  {/* DreamLab Edge (bottom-right) */}
+                  {/* dreamlab Edge (bottom-right) */}
                   <rect x="345" y="375" width="120" height="85" rx="14" fill="rgba(245,158,11,0.1)" stroke="rgb(245,158,11)" strokeWidth="2.5" />
-                  <text x="405" y="405" textAnchor="middle" fill="rgb(253,224,71)" fontWeight="800" fontSize="15" fontFamily="system-ui, sans-serif">DreamLab</text>
+                  <text x="405" y="405" textAnchor="middle" fill="rgb(253,224,71)" fontWeight="800" fontSize="15" fontFamily="system-ui, sans-serif">dreamlab</text>
                   <text x="405" y="428" textAnchor="middle" fill="rgb(220,190,100)" fontSize="12" fontFamily="system-ui, sans-serif">Edge</text>
 
                   {/* nostr-rust-forum (bottom-left) */}
@@ -611,7 +611,7 @@ POST (deliberate contradiction)          → HTTP 409
         <div className="container px-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+              &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
             </p>
             <div className="flex space-x-6">
               <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>

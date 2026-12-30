@@ -307,7 +307,7 @@ Create a file called `Dockerfile`:
 FROM python:3.11-slim
 
 # Set metadata
-LABEL maintainer="DreamLab AI Workshop"
+LABEL maintainer="dreamlab AI Workshop"
 LABEL description="Simple text summarisation tool"
 
 # Create a non-root user (security best practice)

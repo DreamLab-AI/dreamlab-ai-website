@@ -64,7 +64,7 @@ try {
   const routes = [...marketingPaths];
   const routeSources = new Map(Object.entries(marketingSources));
   const aliases = [];
-  const curriculum = ['# DreamLab curriculum', '', '> Free self-guided lessons. Follow the source links for Markdown; each lesson also has a readable HTML page.', ''];
+  const curriculum = ['# dreamlab curriculum', '', '> Free self-guided lessons. Follow the source links for Markdown; each lesson also has a readable HTML page.', ''];
   for (const workshop of workshops) {
     const manifest = JSON.parse(await fs.readFile(`public/data/workshops/${workshop.id}/manifest.json`, 'utf8'));
     if (!manifest.pages.length) throw new Error(`Empty workshop: ${workshop.id}`);

@@ -24,7 +24,7 @@ Sitemap: https://example.com/sitemap.xml
 
 ### A trap from our own site
 
-When this module was written, the DreamLab `robots.txt` contained:
+When this module was written, the dreamlab `robots.txt` contained:
 
 ```text
 User-agent: *

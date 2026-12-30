@@ -1,5 +1,5 @@
 -- ============================================================================
--- DreamLab Auth D1 — Full Schema Reset (001_init.sql)
+-- dreamlab Auth D1 — Full Schema Reset (001_init.sql)
 -- ============================================================================
 --
 -- Database: dreamlab-auth

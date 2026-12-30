@@ -559,7 +559,7 @@ html {
 .delay-4d-5 { animation-delay: 6s; }
 .delay-4d-6 { animation-delay: 7.5s; }
 
-/* -- Click Through × DreamLab landing page (src/pages/ClickThrough.tsx) ----
+/* -- Click Through × dreamlab landing page (src/pages/ClickThrough.tsx) ----
  * Poppins is the partner's typeface. Subset (Latin-1 + punctuation) and
  * self-hosted so the page makes no third-party font request. */
 @font-face {
@@ -591,7 +591,7 @@ html {
   src: url("/fonts/poppins/poppins-bold.woff2") format("woff2");
 }
 
-/* The one DreamLab band on that page: our mesh glow, held still. */
+/* The one dreamlab band on that page: our mesh glow, held still. */
 .dl-glow {
   background:
     radial-gradient(ellipse at 15% 30%, rgba(34, 211, 238, 0.14) 0%, transparent 45%),
