@@ -123,7 +123,7 @@ Two pin mechanisms coexist:
   `docs/architecture/kit-compatibility-record.md`; a crate released alone (core's
   ER-22 beta.16) means the other three are republished to match.
 - **Client + workers** are built by cloning the kit repo at a pinned **git SHA**
-  `KIT_REF = e3957886626661953ae886f7c92ff8e566343114`, present identically in
+  `KIT_REF = 66e61b0bb9bdd328a466adb2a745ffb95cd0bc4e`, present identically in
   `deploy.yml`, `workers-deploy.yml` and `rust-ci.yml`, and recorded as
   `CANONICAL_KIT_SHA` in the compatibility record. The commit is
   past the tag `v1.0.0-beta.29`, and `nostr-bbs-core` in it differs from the published crate, so the comparison fails until the next release;

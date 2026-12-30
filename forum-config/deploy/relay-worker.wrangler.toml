@@ -66,6 +66,10 @@ class_name = "NostrRelayDO"
 tag = "v1"
 new_sqlite_classes = ["NostrRelayDO"]
 
+# Workers Logs: requests and console output are stored in Cloudflare, so a refusal or a D1 error can be looked up afterwards.
+[observability]
+enabled = true
+
 # The scheduled handler runs advisory moderation triage.
 [triggers]
 crons = ["*/5 * * * *"]
