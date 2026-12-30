@@ -56,7 +56,7 @@ This workshop is designed for:
 - **AI practitioners** who want reproducible environments for their experiments
 - **Researchers** who need to share exact computing setups with collaborators
 - **Developers** building AI-powered applications with multiple services
-- **Anyone** who has completed the earlier DreamLab workshops and wants to level up their infrastructure skills
+- **Anyone** who has completed the earlier dreamlab workshops and wants to level up their infrastructure skills
 
 ## What You'll Build
 
@@ -120,7 +120,7 @@ Throughout this workshop, you'll work with real tools and build practical things
 
 ## How This Workshop Fits In
 
-This is part of the DreamLab AI Self-Guided Workshop series. It builds on the terminal and VS Code skills from earlier workshops, and the containerisation techniques you learn here are used heavily in advanced workshops on AI agents, orchestration, and deployment.
+This is part of the dreamlab AI Self-Guided Workshop series. It builds on the terminal and VS Code skills from earlier workshops, and the containerisation techniques you learn here are used heavily in advanced workshops on AI agents, orchestration, and deployment.
 
 | Workshop | Relationship |
 |----------|-------------|
@@ -135,4 +135,4 @@ This is part of the DreamLab AI Self-Guided Workshop series. It builds on the te
 
 ---
 
-*Workshop created June 2026 for DreamLab AI. Docker Engine 27.x, Docker Desktop 4.x, Dev Containers specification 0.7+.*
+*Workshop created June 2026 for dreamlab AI. Docker Engine 27.x, Docker Desktop 4.x, Dev Containers specification 0.7+.*

@@ -16,7 +16,7 @@ By completing this workshop, you will:
 - ✅ Configure VS Code as a universal workspace for any profession
 - ✅ Install and configure essential AI extensions
 - ✅ Connect multiple AI models directly to your workspace
-- ✅ Create professional documents 10x faster
+- ✅ Create professional documents with AI assistance
 - ✅ Generate diagrams and visualizations from text
 
 ### Professional Skills
@@ -69,7 +69,6 @@ By completing this workshop, you will:
    - Self-assessment checklist
    - Skill verification
    - Next steps planning
-   - Certificate preparation
 
 7. **[Resources](06_resources.md)** - Continue Your Journey
    - Curated extension library
@@ -131,17 +130,6 @@ By completing this workshop, you will:
 - **Breaks**: Take as needed—this is dense material
 - **Practice**: 60% hands-on, 40% concepts
 
-## 🏆 Success Stories
-
-> "I thought VS Code was for programmers. Now I write grant proposals in a fraction of the time. Just won £2M in funding!"
-> — Dr. Sarah Chen, University Research Director
-
-> "My consulting reports that took days now take hours. The quality is better and clients are amazed."
-> — Michael Roberts, Management Consultant
-
-> "I've automated 80% of my documentation work. VS Code + AI changed everything."
-> — Lisa Zhang, Technical Writer
-
 ## 🚦 Ready to Start?
 
 ### Quick Readiness Check:
@@ -170,10 +158,8 @@ Or jump directly to:
 
 ## 🤝 Support & Community
 
-- **Questions?** Use the workshop Discord channel
 - **Stuck?** Reference the troubleshooting guide
-- **Share Success**: Post your wins in #phase-1-wins
-- **Stay Connected**: Join our alumni network
+- Questions about this course? [Contact dreamlab](/contact/).
 
 ---
 

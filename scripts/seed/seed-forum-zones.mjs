@@ -1,4 +1,4 @@
-// Seed the freshly-wiped DreamLab forum with the four-zone test fixture.
+// Seed the freshly-wiped dreamlab forum with the four-zone test fixture.
 // - whitelists test users into family/friends/business cohorts (NIP-98 admin)
 // - creates one NIP-28 channel (kind 40) per zone, maps it via /api/admin/channel-zone
 // - posts kind-42 messages as each tier user (validates write gates)

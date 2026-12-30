@@ -441,9 +441,9 @@ Build a complete application that demonstrates your local AI skills.
 | UX | Intuitive, polished | Functional | Confusing but usable | Poor experience |
 | Documentation | Comprehensive, clear | Adequate | Minimal | Missing/unclear |
 
-## Certification Criteria
+## Completion Criteria
 
-To earn the **Local AI Practitioner Certificate**, you must:
+You have finished this workshop when you can:
 
 - [ ] Score 70% or higher on conceptual questions
 - [ ] Complete all practical tasks successfully

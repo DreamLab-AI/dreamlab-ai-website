@@ -122,17 +122,6 @@ By completing this phase, you will:
 - **Balance**: 70% hands-on creation, 30% concepts and reflection
 - **Breaks**: Take them — creativity needs breathing room
 
-## Success Stories
-
-> "I described my dream portfolio site in 10 minutes of chatting. It would have cost me five thousand pounds to hire someone. Now it's live and I update it myself."
-> — Lisa Park, Graphic Designer
-
-> "Our team needed a custom calculator for client quotes. I 'vibed' it into existence in 30 minutes. It's been running flawlessly for months."
-> — Robert Singh, Financial Consultant
-
-> "I thought websites required coding. Now I build them during lunch breaks. My side business launched because of vibe coding."
-> — Maria Gonzalez, Teacher turned Entrepreneur
-
 ## Ready to Create?
 
 ### Quick Readiness Check:

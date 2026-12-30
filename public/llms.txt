@@ -1,23 +1,27 @@
-# DreamLab
+# dreamlab
 
-> DreamLab is an Applied Innovation Lab in the UK Lake District. Teams co-create
-> with 40+ deep tech specialists across AI, immersive XR, cyber trust and
-> creative technology through residential programmes, embedded R&D residencies
-> and free self-guided courses. Primary calls to action: explore programmes at
-> /programmes or book a discovery call via /contact (info@dreamlab-ai.com).
+> Bring your team to the Lake District. Leave with a working prototype.
+> dreamlab runs residential programmes of one to three days for up to four
+> people, from £995 per person per day full-board, led by Dr John O'Hare,
+> Founder, with others from a 40+ specialist network joining for your
+> problem. To start, request a call via /contact (info@dreamlab-ai.com).
 
-DreamLab serves enterprise and SME teams. The site is a React single-page
-application; a Nostr-based community forum lives at /community/ and a retro
-BBS client at /community/bbs/.
+Every engagement is scoped and priced for your team; one-day build sprints
+start from £2,500. Agent security work leaves you with a threat model, a
+permissions and approval design, and prioritised findings.
+
+The site is a React single-page application; a Nostr-based community forum
+lives at /community/ and a retro BBS client at /community/bbs/.
 
 ## Core pages
 
-- [Programmes](https://dreamlab-ai.com/programmes/): Residential deep tech training programmes for enterprise and SME teams
-- [Co-Create](https://dreamlab-ai.com/co-create/): Embedded R&D sprints and co-creation residencies at the Lake District facility
-- [Research](https://dreamlab-ai.com/research/): Research output, system design work and demonstration videos
-- [Ecosystem](https://dreamlab-ai.com/ecosystem/): The open-source VisionFlow ecosystem DreamLab builds and operates
-- [Team](https://dreamlab-ai.com/team/): The 40+ specialist network with biographies
-- [Contact](https://dreamlab-ai.com/contact/): Enquiries and discovery-call booking (E2E-encrypted form)
+- [Programmes](https://dreamlab-ai.com/programmes/): 18 programmes in six tracks, run as residentials of one to three days
+- [Agent security](https://dreamlab-ai.com/agent-security/): Threat modelling, permissions and approval design, and security testing for AI agents
+- [Co-Create](https://dreamlab-ai.com/co-create/): One-day build sprints, and longer consulting and co-creation priced to scope
+- [Research](https://dreamlab-ai.com/research/): Footage from the Octave mixed-reality lab, a co-authored book and the agent work that followed, with public source
+- [Ecosystem](https://dreamlab-ai.com/ecosystem/): The VisionFlow ecosystem dreamlab builds and operates; the source is public
+- [Team](https://dreamlab-ai.com/team/): Biographies of the founder and the specialists who join projects
+- [Contact](https://dreamlab-ai.com/contact/): Request a call (end-to-end encrypted enquiry form)
 
 ## Self-guided courses
 
@@ -28,6 +32,6 @@ BBS client at /community/bbs/.
 
 - [Full site text](https://dreamlab-ai.com/llms-full.txt): Every main page as plain text in one file
 - [Security contact](https://dreamlab-ai.com/.well-known/security.txt): How to report a security issue
-- [Ventures](https://dreamlab-ai.com/ventures/): Venture-building activity
-- [Privacy](https://dreamlab-ai.com/privacy/): Privacy policy (no-database, E2E-encrypted contact ingress)
+- [Ventures](https://dreamlab-ai.com/ventures/): For founders and small teams with a hard technical problem: a one-day build sprint, a residential, or longer work together
+- [Privacy](https://dreamlab-ai.com/privacy/): Privacy policy: what the site sends, who can read it, where it is stored and how to have it removed
 - [Community forum](https://dreamlab-ai.com/community/): Nostr-based community forum

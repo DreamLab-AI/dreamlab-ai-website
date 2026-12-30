@@ -429,12 +429,9 @@ Under 50 pages:    Any model works
 - 🌐 [Hacker News](https://news.ycombinator.com) — AI industry news
 - 💬 [AI Discord Servers](https://discord.gg/) — Search for "AI" communities
 
-### DreamLab Workshop Support
+### dreamlab Workshop Support
 
-- 📧 Email: workshop@dreamlab.ai
-- 💬 Discord: Workshop Channel
-- 📅 Office Hours: Fridays 2-3pm GMT
-- 📖 Documentation: This workshop and all linked resources
+Questions about this course? [Contact dreamlab](/contact/).
 
 ## Troubleshooting Reference
 

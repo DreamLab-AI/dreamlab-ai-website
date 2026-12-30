@@ -1,11 +1,11 @@
 {
-  "name": "DreamLab AI Consulting Ltd.",
-  "short_name": "DreamLab AI",
+  "name": "dreamlab AI Consulting Ltd.",
+  "short_name": "dreamlab AI",
   "description": "Applied Innovation Lab in the Lake District. Deep tech training, consulting, and co-creation.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a1a2e",
-  "theme_color": "#1a1a2e",
+  "background_color": "#0e0e11",
+  "theme_color": "#0e0e11",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -45,7 +45,7 @@
     {
       "name": "Contact Us",
       "short_name": "Contact",
-      "description": "Get in touch with DreamLab AI",
+      "description": "Get in touch with dreamlab AI",
       "url": "/contact"
     }
   ]

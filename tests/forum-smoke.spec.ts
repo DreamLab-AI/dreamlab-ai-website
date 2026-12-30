@@ -37,7 +37,7 @@ test.describe('Forum static assets', () => {
     const resp = await request.get(FORUM_URL);
     expect(resp.status()).toBe(200);
     const html = await resp.text();
-    expect(html).toContain('DreamLab');
+    expect(html).toContain('dreamlab');
   });
 
   test('WASM binary is served with correct content-type', async ({ request }) => {
@@ -77,7 +77,7 @@ test.describe('Forum WASM app', () => {
     // Wait for WASM to hydrate
     await page.waitForFunction(() => {
       return document.querySelector('h1')?.textContent?.includes('MiniMooNoir') ||
-             document.querySelector('h1')?.textContent?.includes('DreamLab') ||
+             document.querySelector('h1')?.textContent?.includes('dreamlab') ||
              document.querySelectorAll('nav a').length > 2;
     }, { timeout: 30000 });
 

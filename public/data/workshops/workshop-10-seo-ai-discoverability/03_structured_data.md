@@ -10,7 +10,7 @@ It is used for:
 
 - **Rich results** in Google (FAQ, breadcrumbs, course listings, organisation knowledge panels, and others — eligibility changes over time, so check the current Search Gallery).
 - **Entity understanding** — connecting your site to a consistent identity across the web.
-- **Disambiguation** — making it clear that "DreamLab" here is the Lake District training company, not one of the many other DreamLabs.
+- **Disambiguation** — making it clear that "dreamlab" here is the Lake District training company, not one of the many other DreamLabs.
 
 Google's guidance for AI Overviews states that no special schema is required. Treat structured data as a way to be unambiguous, not as an AI ranking trick.
 
@@ -23,7 +23,7 @@ Use **JSON-LD**. It is a `<script>` block in the page, separate from your markup
 {
   "@context": "https://schema.org",
   "@type": "Organization",
-  "name": "DreamLab AI",
+  "name": "dreamlab AI",
   "url": "https://dreamlab-ai.com",
   "logo": "https://dreamlab-ai.com/images/logo-512.png",
   "sameAs": [
@@ -62,7 +62,7 @@ Use **JSON-LD**. It is a `<script>` block in the page, separate from your markup
   "timeRequired": "PT6H",
   "provider": {
     "@type": "Organization",
-    "name": "DreamLab AI",
+    "name": "dreamlab AI",
     "url": "https://dreamlab-ai.com"
   },
   "dateModified": "2026-10-10"
@@ -77,7 +77,7 @@ Give recurring entities a stable identifier and refer to it, rather than repeati
 {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": "https://dreamlab-ai.com/#org", "name": "DreamLab AI" },
+    { "@type": "Organization", "@id": "https://dreamlab-ai.com/#org", "name": "dreamlab AI" },
     { "@type": "WebSite", "@id": "https://dreamlab-ai.com/#website",
       "url": "https://dreamlab-ai.com", "publisher": { "@id": "https://dreamlab-ai.com/#org" } }
   ]
@@ -86,7 +86,7 @@ Give recurring entities a stable identifier and refer to it, rather than repeati
 
 ## Hygiene: Errors We Found in Our Own Markup
 
-A manual audit of the DreamLab homepage (recorded in ADR-043) found five defects in its JSON-LD. Each is a common pattern:
+A manual audit of the dreamlab homepage (recorded in ADR-043) found five defects in its JSON-LD. Each is a common pattern:
 
 | Defect | Why it is wrong | Fix |
 |--------|----------------|-----|

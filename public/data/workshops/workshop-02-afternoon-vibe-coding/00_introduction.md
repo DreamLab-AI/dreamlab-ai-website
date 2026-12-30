@@ -79,17 +79,6 @@ By the end of this session, you'll have built:
 3. **Best Practices**: Automatically applies modern standards
 4. **Iterative Refinement**: Improves through conversation
 
-## Success Stories from the Field
-
-> "I described my dream portfolio site in 10 minutes of chatting. It would have cost me £5,000 to hire someone. Now it's live and I update it myself."
-> — Lisa Park, Graphic Designer
-
-> "Our team needed a custom calculator for client quotes. I 'vibed' it into existence in 30 minutes. It's been running flawlessly for months."
-> — Robert Singh, Financial Consultant
-
-> "I thought websites required coding. Now I build them during lunch breaks. My side business launched because of vibe coding."
-> — Maria González, Teacher turned Entrepreneur
-
 ## Learning Journey
 
 ![Session timeline: concepts (30 min), first website (45 min), advanced features (45 min), exercises (30 min), project (20 min) and showcase (10 min)](/data/workshops/workshop-02-afternoon-vibe-coding/diagrams/00-learning-journey.svg)
@@ -147,7 +136,7 @@ Your imagination and ability to describe it. Seriously.
 ✅ **You'll think differently** about what's possible  
 ✅ **You'll be unstoppable** in creating digital solutions  
 
-## Your Instructor's Promise
+## What This Session Is About
 
 This session will be the moment you realise that the barrier between imagination and creation has fallen. What took teams of developers months to build, you'll create in minutes through conversation.
 

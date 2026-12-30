@@ -426,10 +426,7 @@ node_modules/
 
 ### Workshop Support
 
-- Workshop Discord channel — Ask questions and share wins
-- Email: workshop@dreamlab.ai
-- Office Hours: Fridays 2-3pm GMT
-- Documentation: This website
+Questions about this course? [Contact dreamlab](/contact/).
 
 ---
 

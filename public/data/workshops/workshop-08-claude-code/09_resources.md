@@ -263,9 +263,9 @@ Claude Code is a tool that improves with use. The more you work with it, the bet
 
 ---
 
-## About DreamLab AI
+## About dreamlab AI
 
-DreamLab AI delivers intensive AI training programmes from our dedicated facility in the Lake District, UK. Our workshops combine hands-on practical exercises with deep technical understanding, taught by practitioners who build with these tools every day.
+dreamlab AI delivers intensive AI training programmes from our dedicated facility in the Lake District, UK. Our workshops combine hands-on practical exercises with deep technical understanding, taught by practitioners who build with these tools every day.
 
 **Explore more workshops:** [dreamlab-ai.com/workshops](https://dreamlab-ai.com/workshops)
 
@@ -273,6 +273,6 @@ DreamLab AI delivers intensive AI training programmes from our dedicated facilit
 
 ---
 
-*DreamLab AI Self-Guided Workshop | June 2026*
+*dreamlab AI Self-Guided Workshop | June 2026*
 
 *This workshop was last updated on 22 June 2026. Claude Code evolves rapidly — check the [official documentation](https://docs.anthropic.com/en/docs/claude-code) for the latest features and changes.*

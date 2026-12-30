@@ -51,7 +51,7 @@ Three things are genuinely different:
 
 ## The Running Case Study
 
-This workshop uses the DreamLab site as a worked example. It is a Vite + React single-page application hosted on GitHub Pages with no server-side rendering — a common and quite difficult starting point.
+This workshop uses the dreamlab site as a worked example. It is a Vite + React single-page application hosted on GitHub Pages with no server-side rendering — a common and quite difficult starting point.
 
 In August 2026 we ran three third-party AI-readiness analysers against the homepage. Crawl access scored well. Content structure and structured data scored poorly: the HTML delivered before JavaScript ran contained around 110 words, and the JSON-LD contained several outright errors. The decision record for the fixes, ADR-043 in the site repository, is referenced through the chapters that follow. You will reproduce the same audit on your own site in Chapter 8.
 

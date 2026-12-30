@@ -262,8 +262,7 @@ Document which model you chose for each step and why.
 
 - **Below 18 points (<60%):** Needs Review
   - Revisit core concepts and hands-on setup
-  - Complete exercises again with guided support
-  - Schedule office hours
+  - Complete exercises again
 
 ## Self-Assessment Checklist
 
@@ -313,35 +312,6 @@ Based on your results, identify 2-3 areas to focus on:
    **Action:** _____________
    **Timeline:** _____________
 
-## Certification Statement
-
-Upon achieving 80% or higher:
-
-```
-+--------------------------------------------+
-|                                            |
-|   CERTIFICATE OF COMPLETION                |
-|                                            |
-|   This certifies that                      |
-|                                            |
-|   [Your Name]                              |
-|                                            |
-|   has successfully completed               |
-|   Direct AI API Access Workshop            |
-|   Phase 3: AI APIs & Vibe Coding           |
-|                                            |
-|   and demonstrated mastery of:             |
-|   - Multi-provider API configuration       |
-|   - Model selection and comparison         |
-|   - Token economics and cost management    |
-|   - Secure API key practices               |
-|                                            |
-|   Score: ____ / 30                         |
-|   Date: ___________                        |
-|                                            |
-+--------------------------------------------+
-```
-
 ## Next Steps Based on Performance
 
 ### If You Scored 90%+
@@ -383,16 +353,7 @@ Upon achieving 80% or higher:
 **Recommended Actions:**
 1. Complete the hands-on setup for all 4 providers
 2. Redo Exercises 1-3 from Chapter 3
-3. Schedule office hours for one-on-one support
-4. Practise daily for one week before reassessment
-
-## Reassessment Policy
-
-If you scored below 80%:
-- You may retake after completing additional practice
-- Review the recommended chapters
-- Complete the supplementary exercises
-- A 1:1 help session is available on request
+3. Practise daily for one week, then try the assessment again
 
 ## Continuous Improvement
 
@@ -433,9 +394,7 @@ Track these metrics for one week after the workshop:
 
 **Questions about the assessment?**
 - Review the answer explanations provided above
-- Check the discussion forum
-- Email workshop@dreamlab.ai
-- Schedule office hours: Fridays 2-3pm GMT
+- Questions about this course? [Contact dreamlab](/contact/).
 
 **Want to go further?**
 - Explore the Python SDKs for all three providers

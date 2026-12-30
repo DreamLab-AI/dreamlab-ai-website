@@ -121,4 +121,4 @@ Repeat [Exercise 1](08_exercises.md) ("What does a crawler see?") against a site
 
 ---
 
-*A DreamLab AI Self-Guided Workshop | Last Updated: October 2026*
+*A dreamlab AI Self-Guided Workshop | Last Updated: October 2026*

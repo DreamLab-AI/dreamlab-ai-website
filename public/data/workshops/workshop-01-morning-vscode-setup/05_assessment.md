@@ -249,33 +249,6 @@ Based on your assessment results, identify 2-3 areas to focus on:
    **Action:** _____________
    **Timeline:** _____________
 
-## Certification Statement
-
-Upon achieving 80% or higher:
-
-```
-┌────────────────────────────────────────────┐
-│                                            │
-│   CERTIFICATE OF COMPLETION                │
-│                                            │
-│   This certifies that                      │
-│                                            │
-│   [Your Name]                              │
-│                                            │
-│   has successfully completed               │
-│   VS Code AI Command Centre Workshop       │
-│                                            │
-│   and demonstrated mastery of:             │
-│   • AI-enhanced documentation              │
-│   • Professional workflow automation       │
-│   • Advanced VS Code features              │
-│                                            │
-│   Score: ____ / 30                         │
-│   Date: ___________                        │
-│                                            │
-└────────────────────────────────────────────┘
-```
-
 ## Next Steps Based on Performance
 
 ### If You Scored 90%+
@@ -317,16 +290,7 @@ Upon achieving 80% or higher:
 **Recommended Actions:**
 1. Revisit chapters 2-4
 2. Complete exercises again
-3. Schedule office hours
-4. Practice daily for one week before reassessment
-
-## Reassessment Policy
-
-If you scored below 80%:
-- You may retake after additional practice
-- Review recommended materials
-- Complete supplementary exercises
-- Schedule 1:1 help session if needed
+3. Practice daily for one week, then try the assessment again
 
 ## Continuous Improvement
 
@@ -342,15 +306,13 @@ Your journey doesn't end here. Set goals for ongoing development:
 - Master advanced features
 - Build custom automation workflows
 - Contribute to team templates
-- Achieve 10x productivity in documentation
+- Measure how much faster your documentation has become
 
 ## Feedback & Support
 
 **Questions about assessment?**
 - Review answer key provided
-- Check discussion forum
-- Email workshop@dreamlab.ai
-- Schedule office hours
+- Questions about this course? [Contact dreamlab](/contact/).
 
 **Want to go further?**
 - Join the VS Code community

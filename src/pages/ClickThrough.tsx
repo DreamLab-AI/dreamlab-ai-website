@@ -4,7 +4,9 @@ import type { z } from "zod";
 import { clickThroughFormSchema as formSchema } from "@/lib/formSchemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { FOUNDER } from "@/data/founder";
 import { SITE_FACTS } from "@/data/site-facts";
+import { EQUIPMENT, VENUE } from "@/data/venue";
 import { useOGMeta } from "@/hooks/useOGMeta";
 import {
   generateEphemeralIdentity,
@@ -15,13 +17,13 @@ import {
 } from "@/lib/nostr";
 
 /**
- * Click Through × DreamLab — residential AI training, sold through Click Through.
+ * Click Through × dreamlab — residential AI training, sold through Click Through.
  *
  * Unlinked, noindex landing page reached from the printed flyer's QR code
  * (marketing/clickthrough-residential/). It wears Click Through's branding
- * (cream, navy, orange full-stop, Poppins, pill buttons) with one DreamLab
- * "lab" band in our dark glass motif. Pricing comes from SITE_FACTS so it can
- * never drift from the rest of the site; the enquiry travels over the same
+ * (cream, navy, orange full-stop, Poppins, pill buttons) with one dreamlab
+ * "lab" band in our dark glass motif. Prices, group size and equipment come from
+ * src/data so they can never drift from the rest of the site; the enquiry travels over the same
  * NIP-17 gift-wrap ingress as /contact, tagged so the inbox watch can tell a
  * Click Through lead from a direct one.
  */
@@ -33,7 +35,7 @@ const ingress = () => ({
   monitorPubkey: import.meta.env.VITE_MONITOR_PUBKEY || "",
 });
 
-export const CLICKTHROUGH_ENQUIRY_SUBJECT = "Click Through × DreamLab residential enquiry";
+export const CLICKTHROUGH_ENQUIRY_SUBJECT = "Click Through × dreamlab residential enquiry";
 export const CLICKTHROUGH_ENGAGEMENT_TYPE = "clickthrough-residential";
 export const CLICKTHROUGH_SOURCE = "clickthrough_landing_page";
 
@@ -50,7 +52,14 @@ const PARTNER = {
   address: "Crabtree Hall, Little Holtby, Northallerton, North Yorkshire DL7 9NY",
 } as const;
 
+/** A residential team is up to SITE_FACTS.teamMax; larger enquiries are still welcome. */
 const TEAM_SIZES = ["1–2", "3–4", "5–8", "More than 8"] as const;
+
+/** The house, not the lab: there is no photograph of the lab itself, so the captions say so. */
+const HOUSE_PHOTOS = [
+  { photo: VENUE.openPlan, caption: "The house: where the team eats and works round the table." },
+  { photo: VENUE.aerial, caption: "The house from the air, with the fells behind." },
+];
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -63,9 +72,9 @@ const Logos = ({ className = "" }: { className?: string }) => (
       <img src="/images/partners/clickthrough.svg" alt="Click Through" width={166} height={25} className="h-6 w-auto" />
     </a>
     <span className="text-ct-navy/40 text-lg font-light select-none" aria-hidden="true">×</span>
-    <a href="/" aria-label="DreamLab AI home" className="flex items-center gap-2">
+    <a href="/" aria-label="dreamlab AI home" className="flex items-center gap-2">
       <img src="/brand/mark-animated.svg" alt="" width={22} height={22} className="h-[22px] w-[22px]" />
-      <span className="text-[13px] font-semibold tracking-[0.14em] text-ct-navy">DREAMLAB AI</span>
+      <span className="text-[13px] font-semibold tracking-[0.14em] text-ct-navy">dreamlab AI</span>
     </a>
   </div>
 );
@@ -101,12 +110,12 @@ const inputClass =
 
 const ClickThrough = () => {
   useOGMeta({
-    title: "Residential AI training with Click Through | DreamLab",
+    title: "Residential AI training with Click Through | dreamlab",
     description:
-      "AI training that pays for itself: 1–3 day residential programmes at DreamLab's Lake District lab, scoped and sold through Click Through. Pricing and enquiry.",
+      "AI training that ends in a working prototype: residential programmes of one to three days at dreamlab's Lake District lab, scoped and sold through Click Through. Pricing and enquiry.",
     url: "https://dreamlab-ai.com/clickthrough/",
     image: "https://dreamlab-ai.com/images/heroes/clickthrough-fells-og.webp",
-    imageAlt: "Lake District fells at dawn with a glowing network above the valley",
+    imageAlt: "Illustration of Lake District fells at dawn with a glowing network above the valley",
   });
 
   // Reached by QR code only: keep it out of search results and the sitemap.
@@ -172,7 +181,7 @@ const ClickThrough = () => {
   };
 
   return (
-    <div className="min-h-screen bg-ct-cream text-ct-navy font-poppins antialiased">
+    <div className="dl-chat-inflow min-h-screen bg-ct-cream text-ct-navy font-poppins antialiased">
       {/* Partner bar */}
       <header className="sticky top-0 z-20 border-b border-ct-line/70 bg-ct-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
@@ -196,15 +205,15 @@ const ClickThrough = () => {
           <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-14 md:grid-cols-[1.1fr_0.9fr] md:pb-24 md:pt-20">
             <div>
               <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-ct-teal-ink">
-                A Click Through × DreamLab programme
+                A Click Through × dreamlab programme
               </p>
               <h1 id="hero-title" className="text-[2.6rem] font-bold leading-[1.05] tracking-tight md:text-[3.6rem]">
                 <span className="text-ct-orange-deep">AI training</span>
                 <br />
-                that pays for itself<Stop />
+                that ends in a working prototype<Stop />
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-ct-navy/80">
-                Take your team to DreamLab's lab in the Lake District for one to three days. You arrive with a
+                Take your team to dreamlab's lab in the Lake District for one to three days. You arrive with a
                 business problem and leave with a working AI prototype, a plan, and the people who can keep it
                 going. Click Through scopes it with you and carries it on afterwards.
               </p>
@@ -214,21 +223,21 @@ const ClickThrough = () => {
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ct-navy/70">
                 <li>{SITE_FACTS.residentialDays}, full-board</li>
-                <li>Teams of up to 8</li>
-                <li>{SITE_FACTS.specialists} specialists on call</li>
+                <li>Teams of up to {SITE_FACTS.teamMax}</li>
+                <li>Led by {FOUNDER.name}</li>
               </ul>
             </div>
             <figure className="relative md:self-start">
               <img
                 src="/images/heroes/clickthrough-fells.webp"
-                alt="Lake District fells at dawn with a glowing network of nodes above the valley"
+                alt="Illustration of Lake District fells at dawn with a glowing network of nodes above the valley"
                 width={1920}
                 height={1280}
                 className="aspect-[4/3] w-full rounded-2xl object-cover shadow-[0_30px_60px_-30px_rgba(24,64,108,0.5)]"
                 loading="eager"
               />
               <figcaption className="absolute bottom-4 left-4 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-ct-navy shadow">
-                Built in the Lake District, Cumbria
+                Illustration: the Lake District, Cumbria
               </figcaption>
             </figure>
           </div>
@@ -265,7 +274,7 @@ const ClickThrough = () => {
           </div>
         </section>
 
-        {/* The lab — DreamLab's dark motif, one band only */}
+        {/* The lab — dreamlab's dark motif, one band only */}
         <section className="relative overflow-hidden bg-[#0E0E11] text-[#FAFAFA]" aria-labelledby="lab-title">
           <div aria-hidden="true" className="dl-glow pointer-events-none absolute inset-0" />
           <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:py-24">
@@ -275,16 +284,16 @@ const ClickThrough = () => {
                 A working studio, not a hotel conference room
               </h2>
               <p className="mt-5 leading-relaxed text-white/75">
-                DreamLab is an applied innovation lab in a Lake District village: a production studio, a robotics
-                and XR floor, GPU compute, and {SITE_FACTS.accommodation} so the team eats, sleeps and builds in
-                one place. Phones go quiet, the work gets done.
+                dreamlab is an applied innovation lab in a Lake District village. It has an {EQUIPMENT[0]}, an
+                {" "}{EQUIPMENT[1]} and {EQUIPMENT[2]}. The house has {SITE_FACTS.accommodation}, so the team eats, sleeps and builds in one place. {FOUNDER.name} leads every
+                programme, and specialists from a network of {SITE_FACTS.specialists} join for your project.
               </p>
               <dl className="mt-8 grid grid-cols-2 gap-4 text-sm">
                 {[
                   ["Format", `${SITE_FACTS.residentialDays} residential`],
-                  ["Group", "Up to 8 people"],
+                  ["Group", `Up to ${SITE_FACTS.teamMax} people`],
                   ["Board", "Full-board, on site"],
-                  ["Led by", `${SITE_FACTS.specialists} resident specialists`],
+                  ["Led by", FOUNDER.name],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur">
                     <dt className="text-white/50">{k}</dt>
@@ -294,22 +303,17 @@ const ClickThrough = () => {
               </dl>
             </div>
             <div className="grid gap-4">
-              <img
-                src="/images/venue/labview2.webp"
-                alt="DreamLab studio with LED wall, robot arm and camera rigs"
-                width={1680}
-                height={945}
-                loading="lazy"
-                className="aspect-[16/9] w-full rounded-2xl border border-white/10 object-cover"
-              />
-              <img
-                src="/images/venue/aerial.webp"
-                alt="Aerial view of the DreamLab building and the fells behind it"
-                width={1024}
-                height={576}
-                loading="lazy"
-                className="aspect-[16/9] w-full rounded-2xl border border-white/10 object-cover"
-              />
+              {HOUSE_PHOTOS.map(({ photo, caption }) => (
+                <figure key={photo.src}>
+                  <img
+                    {...photo}
+                    sizes="(min-width: 1152px) 34rem, (min-width: 768px) 46vw, 92vw"
+                    loading="lazy"
+                    className="aspect-[16/9] w-full rounded-2xl border border-white/10 object-cover"
+                  />
+                  <figcaption className="mt-2 text-sm text-white/60">{caption}</figcaption>
+                </figure>
+              ))}
             </div>
           </div>
         </section>
@@ -327,7 +331,7 @@ const ClickThrough = () => {
                 body: "A free call with Stephen to find the one process where AI would move the needle for you.",
               },
               {
-                who: "DreamLab",
+                who: "dreamlab",
                 title: "Design the residential",
                 body: "We pick the specialists, the modules and the length to match your team and your challenge.",
               },
@@ -368,8 +372,8 @@ const ClickThrough = () => {
                 </p>
                 <p className="mt-1 text-sm text-ct-navy/75">{SITE_FACTS.priceResidentialUnit}</p>
                 <p className="mt-4 text-ct-navy/75">
-                  {SITE_FACTS.residentialDays} at the lab for teams of up to 8. Accommodation, meals, studio time and
-                  specialists included.
+                  {SITE_FACTS.residentialDays} at the lab for teams of up to {SITE_FACTS.teamMax}. Accommodation and meals are
+                  included. Larger groups use local rooms.
                 </p>
               </article>
               <article className="rounded-2xl border border-ct-line p-7">
@@ -404,7 +408,7 @@ const ClickThrough = () => {
                 {PARTNER.address}
               </address>
               <address className="mt-6 not-italic text-sm leading-relaxed text-ct-navy/75">
-                <strong className="block text-ct-navy">DreamLab AI Consulting Ltd</strong>
+                <strong className="block text-ct-navy">dreamlab AI Consulting Ltd</strong>
                 Lake District, Cumbria ·{" "}
                 <a className="hover:text-ct-orange-ink" href="/">dreamlab-ai.com</a>
               </address>
@@ -418,7 +422,7 @@ const ClickThrough = () => {
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="rounded-2xl border border-ct-line bg-white p-6 md:p-8">
               <p className="mb-5 text-sm text-ct-navy/75">
-                Enquiry about the <strong className="text-ct-navy">Click Through × DreamLab residential</strong>.
+                Enquiry about the <strong className="text-ct-navy">Click Through × dreamlab residential</strong>.
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -463,7 +467,7 @@ const ClickThrough = () => {
                   {...register("consent")}
                 />
                 <label htmlFor="ct-consent" className="text-sm leading-relaxed text-ct-navy/90">
-                  I agree that DreamLab may pass this enquiry, including my name, company and email, to Click Through
+                  I agree that dreamlab may pass this enquiry, including my name, company and email, to Click Through
                   (Stephen Prince) so that one of us can arrange the call.
                 </label>
               </div>
@@ -476,7 +480,8 @@ const ClickThrough = () => {
                 {isSubmitting ? "Sending…" : "Send enquiry"}
               </button>
               <p className="mt-4 text-xs leading-relaxed text-ct-navy/75">
-                Sent end-to-end encrypted to DreamLab. Nothing is stored in a database.{" "}
+                Encrypted in your browser before it is sent. dreamlab's relay stores the encrypted message, and only the
+                site operator can open it.{" "}
                 <a className="underline hover:text-ct-orange-ink" href="/privacy/">Privacy</a>.
               </p>
             </form>
@@ -488,7 +493,7 @@ const ClickThrough = () => {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-xs text-ct-navy/75 md:flex-row md:items-center md:justify-between">
           <Logos />
           <p>
-            © {new Date().getFullYear()} Click Through Digital and DreamLab AI Consulting Ltd. Delivered at DreamLab,
+            © {new Date().getFullYear()} Click Through Digital and dreamlab AI Consulting Ltd. Delivered at dreamlab,
             Lake District.
           </p>
         </div>

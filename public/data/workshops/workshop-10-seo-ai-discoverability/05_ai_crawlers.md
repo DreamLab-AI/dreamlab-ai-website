@@ -64,9 +64,9 @@ Sitemap: https://example.com/sitemap.xml
 
 Several `User-agent` lines may share one group. Remember the rule from Chapter 1: a named group replaces the `*` group for that bot, so repeat any `Disallow` you still want applied.
 
-### Example: welcome everything (the DreamLab choice)
+### Example: welcome everything (the dreamlab choice)
 
-DreamLab teaches AI and wants assistants to know about its programmes and free courses, so the site allows all major crawlers and publishes an `llms.txt` guide (Chapter 6). The point is that it is a deliberate choice, written down alongside the rest of the site’s AI-visibility decisions (ADR-043), rather than a default nobody thought about.
+dreamlab teaches AI and wants assistants to know about its programmes and free courses, so the site allows all major crawlers and publishes an `llms.txt` guide (Chapter 6). The point is that it is a deliberate choice, written down alongside the rest of the site’s AI-visibility decisions (ADR-043), rather than a default nobody thought about.
 
 ## Controls Beyond robots.txt
 

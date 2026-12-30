@@ -1,131 +1,221 @@
-import { Link } from "@/components/SlashLink";
-import { Header } from "@/components/Header";
-import { useOGMeta } from '@/hooks/useOGMeta';
-import { PAGE_OG_CONFIGS } from '@/lib/og-meta';
+import type { ReactNode } from "react";
+import { FactList, FactRow, Heading, PageIntro, Section, SiteLayout, SmartLink } from "@/components/site";
+import { SITE_FACTS } from "@/data/site-facts";
+import { useOGMeta } from "@/hooks/useOGMeta";
+import { PAGE_OG_CONFIGS } from "@/lib/og-meta";
+
+const PRIVACY_ENQUIRY = "/contact?type=privacy";
+
+const SECTIONS = [
+  { id: "who", label: "Who we are" },
+  { id: "contact-form", label: "The contact form" },
+  { id: "updates", label: "Signing up for updates" },
+  { id: "chat", label: "Talk to AI" },
+  { id: "inbox", label: "What happens in our inbox" },
+  { id: "storage", label: "Storage and deletion" },
+  { id: "website", label: "Your browser and this website" },
+  { id: "rights", label: "Your rights" },
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+const inText = "text-dlm-fg underline decoration-dlm-hairline2 underline-offset-4 hover:decoration-dlm-bright";
+
+/** One headed part of the document, addressable from the index. */
+const Part = ({ id, children }: { id: SectionId; children: ReactNode }) => (
+  <section
+    id={id}
+    aria-labelledby={`${id}-heading`}
+    className="border-t border-dlm-hairline pt-8 first:border-t-0 first:pt-0"
+  >
+    <Heading id={`${id}-heading`} size={3}>
+      {SECTIONS.find((s) => s.id === id)?.label}
+    </Heading>
+    <div className="mt-4 max-w-measure space-y-4 text-pretty">{children}</div>
+  </section>
+);
 
 const Privacy = () => {
   useOGMeta(PAGE_OG_CONFIGS.privacy);
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Header />
+    <SiteLayout>
+      <PageIntro
+        eyebrow="Privacy policy"
+        title="Privacy"
+        lede="What this website sends, who can read it, where it goes and how to have it removed."
+      >
+        <p className="font-mono text-small text-dlm-muted">Last updated: 30 December 2026</p>
+      </PageIntro>
 
-      <main className="container py-20 mt-16">
-        <h1 className="text-3xl md:text-4xl font-bold mb-8">Privacy Policy</h1>
-
-        <div className="prose prose-invert max-w-none">
-          <p className="text-muted-foreground mb-8">
-            Last updated: 29 October 2026
-          </p>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Data Collection and Processing</h2>
-            <p>
-              When you contact us — through the signup form or the enquiry form — your details are delivered to the site operator as an end-to-end-encrypted direct message (a NIP-17 gift-wrapped message over the Nostr protocol). The configured operator and inbox-monitor recipients can decrypt their copies. This is done on the basis of your explicit consent, which you provide when submitting the form.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Local AI topic tagging</h2>
-            <p>
-              Our inbox monitor may use a locally hosted AI model to suggest a topic for an enquiry
-              and flag missing information for the team. It sends a bounded excerpt of your message
-              and your selected topic to that local model, without adding the name or email fields.
-              Information you include in the message itself may appear in the excerpt. The result
-              is advice for the operator; it does not send a reply or change your selected topic.
-              This tagging does not send your enquiry to a public AI service.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Purpose of Data Collection</h2>
-            <p>
-              We collect your email address solely for the purpose of sending you updates about our projects, opportunities, and services. We do not share your email address with third parties or use it for any other purpose.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Data Storage and Security</h2>
-            <p>
-              Signup and enquiry messages are delivered as encrypted copies to our configured recipients. The inbox monitor decrypts its copy to prepare an operator digest. We implement appropriate technical and organisational measures to protect your personal data against unauthorised access, alteration, disclosure, or destruction.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Your Rights</h2>
-            <p>
-              Under GDPR, you have the following rights regarding your personal data:
-            </p>
-            <ul className="list-disc pl-6 mt-2">
-              <li>Right to access your personal data</li>
-              <li>Right to rectification of inaccurate data</li>
-              <li>Right to erasure ("right to be forgotten")</li>
-              <li>Right to withdraw consent</li>
+      <Section
+        side={
+          <nav aria-label="On this page">
+            <p className="mb-2 text-small font-medium text-dlm-fg">On this page</p>
+            <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-1">
+              {SECTIONS.map((s) => (
+                <li key={s.id}>
+                  <SmartLink
+                    to={`#${s.id}`}
+                    className="flex min-h-11 items-center text-small text-dlm-body transition-colors hover:text-dlm-fg"
+                  >
+                    {s.label}
+                  </SmartLink>
+                </li>
+              ))}
             </ul>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Data Retention</h2>
+          </nav>
+        }
+      >
+        <div className="space-y-12">
+          <Part id="who">
             <p>
-              We retain your email address only for as long as necessary to fulfill the purpose for which it was collected, or until you request its deletion. You can unsubscribe from our updates at any time by clicking the unsubscribe link in any email we send you.
-            </p>
-          </section>
-
-          <section className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Delete Your Data</h2>
-            <p>
-              Under GDPR Article 17, you have the right to request erasure of your personal data.
-              Because both signup and enquiry messages are end-to-end-encrypted direct messages —
-              not database records — there is nothing for us to auto-delete on a server. To have a
-              message erased, send a{" "}
-              <Link to="/contact?type=privacy" className="text-primary hover:underline">
-                privacy or data request
-              </Link>{" "}
-              through the encrypted contact form and the site operator will purge it manually. If
-              you cannot use the form (it needs JavaScript), email{" "}
-              <a href="mailto:info@dreamlab-ai.com" className="text-primary hover:underline">
-                info@dreamlab-ai.com
-              </a>
+              This site is run by dreamlab AI Consulting Ltd, {SITE_FACTS.house}, {SITE_FACTS.locality}. For anything
+              about your data,{" "}
+              <SmartLink to={PRIVACY_ENQUIRY} className={inText}>
+                send us a privacy request
+              </SmartLink>{" "}
+              or email{" "}
+              <SmartLink to={`mailto:${SITE_FACTS.email}`} className={inText}>
+                {SITE_FACTS.email}
+              </SmartLink>
               .
             </p>
-          </section>
+          </Part>
 
-          <section className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Contact Us</h2>
+          <Part id="contact-form">
             <p>
-              If you have any questions about this privacy policy or our data practices, please{" "}
-              <Link to="/contact?type=privacy" className="text-primary hover:underline">
-                send us a privacy request
-              </Link>{" "}
-              (or email info@dreamlab-ai.com if the form is unavailable to you).
+              The form sends your name, email address, type of enquiry and message, the programme you came from if a link
+              named one, the page address, the time and a record of your consent.
             </p>
-          </section>
-        </div>
-      </main>
+            <p>
+              Your browser encrypts it before it leaves, as a direct message over the Nostr protocol (a NIP-17
+              gift-wrapped message), signed with a one-off key. It goes through our message relay to the site operator.
+              A second encrypted copy goes to a monitoring inbox that the operator reads.
+            </p>
+            <p>
+              We use what you send to reply to you and to discuss the work you asked about. We do this on the basis of
+              your consent, which you give when you send the form.
+            </p>
+          </Part>
 
-      {/* Footer */}
-      <footer className="py-8 bg-background">
-        <div className="container">
-          <div className="flex flex-col md:flex-row justify-between items-center border-t border-muted pt-8">
-            <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
+          <Part id="updates">
+            <p>
+              The updates form on the contact page works the same way. Your email address, your name if you give it and your consent are
+              encrypted in your browser and sent to the site operator, with a copy to the monitoring inbox.
             </p>
-            <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
-              <div className="flex space-x-6">
-                <a href="https://bsky.app/profile/thedreamlab.bsky.social" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
-                  Bluesky
-                </a>
-                <a href="https://www.linkedin.com/company/dreamlab-ai-consulting/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
-                  LinkedIn
-                </a>
-              </div>
-              <a href="/privacy/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Privacy Policy
-              </a>
-            </div>
-          </div>
+            <p>
+              We use the address to send you news about our projects, opportunities and services. We do not share it
+              with third parties. To stop receiving updates, reply asking us to stop, or{" "}
+              <SmartLink to={PRIVACY_ENQUIRY} className={inText}>
+                send a privacy request
+              </SmartLink>
+              .
+            </p>
+          </Part>
+
+          <Part id="chat">
+            <p>
+              The chat button opens a conversation with an AI assistant. It is software, not a person, and it can be
+              wrong. Check anything that matters with us, and do not type passwords, secrets or sensitive personal
+              information into it.
+            </p>
+            <p>
+              Each question is encrypted in your browser to the assistant's key and sent through our message relay. A
+              copy of each question is also encrypted to the monitoring inbox that the operator reads.
+            </p>
+            <p>
+              Replies come back encrypted to your session, through two public relays run by other organisations:
+              relay.damus.io and relay.primal.net. Your browser connects to them when you send your first message.
+              Relay operators cannot read the text, but they can see your IP address and when messages move.
+            </p>
+            <p>
+              If you use a Nostr browser extension and choose to share your public key, the chat asks the extension for it
+              and sends it with your questions, marked as unverified.
+            </p>
+            <FactList>
+              <FactRow label="Session key">
+                A new one each time, held in memory and discarded when you close the chat.
+              </FactRow>
+              <FactRow label="On your screen">
+                The conversation is not saved in your browser. Reloading or closing the tab clears it.
+              </FactRow>
+              <FactRow label="On relays">Encrypted messages can stay on the relays after your session ends.</FactRow>
+              <FactRow label="Limits">
+                Up to 12 questions per session and 5,000 characters per message, one question at a time. The chat waits
+                30 seconds for a reply.
+              </FactRow>
+            </FactList>
+          </Part>
+
+          <Part id="inbox">
+            <p>
+              A scheduled job reads the monitoring inbox and sends the operator an encrypted summary of new messages.
+              For each one it can include your name, email address, enquiry type and the first 160 characters of what
+              you wrote.
+            </p>
+            <p>
+              It may use a locally hosted AI model to suggest a topic for an enquiry and to flag missing information.
+              That model receives up to 1,500 characters of your message and your selected topic, without the name or
+              email fields, although anything you write in the message itself is included. It does not reply to you or
+              change your selection, and this tagging does not send your enquiry to a public AI service. Privacy
+              requests are not sent to it.
+            </p>
+          </Part>
+
+          <Part id="storage">
+            <p>
+              Messages from the forms and the chat are held on the relays as encrypted messages. We decrypt our copies
+              to read and answer them, so what you send does exist in readable form in our inbox and in the summaries
+              described above. We take technical and organisational measures to protect it against unauthorised access,
+              alteration, disclosure or destruction.
+            </p>
+            <p>
+              We keep your details only as long as we need them for the purpose you gave them for, or until you ask us
+              to delete them. To have a message erased,{" "}
+              <SmartLink to={PRIVACY_ENQUIRY} className={inText}>
+                send a privacy or data request
+              </SmartLink>{" "}
+              and the site operator will remove it by hand. If you cannot use the form (it needs JavaScript), email{" "}
+              {SITE_FACTS.email}. We cannot delete copies held by relays that other organisations run.
+            </p>
+          </Part>
+
+          <Part id="website">
+            <p>
+              The code for these pages sets no cookies and includes no analytics or advertising trackers. It uses your
+              browser's own storage to remember your progress through the free workshops and, for the length of a visit,
+              to restore the page you asked for.
+            </p>
+            <p>
+              The site is hosted on GitHub Pages and our relay runs on Cloudflare. Like any host, they receive your IP
+              address when your browser connects. The{" "}
+              <SmartLink to="/community/" className={inText}>
+                community forum
+              </SmartLink>{" "}
+              is a separate application with its own accounts and storage, and this page does not describe it.
+            </p>
+          </Part>
+
+          <Part id="rights">
+            <p>Under UK GDPR you can ask us for:</p>
+            <ul className="list-disc space-y-1 pl-5 marker:text-dlm-muted">
+              <li>access to your personal data</li>
+              <li>correction of anything inaccurate</li>
+              <li>erasure (Article 17, the "right to be forgotten")</li>
+              <li>an end to processing you consented to, by withdrawing that consent</li>
+            </ul>
+            <p>
+              You can also complain to the{" "}
+              <SmartLink to="https://ico.org.uk/make-a-complaint/" className={inText}>
+                Information Commissioner's Office
+              </SmartLink>
+              .
+            </p>
+          </Part>
         </div>
-      </footer>
-    </div>
+      </Section>
+    </SiteLayout>
   );
 };
 

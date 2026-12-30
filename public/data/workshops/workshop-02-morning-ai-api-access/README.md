@@ -2,11 +2,11 @@
 
 ## Unlock the Full Power of AI Models — Directly
 
-Welcome to Phase 3 (AI APIs & Vibe Coding). In the next 3 hours, you'll move beyond consumer AI interfaces and connect directly to the world's most capable AI models. You'll compare providers, understand costs, and build a multi-model command centre that saves you money while delivering superior results.
+Welcome to Phase 3 (AI APIs & Vibe Coding). In the next 3 hours, you'll move beyond consumer AI interfaces and connect directly to the world's most capable AI models. You'll compare providers, understand costs, and build a multi-model command centre and see what each task costs.
 
 ## Workshop Overview
 
-This phase transforms you from an AI subscription consumer into a professional who commands multiple AI models through their APIs. You'll set up accounts with Anthropic (Claude), OpenAI (GPT), and Google (Gemini), test each model head-to-head, and learn the token economics that make direct API access 10x cheaper than monthly subscriptions.
+This phase transforms you from an AI subscription consumer into a professional who commands multiple AI models through their APIs. You'll set up accounts with Anthropic (Claude), OpenAI (GPT), and Google (Gemini), test each model head-to-head, and learn the token economics behind direct API access, so you can compare it with a monthly subscription.
 
 ## Learning Outcomes
 
@@ -20,7 +20,7 @@ By completing this phase, you will:
 - ✅ Configure Claude Code and the Continue extension for multi-model access
 
 ### Professional Skills
-- 💰 Reduce AI costs by 70-90% compared to consumer subscriptions
+- 💰 Compare your AI costs with consumer subscriptions
 - 🔄 Switch between models strategically based on task requirements
 - 🔒 Manage API keys with proper security practices
 - 📊 Track and control spending across multiple providers
@@ -126,17 +126,6 @@ By completing this phase, you will:
 - **Breaks**: Take as needed between chapters
 - **Practice**: 70% hands-on, 30% concepts
 
-## Success Stories
-
-> "I was paying £57 a month for three AI subscriptions. Now I spend about £4 and have access to better models with more control."
-> — James Chen, Marketing Director
-
-> "Being able to switch between Claude for writing and Gemini for long documents is a genuine superpower. The cost comparison exercise alone was worth the morning."
-> — Dr. Sarah Ahmed, Research Scientist
-
-> "I had no idea you could talk to these models directly. The setup took 20 minutes and I've already saved a month's subscription cost."
-> — Michael Torres, Management Consultant
-
 ## Ready to Start?
 
 ### Quick Readiness Check:
@@ -166,13 +155,11 @@ Or jump directly to:
 
 ## Support & Community
 
-- **Questions?** Use the workshop Discord channel
 - **Stuck on setup?** Check the troubleshooting section in Chapter 2
-- **Share results**: Post your model comparisons in the workshop channel
-- **Stay connected**: Join our alumni network for ongoing tips
+- Questions about this course? [Contact dreamlab](/contact/).
 
 ---
 
-*After this morning, you'll never overpay for AI access again. Let's connect you directly to the most powerful models on the planet.*
+*After this morning, you'll know what your AI access costs. Let's connect you directly to the most powerful models on the planet.*
 
 **[Start Phase 3: Introduction -->](00_introduction.md)**

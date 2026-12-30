@@ -1,10 +1,10 @@
-//! DreamLab AI forum operator overlay for the `nostr-bbs` kit.
+//! dreamlab AI forum operator overlay for the `nostr-bbs` kit.
 //!
 //! This package is the *operator-specific* overlay sitting on top of the
 //! generic `nostr-bbs-*` kit crates living in the `nostr-rust-forum` repo.
 //! It provides:
 //!
-//! 1. [`branding`] -- the DreamLab-specific [`BrandingConfig`] populator
+//! 1. [`branding`] -- the dreamlab-specific [`BrandingConfig`] populator
 //!    (theme, logos, copy, zone display overrides).
 //! 2. [`workers`] -- per-worker entry shims that document the rc6
 //!    wrangler.toml routing model, expose deployed URLs for service

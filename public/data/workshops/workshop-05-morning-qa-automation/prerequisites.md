@@ -224,19 +224,7 @@ sudo apt-get install libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0
 
 ## Getting Help
 
-### During Setup
-
-1. **Workshop Discord**
-   - Channel: `#workshop-05-help`
-   - Pre-workshop setup support available
-
-2. **Office Hours**
-   - Monday-Friday, 9 AM - 5 PM
-   - Schedule 15-minute slot for installation help
-
-3. **Day-Of Support**
-   - Arrive 15 minutes early
-   - Teaching assistants available for setup
+Questions about this course? [Contact dreamlab](/contact/).
 
 ### Documentation Links
 
@@ -253,16 +241,14 @@ sudo apt-get install libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0
 - Code editor (VS Code)
 - Terminal window
 - Web browser
-- Workshop slides (provided)
 
 ### Accounts to Be Logged Into
 - Claude or ChatGPT (for AI test generation)
 - GitHub (optional, for CI/CD section)
 
 ### Mental Preparation
-- Be ready to write code along with instructor
+- Be ready to write code as you go
 - Ask questions when concepts are unclear
-- Prepare to share screen for debugging help
 
 ---
 

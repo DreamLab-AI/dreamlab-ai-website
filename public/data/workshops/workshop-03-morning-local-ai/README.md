@@ -149,9 +149,8 @@ Or jump directly to:
 
 ## Support
 
-- **Questions?** Use the workshop Discord channel
 - **Stuck?** Reference the [troubleshooting section](02_hands_on.md#troubleshooting-guide)
-- **Share success:** Post your benchmark results in the workshop channel
+- Questions about this course? [Contact dreamlab](/contact/).
 
 ---
 

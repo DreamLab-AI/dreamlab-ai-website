@@ -25,10 +25,12 @@ export function sanitizeDiagramSource(input: string): string {
 
 /** DOMPurify pass over Pele's SVG; the fragment is what Pele mounts. */
 export function sanitizeDiagramSvg(svg: string): DocumentFragment {
-  return DOMPurify.sanitize(svg, {
+  const fragment = DOMPurify.sanitize(svg, {
     USE_PROFILES: { svg: true, svgFilters: true },
     RETURN_DOM_FRAGMENT: true,
   });
+  // Null when nothing survives: an empty fragment mounts nothing.
+  return fragment ?? document.createDocumentFragment();
 }
 
 /** An id prefix Pele accepts (letters, digits, `-`, `_`) from any React id. */

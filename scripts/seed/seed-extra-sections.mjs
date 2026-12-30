@@ -34,7 +34,7 @@ console.log('zone mappings done');
 // starter topics (kind-42 roots) in three sections
 const topics = [
   { slug:'friends-music',  text:'First vinyl night of the summer — what are we spinning? Drop your picks.' },
-  { slug:'public-introductions', text:'Welcome to the DreamLab forum — introduce yourself here.' },
+  { slug:'public-introductions', text:'Welcome to the dreamlab forum — introduce yourself here.' },
   { slug:'business-projects', text:'Q3 project board — post one thread per active project.' },
 ];
 const topicEvents = topics.map(t => { const s = SECTIONS.find(x=>x.slug===t.slug); return finalizeEvent({ kind:42, created_at:now(), tags:[['e',s.id,RELAY_WS,'root'],['section',t.slug]], content:t.text }, adminSk); });

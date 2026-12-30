@@ -435,7 +435,7 @@ C) In your user profile directory
 
 You've completed the foundation! Next up:
 
-- **Keyboard Shortcuts**: Essential shortcuts for 10x productivity
+- **Keyboard Shortcuts**: Essential shortcuts for everyday work
 - **Extension Ecosystem**: Deep dive into the marketplace
 - **Settings & Customisation**: Advanced configuration
 

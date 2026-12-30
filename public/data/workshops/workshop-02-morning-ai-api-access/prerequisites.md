@@ -130,7 +130,7 @@ This workshop requires accounts with AI providers. Here is what to expect:
 - **During the workshop**: £0-2 (most testing uses pennies of credit)
 - **First month**: £3-5 for typical professional usage
 - **Compared to subscriptions**: £57+/month for ChatGPT Plus + Claude Pro + Gemini Advanced
-- **Savings**: 90%+ from day one
+- **Your own figure**: depends on how much you use; check each provider's usage page
 
 ### Pre-Workshop Account Setup (Optional)
 
@@ -249,8 +249,8 @@ This structure helps you organise test outputs, comparison notes, and your final
 
 **If you encounter issues:**
 1. Check the troubleshooting section in Chapter 2
-2. Raise your hand or ask in chat
-3. Note the issue for office hours if it's not blocking
+2. Ask your AI assistant, pasting the error message
+3. Note the issue and carry on if it's not blocking
 
 **Common Setup Issues:**
 - "Can't create account" — Check email spam folder for verification
@@ -260,11 +260,8 @@ This structure helps you organise test outputs, comparison notes, and your final
 
 ### After the Workshop
 
-**Support Channels:**
-- 📧 Email: workshop@dreamlab.ai
-- 💬 Discord: Workshop Channel
-- 📅 Office Hours: Fridays 2-3pm GMT
-- 📖 Documentation: Chapter 6 (Resources)
+- Documentation: Chapter 6 (Resources)
+- Questions about this course? [Contact dreamlab](/contact/).
 
 ## Accessibility
 
@@ -278,7 +275,7 @@ This structure helps you organise test outputs, comparison notes, and your final
 - Step-by-step written instructions for every visual step
 
 **Request Accommodations:**
-- Email: accessibility@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - Notice: 48 hours preferred
 - Alternative formats available on request
 
@@ -294,7 +291,7 @@ This structure helps you organise test outputs, comparison notes, and your final
 **Contact IT in advance.** Ask them to whitelist `api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com`, and `api.groq.com`. All traffic is HTTPS on port 443.
 
 ### "Can I use my existing ChatGPT/Claude subscriptions instead?"
-**This workshop uses the API, not the chat interface.** Your subscription and your API account are separate. You'll create API-specific credentials. You can cancel subscriptions later once you see the savings.
+**This workshop uses the API, not the chat interface.** Your subscription and your API account are separate. You'll create API-specific credentials. Compare the two costs before you cancel anything.
 
 ### "What if I only complete the Phase 1 workshop partially?"
 **You'll be fine** as long as VS Code is installed and launching. We'll configure everything else during this workshop.
@@ -304,7 +301,7 @@ This structure helps you organise test outputs, comparison notes, and your final
 
 ## Ready to Transform Your AI Access?
 
-If you meet these prerequisites, you're about to dramatically change how you use and pay for AI. Direct API access is simpler than it sounds, cheaper than you'd expect, and more powerful than any subscription.
+If you meet these prerequisites, you're about to dramatically change how you use and pay for AI. Direct API access is simpler than it sounds and shows you what each request costs.
 
 **See you in the workshop!**
 

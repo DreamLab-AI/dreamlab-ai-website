@@ -1,68 +1,118 @@
 // src/data/workshop-meta.ts
 //
-// Curated display metadata for the self-guided workshop modules, keyed by the
-// folder id in public/data/workshops/ (the same ids that appear in the
-// generated src/data/workshop-list.json and in useWorkshopProgress storage).
+// The free self-study pathway: how the modules in public/data/workshops/ are
+// titled, described and grouped into phases. The generator only sees folder
+// names (e.g. `01 - Morning Vscode Setup`), so titles and order are curated
+// here. Lessons are not listed here: they come from each module's manifest.
 //
-// WHY A MAP AND NOT `generate-workshop-list.mjs`:
-//   The generator only sees the machine-cased folder name (e.g.
-//   `01 - Morning Vscode Setup`). It cannot supply acronym-correct short titles
-//   ("VS Code setup", "RAG systems", "QA & automation"), the curriculum order,
-//   or per-module difficulty — none of which live in the folders. The mobile
-//   Workshops index (§05) and Workshop module (§06) both need those, so the map
-//   is the single source the design handoff explicitly sanctions ("add a
-//   display-name map — do not sentence-case at render and hope").
-//
-// Difficulty / hours mirror the phase definitions in src/pages/WorkshopIndex.tsx
-// (PHASES) so the two surfaces agree.
+// WORKSHOP_META keys are the folder ids in src/data/workshop-list.json and in
+// useWorkshopProgress storage. Both pages in src/pages/Workshop*.tsx read this.
 
-export type WorkshopPeriod = 'Morning' | 'Afternoon' | '';
-export type WorkshopDifficulty = 'beginner' | 'intermediate' | 'advanced';
+export type WorkshopDifficulty = "beginner" | "intermediate" | "advanced";
 
 export interface WorkshopMeta {
-  /** Curriculum order (foundations → capstone), used to sort the mobile list. */
-  order: number;
-  /** Two-digit module number for the mono column, or '' for the reference pathway. */
-  module: string;
-  /** Acronym-correct short display title. */
   title: string;
-  /** Session period, or '' when the module is not a morning/afternoon slot. */
-  period: WorkshopPeriod;
+  /** One line on what the module covers. */
+  description: string;
   difficulty: WorkshopDifficulty;
-  /** Estimated hours (matches PHASES estimatedHours per workshop). */
+  /** Estimated hours of self-study. */
   hours: number;
 }
 
 export const WORKSHOP_META: Record<string, WorkshopMeta> = {
-  'workshop-00-infra': { order: 1, module: '00', title: 'Infrastructure setup', period: '', difficulty: 'beginner', hours: 2 },
-  'workshop-01-morning-vscode-setup': { order: 2, module: '01', title: 'VS Code setup', period: 'Morning', difficulty: 'beginner', hours: 3 },
-  'vscode-learning-pathway': { order: 3, module: '', title: 'VS Code learning pathway', period: '', difficulty: 'beginner', hours: 3 },
-  'workshop-01-afternoon-visual-version-control': { order: 4, module: '01', title: 'Visual tools & version control', period: 'Afternoon', difficulty: 'beginner', hours: 3 },
-  'workshop-02-morning-ai-api-access': { order: 5, module: '02', title: 'Direct AI API access', period: 'Morning', difficulty: 'intermediate', hours: 3 },
-  'workshop-02-afternoon-vibe-coding': { order: 6, module: '02', title: 'Vibe coding', period: 'Afternoon', difficulty: 'intermediate', hours: 3 },
-  'workshop-08-claude-code': { order: 7, module: '08', title: 'Claude Code mastery', period: '', difficulty: 'intermediate', hours: 6 },
-  'workshop-03-morning-local-ai': { order: 8, module: '03', title: 'Local AI models', period: 'Morning', difficulty: 'intermediate', hours: 3 },
-  'workshop-03-afternoon-rag-system': { order: 9, module: '03', title: 'RAG systems', period: 'Afternoon', difficulty: 'intermediate', hours: 3 },
-  'workshop-07-docker-containers': { order: 10, module: '07', title: 'Docker & containers', period: '', difficulty: 'intermediate', hours: 6 },
-  'workshop-04-morning-ai-agents': { order: 11, module: '04', title: 'Specialised AI agents', period: 'Morning', difficulty: 'advanced', hours: 3 },
-  'workshop-04-afternoon-orchestration': { order: 12, module: '04', title: 'Agent orchestration', period: 'Afternoon', difficulty: 'advanced', hours: 3 },
-  'workshop-06-codex': { order: 13, module: '06', title: 'AI coding ecosystem', period: '', difficulty: 'advanced', hours: 4 },
-  'workshop-05-morning-qa-automation': { order: 14, module: '05', title: 'QA & automation', period: 'Morning', difficulty: 'intermediate', hours: 3 },
-  'workshop-05-afternoon-publishing': { order: 15, module: '05', title: 'Professional output suite', period: 'Afternoon', difficulty: 'intermediate', hours: 3 },
-  'workshop-10-seo-ai-discoverability': { order: 16, module: '10', title: 'SEO & AI discoverability', period: '', difficulty: 'intermediate', hours: 6 },
+  "workshop-00-infra": { title: "Infrastructure setup", description: "Git, GitHub, VS Code and Claude Code basics.", difficulty: "beginner", hours: 2 },
+  "workshop-01-morning-vscode-setup": { title: "VS Code setup", description: "Configure VS Code with AI extensions and tools.", difficulty: "beginner", hours: 3 },
+  "vscode-learning-pathway": { title: "VS Code learning pathway", description: "A reference to VS Code, from shortcuts to remote development.", difficulty: "beginner", hours: 3 },
+  "workshop-01-afternoon-visual-version-control": { title: "Visual tools and version control", description: "Mermaid diagrams, visual Git tools and GitHub workflows.", difficulty: "beginner", hours: 3 },
+  "workshop-02-morning-ai-api-access": { title: "Direct AI API access", description: "Connect to the OpenAI, Anthropic and Gemini APIs.", difficulty: "intermediate", hours: 3 },
+  "workshop-02-afternoon-vibe-coding": { title: "Vibe coding", description: "Build applications by describing them to an AI in plain language.", difficulty: "intermediate", hours: 3 },
+  "workshop-08-claude-code": { title: "Claude Code", description: "Installation, CLAUDE.md, MCP servers, hooks and subagents.", difficulty: "intermediate", hours: 6 },
+  "workshop-03-morning-local-ai": { title: "Local AI models", description: "Run models on your own machine with Ollama and LM Studio.", difficulty: "intermediate", hours: 3 },
+  "workshop-03-afternoon-rag-system": { title: "RAG systems", description: "Retrieval-augmented generation over your own documents.", difficulty: "intermediate", hours: 3 },
+  "workshop-07-docker-containers": { title: "Docker and containers", description: "Docker, Dev Containers and remote development.", difficulty: "intermediate", hours: 6 },
+  "workshop-04-morning-ai-agents": { title: "Specialised AI agents", description: "Create agents for one job using the ReAct pattern.", difficulty: "advanced", hours: 3 },
+  "workshop-04-afternoon-orchestration": { title: "Agent orchestration and safety", description: "Coordinate several agents with cost controls and approval steps.", difficulty: "advanced", hours: 3 },
+  "workshop-06-codex": { title: "AI coding ecosystem", description: "Codex and other coding assistants, with their security and ethical limits.", difficulty: "advanced", hours: 4 },
+  "workshop-05-morning-qa-automation": { title: "QA and automation", description: "Automated testing, CI/CD and AI-assisted quality checks.", difficulty: "intermediate", hours: 3 },
+  "workshop-05-afternoon-publishing": { title: "Publishing your work", description: "Deploy and document what you have built.", difficulty: "intermediate", hours: 3 },
+  "workshop-10-seo-ai-discoverability": { title: "SEO and AI discoverability", description: "Crawling, structured data, AI crawler controls and answer engines.", difficulty: "intermediate", hours: 6 },
 };
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** Row meta for the Workshops index, e.g. "Morning · intermediate" or "Beginner". */
-export function workshopRowMeta(m: WorkshopMeta): string {
-  return m.period ? `${m.period} · ${m.difficulty}` : cap(m.difficulty);
+export interface Phase {
+  id: string;
+  title: string;
+  summary: string;
+  /** Module ids, in study order. */
+  modules: string[];
+  /** A related paid programme, linked under the phase. */
+  related?: { to: string; label: string };
 }
 
-/** All-caps eyebrow for the Workshop module, e.g. "MORNING · INTERMEDIATE · 3 HRS". */
-export function workshopEyebrow(m: WorkshopMeta): string {
-  return [m.period, m.difficulty, `${m.hours} hrs`]
-    .filter(Boolean)
-    .join(' · ')
-    .toUpperCase();
-}
+export const PHASES: Phase[] = [
+  {
+    id: "foundations",
+    title: "Foundations",
+    summary: "Set up the tools: an editor, Git and GitHub, and the extensions you will use afterwards.",
+    modules: ["workshop-00-infra", "workshop-01-morning-vscode-setup", "vscode-learning-pathway"],
+  },
+  {
+    id: "visual-docs",
+    title: "Diagrams and version control",
+    summary: "Draw your system as text, and work with branches and reviews.",
+    modules: ["workshop-01-afternoon-visual-version-control"],
+  },
+  {
+    id: "ai-apis",
+    title: "AI APIs and vibe coding",
+    summary: "Call the models directly, then build small applications in conversation with them.",
+    modules: ["workshop-02-morning-ai-api-access", "workshop-02-afternoon-vibe-coding"],
+  },
+  {
+    id: "claude-code",
+    title: "Claude Code",
+    summary: "Anthropic’s agentic coding tool, from first run to multi-agent workflows.",
+    modules: ["workshop-08-claude-code"],
+  },
+  {
+    id: "local-ai",
+    title: "Local AI and retrieval",
+    summary: "Keep data on your own hardware, and answer questions from your own documents.",
+    modules: ["workshop-03-morning-local-ai", "workshop-03-afternoon-rag-system"],
+  },
+  {
+    id: "docker",
+    title: "Containers",
+    summary: "Environments that behave the same on every machine.",
+    modules: ["workshop-07-docker-containers"],
+  },
+  {
+    id: "agents",
+    title: "AI agents",
+    summary: "Give an agent a job, limit what it can do, and coordinate more than one.",
+    modules: ["workshop-04-morning-ai-agents", "workshop-04-afternoon-orchestration"],
+    related: { to: "/agent-security", label: "Agent security for teams" },
+  },
+  {
+    id: "coding-ecosystem",
+    title: "Coding assistants",
+    summary: "The wider field of AI coding tools, and what to check before relying on one.",
+    modules: ["workshop-06-codex"],
+  },
+  {
+    id: "qa-publishing",
+    title: "Testing and publishing",
+    summary: "Test what you have built, then ship and document it.",
+    modules: ["workshop-05-morning-qa-automation", "workshop-05-afternoon-publishing"],
+  },
+  {
+    id: "discoverability",
+    title: "Being found",
+    summary: "Make what you publish findable by search engines and answer engines.",
+    modules: ["workshop-10-seo-ai-discoverability"],
+  },
+];
+
+/** Every module id in study order. */
+export const MODULE_ORDER = PHASES.flatMap((phase) => phase.modules);
+
+export const modulePath = (id: string) => `/workshops/${id}`;

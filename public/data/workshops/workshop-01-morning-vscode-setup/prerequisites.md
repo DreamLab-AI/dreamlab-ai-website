@@ -218,9 +218,9 @@ Documents/
 ### During Workshop
 
 **If you encounter issues:**
-1. Raise hand / unmute (virtual)
-2. Ask in chat
-3. Note for office hours
+1. Check the troubleshooting guide
+2. Ask your AI assistant, pasting the error message
+3. Note the problem and carry on with the next step
 
 **Common Issues:**
 - Installation permissions → Contact IT
@@ -229,11 +229,7 @@ Documents/
 
 ### After Workshop
 
-**Support Channels:**
-- 📧 Email: workshop@dreamlab.ai
-- 💬 Discord: [Workshop Channel]
-- 📅 Office Hours: Fridays 2-3pm GMT
-- 📖 Documentation: This website
+Questions about this course? [Contact dreamlab](/contact/).
 
 ## Accessibility
 
@@ -247,7 +243,7 @@ Documents/
 - Caption/transcript requests
 
 **Request Accommodations:**
-- Email: accessibility@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - Notice: 48 hours preferred
 - Alternative formats available
 
@@ -270,17 +266,6 @@ Documents/
 
 ### "Do I need to finish in one sitting?"
 **No.** Content is modular. Take breaks, return later. Your progress saves automatically.
-
-## Success Stories
-
-> "I was worried about the technical requirements, but everything installed smoothly and I was up and running in 10 minutes."
-> — Sarah M., Marketing Director
-
-> "My 7-year-old laptop handled everything perfectly. Don't let old hardware stop you!"
-> — David K., Academic Researcher
-
-> "I've never touched code before. This workshop made everything clear and accessible."
-> — Emma L., Business Consultant
 
 ## Ready to Transform?
 

@@ -234,4 +234,4 @@ Large context windows (many files loaded) increase response time. Use `/clear` t
 
 ---
 
-*DreamLab AI Self-Guided Workshop | June 2026*
+*dreamlab AI Self-Guided Workshop | June 2026*

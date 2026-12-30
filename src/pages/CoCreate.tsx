@@ -1,436 +1,341 @@
-import { useState, useEffect } from "react";
-import { SITE_FACTS } from "@/data/site-facts";
-import { FadeCarousel } from "@/components/FadeCarousel";
-import { Link } from "@/components/SlashLink";
-import { Header } from "@/components/Header";
-import { Button } from "@/components/ui/button";
 import {
-  ArrowRight,
-  Building2,
-  Beaker,
-  GraduationCap,
-  Search,
-  Target,
-  Hammer,
-  ClipboardCheck,
-  Rocket,
-  MapPin,
-  Wifi,
-  Sun,
-  Monitor,
-  Users,
-  CheckCircle2,
-} from "lucide-react";
+  ButtonLink,
+  CtaBand,
+  Heading,
+  Lede,
+  PageIntro,
+  Photo,
+  Quote,
+  RuledList,
+  Section,
+  SiteLayout,
+  SmartLink,
+  TextLink,
+} from "@/components/site";
+import { FOUNDER } from "@/data/founder";
+import { SITE_FACTS } from "@/data/site-facts";
+import { testimonialDetail, testimonialsById } from "@/data/testimonials";
+import { VENUE } from "@/data/venue";
 import { useOGMeta } from "@/hooks/useOGMeta";
-import { useIsMobileSync } from "@/hooks/use-mobile";
+import { PAGE_OG_CONFIGS } from "@/lib/og-meta";
 
-const processSteps = [
-  { icon: Search, title: "Discovery", description: "We map your challenge, assess technology readiness, and identify the right combination of expertise. No commitment required." },
-  { icon: Target, title: "Scope", description: "Define deliverables, team composition, timeline, and success criteria. We identify funding opportunities including Innovate UK grants and KTP schemes." },
-  { icon: Hammer, title: "Build", description: "Your team embeds in the lab alongside our specialists. Hands-on co-creation with daily standups and working prototypes from day one." },
-  { icon: ClipboardCheck, title: "Validate", description: "Test against real data, real users, and real constraints. We apply the AREA Responsible Innovation framework to anticipate downstream impacts." },
-  { icon: Rocket, title: "Deploy", description: "Handover of validated prototype, documentation, and deployment roadmap. Post-engagement support ensures continuity." },
-];
+const SPRINT_ENQUIRY = "/contact?type=sme-sprint";
 
-const facilityImages = [
-  "/images/venue/aerial.webp",
-  "/images/venue/fairfield-front.webp",
-  "/images/venue/labview2.webp",
-  "/images/venue/labview3.webp",
-  "/images/venue/view.webp",
-  "/images/venue/view3.webp",
-];
+const INLINE_LINK =
+  "text-dlm-fg underline decoration-dlm-hairline2 underline-offset-4 hover:decoration-dlm-bright";
 
-// Mobile-only engagement blocks — same three routes, full descriptions.
-const engagementBlocks = [
+interface Offer {
+  id: string;
+  title: string;
+  price: string;
+  unit: string;
+  rows: { label: string; text: string }[];
+  to: string;
+  link: string;
+}
+
+/** The two offers. Same rows in the same order, so they can be read across. */
+const OFFERS: Offer[] = [
   {
-    title: "Enterprise Residency",
-    duration: "1–3 DAYS",
-    description:
-      "Your team embeds in the lab for intensive R&D sprints. We assign a dedicated multi-disciplinary team from our specialist collective, matched to your domain and challenge.",
-    outcome: "OUTCOME · VALIDATED PROTOTYPE AT TRL 4–6",
-    linkLabel: "Scope an engagement",
+    id: "build-sprint",
+    title: "Build sprint",
+    price: `From ${SITE_FACTS.priceSprintFrom}`,
+    unit: "one day",
+    rows: [
+      { label: "Suits", text: "One well-defined problem you want to see working before you spend more on it." },
+      { label: "Length", text: "One day, after a call to agree what we will build." },
+      { label: "People", text: `Up to ${SITE_FACTS.teamMax} of your team, with Dr John O'Hare and the specialists the problem needs.` },
+      { label: "Where", text: "At the house, or at your own offices." },
+      { label: "You leave with", text: "A working prototype, and notes on what it would take to go further." },
+    ],
+    to: SPRINT_ENQUIRY,
+    link: "Ask about a sprint",
   },
   {
-    title: "SME Innovation Sprint",
-    duration: "1–3 DAYS",
-    description:
-      "Structured programmes for smaller companies ready to apply deep tech. You arrive with a challenge and leave with a working solution and the skills to maintain it.",
-    outcome: "OUTCOME · DEPLOYABLE MVP AND TEAM UPSKILLING",
-    linkLabel: "Enquire about a sprint",
-  },
-  {
-    title: "KTP Partnership",
-    duration: "12–36 MTHS",
-    description:
-      "Knowledge Transfer Partnerships place a graduate associate in your organisation, co-supervised by our research team. Innovate UK funds up to 67% of the cost for SMEs, making this the most cost-effective route to long-term capability transfer.",
-    outcome: "OUTCOME · EMBEDDED CAPABILITY, GRANT-FUNDED",
-    linkLabel: "Check eligibility",
+    id: "consulting",
+    title: "Consulting and co-creation",
+    price: "Priced to scope",
+    unit: "agreed before work starts",
+    rows: [
+      { label: "Suits", text: "Work that needs more than a few days, or a technical decision you want a second view on." },
+      { label: "Length", text: "Set by the scope and agreed before work starts." },
+      { label: "People", text: "Your team and Dr John O'Hare throughout. Specialists join for the parts they know." },
+      { label: "Where", text: `Agreed with you. Up to ${SITE_FACTS.teamMax} people can stay at the house for one to three days at a time.` },
+      { label: "You leave with", text: "What the scope names: a tested prototype, a design, or a plan your team can carry out." },
+    ],
+    to: "/contact",
+    link: "Describe the project",
   },
 ];
 
-const CoCreateMobile = () => (
-  <>
-    {/* Header */}
-    <section id="main-content" className="pt-11 px-6 pb-2" aria-label="Co-create">
-      <h1 className="text-m-h1s text-[#FAFAFA] [text-wrap:pretty]">Embed in our lab.</h1>
-      <p className="text-[16px] leading-[1.6] text-white/[0.62] mt-4">
-        Bring your toughest challenge to our Lake District lab. Your team works alongside {SITE_FACTS.specialists} deep
-        tech specialists in an environment designed for focused, intensive co-creation. We do not
-        just advise. We build with you.
-      </p>
-    </section>
+const STEPS = [
+  {
+    title: "Call",
+    text: "You describe the problem, who it affects and what you have tried. There is no commitment at this point.",
+    result: "A shared view of whether to scope it",
+  },
+  {
+    title: "Scope",
+    text: "We write down what will be built, who will work on it, how long it will take and how we will both know it works. The price comes from that scope.",
+    result: "A written scope and price",
+  },
+  {
+    title: "Build",
+    text: "Your people work alongside ours on the real thing. The aim is something you can run early, so problems show while there is time to fix them.",
+    result: "A prototype you can use",
+  },
+  {
+    title: "Test",
+    text: "We try it with your data, your users and your constraints. If it includes AI agents, we check what they can reach and who approves their actions.",
+    result: "A list of what holds and what does not",
+  },
+  {
+    title: "Hand over",
+    text: "You receive the code and documentation, with a plan for putting it into use. The intellectual property stays with your organisation.",
+    result: "Code, documentation and next steps",
+  },
+];
 
-    {/* Three engagement routes */}
-    <section className="px-6" aria-label="Engagement models">
-      {engagementBlocks.map((b) => (
-        <div key={b.title} className="border-t border-dlm-hairline py-[24px]">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-[20px] font-semibold text-[#FAFAFA]">{b.title}</h2>
-            <span className="text-[11px] font-mono tracking-[0.12em] text-dlm-bright shrink-0">
-              {b.duration}
-            </span>
-          </div>
-          <p className="text-[15px] leading-[1.65] text-white/[0.62] mt-2">{b.description}</p>
-          <p className="text-[11px] font-mono tracking-[0.12em] text-white/55 mt-3">{b.outcome}</p>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-1 min-h-[44px] mt-1 text-[15px] text-dlm-bright"
-          >
-            {b.linkLabel} <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </Link>
-        </div>
-      ))}
-    </section>
+/** Names and descriptions follow each person's own bio in public/data/team. */
+const SPECIALISTS = [
+  { name: "Jon Cooke", field: "Full-stack development, cloud-native systems" },
+  { name: "Kriss Dunk", field: "AI and computer vision" },
+  { name: "John Donlon", field: "Network, cloud and cyber infrastructure" },
+  { name: "Dr Toby Duckworth", field: "Embedded systems" },
+  { name: "Dr Sean LCM Hill", field: "Robotics, XR and bespoke electronics" },
+  { name: "Dr David Tully", field: "Unreal Engine and XR" },
+];
 
-    {/* Primary CTA */}
-    <section className="px-6 py-11" aria-label="Design your engagement">
-      <Link
-        to="/contact"
-        className="flex items-center justify-center h-[52px] rounded-[10px] bg-dlm-action text-dlm-ink text-[16px] font-semibold transition-colors active:bg-[#0891B2]"
-      >
-        Design your engagement
-      </Link>
-    </section>
-
-    {/* Footer */}
-    <footer className="bg-dlm-sunken pt-7 px-6 pb-[130px]" role="contentinfo">
-      <div className="flex flex-wrap gap-x-5 gap-y-3 text-[14px] text-white/60">
-        <a href="/community/">Community</a>
-        <Link to="/testimonials">Impact stories</Link>
-        <Link to="/privacy">Privacy</Link>
-        <a href="https://www.linkedin.com/company/dreamlab-ai-consulting/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="https://bsky.app/profile/thedreamlab.bsky.social" target="_blank" rel="noopener noreferrer">Bluesky</a>
-      </div>
-      <p className="text-[12px] text-white/55 mt-6">
-        © {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
-      </p>
-    </footer>
-  </>
-);
-
-const CoCreateDesktop = () => {
-  const [imgIndex, setImgIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => setImgIndex((p) => (p + 1) % facilityImages.length), 4000);
-    return () => clearInterval(timer);
-  }, []);
-
-  return (
-    <>
-      {/* Hero */}
-      <section className="relative pt-24 sm:pt-28 pb-12 sm:pb-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-950/20 to-purple-950/20" />
-        <div className="container relative z-10 px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 inline-block text-transparent bg-clip-text px-4">
-              Co-Create With Us
-            </h1>
-            <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto px-4">
-              Bring your toughest challenge to our Lake District lab. Your team works alongside {SITE_FACTS.specialists} deep tech specialists in an environment designed for focused, intensive co-creation. We do not just advise. We build with you.
-            </p>
-            <Button size="lg" asChild className="min-h-[44px]">
-              <Link to="/contact">Book a Discovery Call <ArrowRight className="ml-2 w-4 h-4" /></Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Three Engagement Paths */}
-      <section className="py-16 md:py-20 bg-gradient-to-b from-background to-purple-950/10" aria-label="Engagement models">
-        <div className="container max-w-6xl mx-auto px-4">
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">Three Ways to Engage</h2>
-            <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-              Whether you are a multinational scoping an innovation programme or an SME with a specific technical challenge, there is a pathway that fits.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-            {/* Enterprise Residency */}
-            <div className="bg-background/50 backdrop-blur border border-cyan-500/30 rounded-2xl p-6 md:p-8 hover:border-cyan-500/50 transition-colors relative">
-              <div className="absolute top-4 right-4 px-3 py-1 bg-cyan-500/20 rounded-full text-cyan-400 text-xs font-medium">Enterprise</div>
-              <div className="w-12 h-12 bg-cyan-500/10 rounded-xl flex items-center justify-center mb-5">
-                <Building2 className="w-6 h-6 text-cyan-400" />
-              </div>
-              <h3 className="text-xl font-bold mb-1">Enterprise Residency</h3>
-              <p className="text-muted-foreground text-sm mb-4">1-3 days, bespoke</p>
-              <p className="text-foreground/80 text-sm leading-relaxed mb-5">
-                Your team embeds in the lab for intensive R&D sprints. We assign a dedicated multi-disciplinary team from our specialist collective, matched to your domain and challenge.
-              </p>
-              <div className="space-y-2 mb-6">
-                {[
-                  "Dedicated specialist team (3-8 people)",
-                  "Full residential accommodation",
-                  "Enterprise GPU and infrastructure access",
-                  "IP ownership retained by your organisation",
-                  "Post-residency support (4-8 weeks)",
-                ].map((item) => (
-                  <div key={item} className="flex items-start gap-2 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-cyan-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-foreground/80">{item}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground mb-4">Typical outcome: Validated prototype at TRL 4-6 with deployment roadmap</p>
-              <Link
-                to="/contact"
-                className="block w-full py-3 px-6 rounded-lg bg-gradient-to-r from-cyan-600 to-cyan-500 text-white font-semibold text-center hover:shadow-lg hover:shadow-cyan-500/30 transition-all min-h-[48px]"
-              >
-                Enquire <ArrowRight className="inline w-4 h-4 ml-1" />
-              </Link>
-            </div>
-
-            {/* SME Innovation Sprint */}
-            <div className="bg-background/50 backdrop-blur border border-purple-500/30 rounded-2xl p-6 md:p-8 hover:border-purple-500/50 transition-colors relative">
-              <div className="absolute top-4 right-4 px-3 py-1 bg-purple-500/20 rounded-full text-purple-400 text-xs font-medium">SME</div>
-              <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center mb-5">
-                <Beaker className="w-6 h-6 text-purple-400" />
-              </div>
-              <h3 className="text-xl font-bold mb-1">SME Innovation Sprint</h3>
-              <p className="text-muted-foreground text-sm mb-4">1-3 days, structured</p>
-              <p className="text-foreground/80 text-sm leading-relaxed mb-5">
-                Structured programmes for smaller companies ready to apply deep tech. You arrive with a challenge and leave with a working solution and the skills to maintain it.
-              </p>
-              <div className="space-y-2 mb-6">
-                {[
-                  "Up to 4 people from your team",
-                  "Matched to a programme track",
-                  "Full accommodation and meals",
-                  "Starter repo, templates, and recording",
-                  "2 weeks async follow-up support",
-                ].map((item) => (
-                  <div key={item} className="flex items-start gap-2 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-foreground/80">{item}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground mb-4">Typical outcome: Deployable MVP and team upskilling</p>
-              <Link
-                to="/programmes"
-                className="block w-full py-3 px-6 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold text-center hover:shadow-lg hover:shadow-purple-500/30 transition-all min-h-[48px]"
-              >
-                View Programmes <ArrowRight className="inline w-4 h-4 ml-1" />
-              </Link>
-            </div>
-
-            {/* KTP Partnership */}
-            <div className="bg-background/50 backdrop-blur border border-green-500/30 rounded-2xl p-6 md:p-8 hover:border-green-500/50 transition-colors relative">
-              <div className="absolute top-4 right-4 px-3 py-1 bg-green-500/20 rounded-full text-green-400 text-xs font-medium">Grant-Funded</div>
-              <div className="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center mb-5">
-                <GraduationCap className="w-6 h-6 text-green-400" />
-              </div>
-              <h3 className="text-xl font-bold mb-1">KTP Partnership</h3>
-              <p className="text-muted-foreground text-sm mb-4">12-36 months, Innovate UK funded</p>
-              <p className="text-foreground/80 text-sm leading-relaxed mb-5">
-                Knowledge Transfer Partnerships place a graduate associate in your organisation, co-supervised by our research team. Innovate UK funds up to 67% of the cost for SMEs, making this the most cost-effective route to long-term capability transfer.
-              </p>
-              <div className="space-y-2 mb-6">
-                {[
-                  "Up to 67% grant funded (SMEs)",
-                  "Dedicated KTP associate in your team",
-                  "Academic supervision from our PhDs",
-                  "Structured knowledge transfer plan",
-                  "Proven Innovate UK application support",
-                ].map((item) => (
-                  <div key={item} className="flex items-start gap-2 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5" />
-                    <span className="text-foreground/80">{item}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground mb-4">Typical outcome: Embedded capability, new products/processes, academic publications</p>
-              <Link
-                to="/contact"
-                className="block w-full py-3 px-6 rounded-lg bg-gradient-to-r from-green-600 to-emerald-500 text-white font-semibold text-center hover:shadow-lg hover:shadow-green-500/30 transition-all min-h-[48px]"
-              >
-                Discuss KTP Options <ArrowRight className="inline w-4 h-4 ml-1" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* The Lab Environment */}
-      <section className="py-16 md:py-20" aria-label="Lab environment">
-        <div className="container max-w-6xl mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-10 md:gap-12 items-center">
-            <div className="order-2 lg:order-1">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-6">Lab Environment</h2>
-              <p className="text-foreground/80 leading-relaxed mb-6">
-                Our Lake District facility is purpose-built for intensive co-creation. Teams work in a residential setting with production-grade infrastructure, surrounded by the natural environment that research consistently links to creative problem-solving and sustained focus.
-              </p>
-              <div className="grid grid-cols-2 gap-4 mb-6">
-                {[
-                  { icon: Sun, label: "Solar-Powered", detail: "6.3kW sustainable energy" },
-                  { icon: Wifi, label: "10G Network", detail: "Enterprise connectivity" },
-                  { icon: Monitor, label: "GPU Cluster", detail: "8x RTX compute" },
-                  { icon: Users, label: "Residential", detail: `${SITE_FACTS.accommodation}, full-board` },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.label} className="flex items-start gap-3 p-3 bg-background/50 border border-purple-500/15 rounded-lg">
-                      <Icon className="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-semibold text-sm">{item.label}</div>
-                        <div className="text-xs text-muted-foreground">{item.detail}</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="text-sm text-muted-foreground mb-6">
-                Additional capabilities: LED volume stage, Dolby Atmos studio, motion capture suite, dedicated training rooms, and social spaces for informal knowledge exchange.
-              </p>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="w-4 h-4 text-purple-400" />
-                <span>Lake District, Cumbria, UK. 2.5 hours from Manchester, 3.5 hours from London by train.</span>
-              </div>
-            </div>
-            <div className="order-1 lg:order-2 relative aspect-video rounded-xl overflow-hidden shadow-2xl shadow-purple-500/10">
-              <FadeCarousel images={facilityImages} index={imgIndex} alt="DreamLab Innovation Facility" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Process */}
-      <section className="py-16 md:py-20 bg-gradient-to-b from-background to-purple-950/10" aria-label="Engagement process">
-        <div className="container max-w-5xl mx-auto px-4">
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
-            <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-              Every engagement follows a structured process from discovery through deployment, with clear milestones and deliverables at each stage.
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            {processSteps.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <div key={step.title} className="flex items-start gap-4 md:gap-6">
-                  <div className="flex-shrink-0">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-600 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
-                      {index + 1}
-                    </div>
-                  </div>
-                  <div className="pt-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Icon className="w-5 h-5 text-purple-400" />
-                      <h3 className="text-lg font-semibold">{step.title}</h3>
-                    </div>
-                    <p className="text-foreground/80 leading-relaxed">{step.description}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Funding & Innovation Context */}
-      <section className="py-16 md:py-20" aria-label="UK innovation context">
-        <div className="container max-w-4xl mx-auto px-4">
-          <div className="bg-background/50 backdrop-blur border border-green-500/20 rounded-2xl p-6 md:p-10">
-            <h2 className="text-2xl md:text-3xl font-bold mb-6">UK Innovation Funding</h2>
-            <p className="text-foreground/80 leading-relaxed mb-6">
-              We actively support grant applications and help position your engagement within the UK innovation landscape. Our programmes target the TRL 4-7 sweet spot where Innovate UK funding has the greatest impact.
-            </p>
-            <div className="grid sm:grid-cols-2 gap-4 mb-6">
-              {[
-                { title: "Knowledge Transfer Partnerships", detail: "12-36 month embedded graduate associates, up to 67% funded for SMEs" },
-                { title: "Technology Missions Fund", detail: "Collaborative R&D aligned with UKRI priority areas including AI assurance and net zero" },
-                { title: "Digital Catapult Programmes", detail: "We partner with Digital Catapult as the natural Catapult for our creative and immersive tech work" },
-              ].map((item) => (
-                <div key={item.title} className="p-4 bg-green-500/5 border border-green-500/15 rounded-lg">
-                  <h4 className="font-semibold text-sm text-green-400 mb-1">{item.title}</h4>
-                  <p className="text-xs text-foreground/70">{item.detail}</p>
-                </div>
-              ))}
-            </div>
-            <p className="text-sm text-muted-foreground">
-              We have experience with Innovate UK applications and can advise on framing your project within the Technology Missions Fund language and the AREA Responsible Innovation framework.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-16 md:py-20 bg-gradient-to-b from-background to-purple-950/10" aria-label="Contact">
-        <div className="container max-w-4xl mx-auto px-4 text-center">
-          <div className="bg-gradient-to-br from-cyan-500/10 via-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-2xl p-8 md:p-12">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
-              Start With a Conversation
-            </h2>
-            <p className="text-foreground/80 mb-6 max-w-2xl mx-auto">
-              Book a 30-minute discovery call. We will map your challenge, identify the right engagement model, and explore funding options. No commitment, no pitch deck required.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" asChild className="min-h-[48px]">
-                <Link to="/contact">Book a Discovery Call <ArrowRight className="ml-2 w-4 h-4" /></Link>
-              </Button>
-              <Button size="lg" variant="outline" asChild className="min-h-[48px]">
-                <Link to="/programmes">Browse Programme Tracks</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="py-8 bg-background border-t" role="contentinfo">
-        <div className="container px-4">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} DreamLab AI Consulting Ltd. All rights reserved.
-            </p>
-            <div className="flex space-x-6">
-              <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
-              <Link to="/testimonials" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Impact Stories</Link>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </>
-  );
-};
+const [QUOTE] = testimonialsById(["viv-andrews"]);
 
 const CoCreate = () => {
-  useOGMeta({
-    title: "Co-Create With Us | DreamLab Applied Innovation Lab",
-    description: "Embed your team in our Lake District innovation lab. Enterprise residencies, SME innovation sprints, and Innovate UK KTP partnerships for deep tech co-creation.",
-    url: "https://dreamlab-ai.com/co-create",
-  });
-
-  const isMobile = useIsMobileSync();
+  useOGMeta(PAGE_OG_CONFIGS.coCreate);
 
   return (
-    <div className="min-h-screen bg-background text-foreground pt-14 md:pt-0">
-      <Header />
-      {isMobile ? <CoCreateMobile /> : <CoCreateDesktop />}
-    </div>
+    <SiteLayout>
+      <PageIntro
+        eyebrow="Build sprints and consulting"
+        title="Bring a hard problem. Build the answer with us."
+        lede="Start with one day on one problem, or work with us for longer. Dr John O'Hare leads, and brings in the specialists your problem needs."
+        aside={
+          <Photo
+            {...VENUE.lounge}
+            priority
+            sizes="(min-width: 1440px) 31rem, (min-width: 1024px) 38vw, 92vw"
+            crop="aspect-[3/2] lg:aspect-[5/4]"
+            caption={`The main room at ${SITE_FACTS.house}, Eskdale Green`}
+          />
+        }
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-7">
+          <ButtonLink to="/contact">Request a call</ButtonLink>
+          <TextLink to="#how-it-runs">How an engagement runs</TextLink>
+        </div>
+      </PageIntro>
+
+      <Section aria-labelledby="offers">
+        <Heading id="offers">Two ways to work with us</Heading>
+        {/* Subgrid keeps the two offers' rows level from 768px. */}
+        <div className="mt-stack grid gap-y-14 md:grid-cols-2 md:grid-rows-[repeat(7,auto)] md:gap-x-10 md:gap-y-0 lg:gap-x-16">
+          {OFFERS.map((offer) => (
+            <article
+              key={offer.id}
+              aria-labelledby={offer.id}
+              className="border-t border-dlm-hairline2 pt-6 md:row-span-7 md:grid md:grid-rows-subgrid"
+            >
+              <div className="pb-8">
+                <Heading level={3} id={offer.id}>
+                  {offer.title}
+                </Heading>
+                <p className="mt-5 font-mono text-figure tabular-nums text-dlm-fg">{offer.price}</p>
+                <p className="mt-1 text-small text-dlm-muted">{offer.unit}</p>
+              </div>
+              <dl className="md:row-span-5 md:grid md:grid-rows-subgrid">
+                {offer.rows.map(({ label, text }) => (
+                  <div
+                    key={label}
+                    className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-5 border-t border-dlm-hairline py-4 md:block lg:grid"
+                  >
+                    <dt className="text-small text-dlm-muted">{label}</dt>
+                    <dd className="text-pretty text-dlm-fg md:mt-1 lg:mt-0">{text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="border-t border-dlm-hairline pt-4">
+                <TextLink to={offer.to}>{offer.link}</TextLink>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="mt-stack max-w-measure text-pretty">
+          If you want your team trained as well, a{" "}
+          <SmartLink to="/programmes" className={INLINE_LINK}>
+            residential programme
+          </SmartLink>{" "}
+          runs for one to three days, from {SITE_FACTS.priceResidentialFrom} {SITE_FACTS.priceResidentialUnit}. If the
+          worry is what your AI agents can do, start with{" "}
+          <SmartLink to="/agent-security" className={INLINE_LINK}>
+            agent security
+          </SmartLink>
+          .
+        </p>
+        <p className="mt-4 max-w-measure text-small text-dlm-muted">
+          Prices are a guide. Every engagement is scoped and priced for your team.
+        </p>
+      </Section>
+
+      <Section
+        aria-labelledby="how-it-runs"
+        side={
+          <>
+            <Heading id="how-it-runs">How an engagement runs</Heading>
+            <p className="mt-4 max-w-measure text-pretty">
+              A sprint fits the build and the first tests into one day. Longer work repeats them in stages.
+            </p>
+          </>
+        }
+      >
+        <ol className="border-b border-dlm-hairline">
+          {STEPS.map((step, i) => (
+            <li
+              key={step.title}
+              className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 border-t border-dlm-hairline py-7 md:grid-cols-[2.25rem_minmax(0,1fr)_13.5rem] md:gap-x-8"
+            >
+              <span className="pt-1 font-mono text-[0.8125rem] leading-6 text-dlm-muted" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <Heading level={3}>{step.title}</Heading>
+                <p className="mt-2 max-w-measure text-pretty">{step.text}</p>
+              </div>
+              <p className="col-start-2 mt-4 text-small text-dlm-fg md:col-start-3 md:mt-0 md:pt-1">
+                <span className="block text-dlm-muted">You get</span>
+                {step.result}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <section aria-labelledby="who" className="border-y border-dlm-hairline bg-dlm-sunken">
+        <div className="mx-auto grid w-full max-w-site gap-y-stack px-gutter py-section lg:grid-cols-12 lg:gap-x-12">
+          <div className="lg:col-span-5">
+            <Heading id="who">Who you work with</Heading>
+            <Lede className="mt-5">
+              {FOUNDER.name} founded dreamlab and leads every engagement.
+            </Lede>
+            <div className="mt-8 grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-6 gap-y-5 sm:grid-cols-[8rem_minmax(0,1fr)] lg:grid-cols-1 xl:grid-cols-[8rem_minmax(0,1fr)]">
+              <Photo {...FOUNDER.portrait} crop="aspect-square" className="max-w-[8rem]" />
+              <p className="max-w-measure text-pretty">
+                He was Technical Director of the Octave mixed-reality lab at the University of Salford from 2007 to
+                2022, and has managed over £8M in research grants. He created{" "}
+                <SmartLink to={FOUNDER.visionflowUrl} className={INLINE_LINK}>
+                  VisionFlow
+                </SmartLink>
+                , an agent stack. The source is public.
+              </p>
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <p className="max-w-measure text-pretty">
+              Specialists join project by project, from a network of {SITE_FACTS.specialists}. The scope names who will
+              work on yours. These are some of the people he can call on:
+            </p>
+            <RuledList className="mt-6">
+              {SPECIALISTS.map((s) => (
+                <li
+                  key={s.name}
+                  className="border-t border-dlm-hairline py-4 sm:grid sm:grid-cols-5 sm:gap-x-8"
+                >
+                  <p className="font-medium text-dlm-fg sm:col-span-2">{s.name}</p>
+                  <p className="mt-0.5 sm:col-span-3 sm:mt-0">{s.field}</p>
+                </li>
+              ))}
+            </RuledList>
+            <TextLink to="/team" className="mt-4">
+              Meet the team
+            </TextLink>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="house">
+        <div className="mx-auto w-full max-w-site px-gutter py-section">
+          <div className="grid gap-y-5 lg:grid-cols-12 lg:items-end lg:gap-x-12">
+            <Heading id="house" className="lg:col-span-7">
+              Room to think, away from the office
+            </Heading>
+            <div className="lg:col-span-5">
+              <p className="max-w-measure text-pretty">
+                When the work calls for a few days together, your team can stay at {SITE_FACTS.house} in Eskdale Green.
+                It has {SITE_FACTS.accommodation}, and meals are included.
+              </p>
+              <TextLink to="/#tour" className="mt-3">
+                Walk round the house in 3D
+              </TextLink>
+            </div>
+          </div>
+          <div className="mt-stack grid grid-cols-2 gap-4 lg:grid-cols-12 lg:gap-6">
+            <Photo
+              {...VENUE.kitchen}
+              sizes="(min-width: 1024px) 30vw, 46vw"
+              crop="aspect-[3/2]"
+              caption="The kitchen"
+              className="order-2 lg:order-none lg:col-span-4"
+            />
+            <Photo
+              {...VENUE.back}
+              sizes="(min-width: 1440px) 51rem, (min-width: 1024px) 62vw, 92vw"
+              crop="aspect-[3/2] lg:aspect-[25/18]"
+              caption="The back of the house and its terrace"
+              className="order-1 col-span-2 lg:order-none lg:col-span-8 lg:row-span-2"
+            />
+            <Photo
+              {...VENUE.fireside}
+              sizes="(min-width: 1024px) 30vw, 46vw"
+              crop="aspect-[3/2]"
+              caption="The games room, with the stove lit"
+              className="order-3 lg:order-none lg:col-span-4"
+            />
+          </div>
+        </div>
+      </section>
+
+      {QUOTE && (
+        <Section aria-label="Testimonial">
+          <Quote name={QUOTE.name} detail={testimonialDetail(QUOTE)}>
+            {QUOTE.quote}
+          </Quote>
+        </Section>
+      )}
+
+      <Section aria-labelledby="funding" side={<Heading id="funding">Funding you can explore</Heading>}>
+        <div className="max-w-measure space-y-5 text-pretty">
+          <p>
+            If the work grows into a longer project, a Knowledge Transfer Partnership (KTP) is one route to look at. It
+            is an agreement between your business and a university or research organisation, which recruits and
+            supervises a graduate to work in your business for 12 to 36 months.
+          </p>
+          <p>
+            The published grant rate is 67% of the full cost for small and medium-sized enterprises, and 50% for large
+            companies. You would apply with the academic partner, and the funder decides.
+          </p>
+          <p>
+            dreamlab is not the academic partner in a KTP. We can help you describe the technical problem before you
+            approach one.
+          </p>
+        </div>
+        <TextLink to="https://www.ktp-uk.org/business/" className="mt-5">
+          KTP guidance for businesses
+        </TextLink>
+        <p className="mt-2 text-small text-dlm-muted">Rates as published there in December 2026.</p>
+      </Section>
+
+      <CtaBand title="Tell us about the problem">
+        Send a few lines on what you want to build and what is in the way. We will arrange a call to scope it, and
+        only then propose a plan and a price.
+      </CtaBand>
+    </SiteLayout>
   );
 };
 

@@ -96,7 +96,7 @@ describe("ClickThrough landing page", () => {
     renderPage();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/AI training/);
     expect(screen.getAllByText(/Click Through/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/DreamLab/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/dreamlab/).length).toBeGreaterThan(0);
     expect(screen.getByText(`From ${SITE_FACTS.priceResidentialFrom}`)).toBeInTheDocument();
     expect(screen.getByText(`From ${SITE_FACTS.priceSprintFrom}`)).toBeInTheDocument();
     expect(screen.getByText(SITE_FACTS.pricingNote)).toBeInTheDocument();

@@ -68,22 +68,11 @@ Imagine if you could:
 - Work backed up to cloud
 - Complete audit trail
 
-## Success Stories from the Field
-
-> "I used to spend hours in Visio. Now I describe what I want and get beautiful diagrams instantly. Game changer for my consulting work."
-> — David Park, Strategy Consultant
-
-> "Version control seemed like a developer thing. Now I can't imagine managing my research papers without it. It's like Track Changes on steroids."
-> — Dr. Emma Thompson, Research Fellow
-
-> "My project Gantt charts update automatically as I type. What took hours in MS Project now takes minutes."
-> — Sarah Mitchell, Project Manager
-
 ## Workshop Learning Path
 
 ![Workshop learning path: concepts (30 min), hands-on (90 min), exercises (30 min), project (20 min), mastery (10 min)](/data/workshops/workshop-01-afternoon-visual-version-control/diagrams/00-learning-path.svg)
 
-## Your Instructor's Promise
+## What You Will Be Able to Do
 
 By the end of this session, you will:
 
@@ -111,7 +100,7 @@ By the end of this session, you will:
 
 This isn't about becoming a "technical person." It's about:
 
-- **Efficiency**: 10x faster diagram creation
+- **Efficiency**: Diagrams drawn from a text description
 - **Professionalism**: Enterprise-grade tools
 - **Security**: Never lose work again
 - **Clarity**: Communicate complex ideas simply

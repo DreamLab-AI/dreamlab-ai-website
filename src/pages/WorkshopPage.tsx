@@ -1,485 +1,303 @@
-// src/pages/WorkshopPage.tsx
-import { useEffect, useState, useMemo, isValidElement, type ReactNode } from 'react';
-import { useParams, useNavigate } from 'react-router';
-import { Link } from '@/components/SlashLink';
-import ReactMarkdown, { type Components } from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeRaw from 'rehype-raw';
-import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
-import { fetchMarkdown, getDataPath } from '@/lib/markdown';
-import { Diagram } from '@/components/Diagram';
-import { Header } from '@/components/Header';
-import { WorkshopHeader, WorkshopCategory, DifficultyLevel } from '@/components/WorkshopHeader';
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router";
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import {
+  Button,
+  Container,
+  CtaBand,
+  Heading,
+  SiteLayout,
+  SmartLink,
+  TextLink,
+} from "@/components/site";
+import { LessonMarkdown } from "@/components/workshop/LessonMarkdown";
+import { MODULE_ORDER, PHASES, WORKSHOP_META, modulePath } from "@/data/workshop-meta";
 import { useOGMeta } from "@/hooks/useOGMeta";
-import { getWorkshopOGConfig } from "@/lib/og-meta";
-import { useIsMobileSync } from "@/hooks/use-mobile";
 import { useWorkshopProgress } from "@/hooks/useWorkshopProgress";
-import { WORKSHOP_META, workshopEyebrow } from "@/data/workshop-meta";
-import { MobileActionBar, BarPrimary, BarIconButton } from "@/components/MobileActionBar";
-import { ChevronLeft } from "lucide-react";
+import { fetchMarkdown, getDataPath } from "@/lib/markdown";
+import { getWorkshopOGConfig } from "@/lib/og-meta";
+import { cn } from "@/lib/utils";
 
-/** A markdown `pre` whose code child is a mermaid block renders as a diagram. */
-function isDiagramBlock(children: ReactNode): boolean {
-  const child = Array.isArray(children) ? children[0] : children;
-  return isValidElement<{ className?: string }>(child) && child.props.className === 'language-mermaid';
-}
-
-/** Desktop prose rendering: default elements, except mermaid blocks become diagrams. */
-const desktopMarkdownComponents: Components = {
-  pre: ({ children, node: _node, ...props }) =>
-    isDiagramBlock(children) ? <div className="my-4 not-prose">{children}</div> : <pre {...props}>{children}</pre>,
-  code: ({ className, children, node: _node, ...props }) =>
-    className === 'language-mermaid' ? (
-      <Diagram source={String(children).replace(/\n$/, '')} />
-    ) : (
-      <code className={className} {...props}>{children}</code>
-    ),
-};
-
-interface WorkshopPageItem {
-  slug: string; // e.g., 00_introduction.md
-  title: string; // e.g., "Introduction & Workshop Overview"
+interface Lesson {
+  slug: string; // e.g. 00_introduction.md
+  title: string;
   /** Set by the generator only when `title` collides with another page. */
   pageTitle?: string;
 }
 
 interface WorkshopManifest {
-  title: string; // Title of the workshop itself
-  pages: WorkshopPageItem[];
-  category?: WorkshopCategory;
+  title: string;
+  pages: Lesson[];
   description?: string;
-  estimatedTime?: string;
-  difficulty?: DifficultyLevel;
 }
 
-// Allow the collapsible <details>/<summary> blocks used by workshop markdown,
-// while keeping everything else within rehype-sanitize's default safe schema.
-const markdownSanitizeSchema = {
-  ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), 'details', 'summary'],
-  attributes: {
-    ...defaultSchema.attributes,
-    code: [...(defaultSchema.attributes?.code ?? []), ['className', /^language-./]],
-  },
-};
-const markdownRehypePlugins: import('react-markdown').Options['rehypePlugins'] = [
-  rehypeRaw,
-  [rehypeSanitize, markdownSanitizeSchema],
-];
+/** A lesson's opening "# Heading" becomes the page's h1. */
+const LEADING_H1 = /^\s*#[ \t]+(.+?)[ \t]*(?:\r?\n|$)/;
 
+const lessonPath = (moduleId: string, slug: string) => `/workshops/${moduleId}/${slug}`;
 
-const WorkshopPage = ({ initialManifest = null, initialContent = '' }: {
+const isOverview = (page: Lesson) => page.slug.toLowerCase() === "readme.md";
+
+const Contents = ({ moduleId, pages, current }: { moduleId: string; pages: Lesson[]; current: string }) => (
+  <ol className="border-b border-dlm-hairline">
+    {pages.map((page) => (
+      <li key={page.slug} className="border-t border-dlm-hairline">
+        <SmartLink
+          to={lessonPath(moduleId, page.slug)}
+          aria-current={page.slug === current ? "page" : undefined}
+          className={cn(
+            "block min-h-11 border-l-2 py-2.5 pl-3 text-small",
+            page.slug === current
+              ? "border-dlm-action font-medium text-dlm-fg"
+              : "border-transparent text-dlm-body hover:text-dlm-bright",
+          )}
+        >
+          {isOverview(page) ? "Overview" : page.title}
+        </SmartLink>
+      </li>
+    ))}
+  </ol>
+);
+
+/** One side of the previous/next pair under a lesson. */
+const Step = ({ to, label, title, next }: { to: string; label: string; title: string; next?: boolean }) => (
+  <SmartLink
+    to={to}
+    className={cn(
+      "group flex min-h-16 flex-col justify-center gap-1 border-t border-dlm-hairline py-4",
+      next && "sm:items-end sm:text-right",
+    )}
+  >
+    <span className="flex items-center gap-2 text-small text-dlm-muted">
+      {!next && <ArrowLeft className="h-4 w-4" aria-hidden="true" />}
+      {label}
+      {next && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+    </span>
+    <span className="text-balance font-medium text-dlm-fg group-hover:text-dlm-bright">{title}</span>
+  </SmartLink>
+);
+
+const WorkshopPage = ({
+  initialManifest = null,
+  initialContent = "",
+}: {
   initialManifest?: WorkshopManifest | null;
   initialContent?: string;
 }) => {
-  const { workshopId, pageSlug } = useParams<{ workshopId: string; pageSlug?: string }>();
+  const { workshopId = "", pageSlug } = useParams<{ workshopId: string; pageSlug?: string }>();
   const navigate = useNavigate();
-  const isMobile = useIsMobileSync();
   const { isCompleted, toggleComplete } = useWorkshopProgress();
-  const [manifest, setManifest] = useState<WorkshopManifest | null>(initialManifest);
-  const [currentPageContent, setCurrentPageContent] = useState<string>(initialContent);
-  const [isLoadingManifest, setIsLoadingManifest] = useState(!initialManifest);
-  const [isLoadingContent, setIsLoadingContent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  // Determine the actual slug to use, defaulting to README.md or the first page in manifest
-  const currentActualSlug = useMemo(() => {
-    if (pageSlug) return pageSlug;
-    if (manifest && Array.isArray(manifest.pages) && manifest.pages.length > 0) return manifest.pages[0].slug;
-    return 'README.md'; // Default fallback
-  }, [pageSlug, manifest]);
+  // Both loads are keyed by what they belong to, so a route change never shows
+  // the previous module's or lesson's data under the new address.
+  const [loaded, setLoaded] = useState<{ id: string; manifest: WorkshopManifest | null } | null>(
+    initialManifest ? { id: workshopId, manifest: initialManifest } : null,
+  );
+  const manifest = loaded?.id === workshopId ? loaded.manifest : null;
+  const failed = loaded?.id === workshopId && !loaded.manifest;
 
-  // Effect to load the workshop manifest (with cancellation support)
+  const slug = pageSlug ?? manifest?.pages[0]?.slug ?? "";
+  const key = `${workshopId}/${slug}`;
+  const [body, setBody] = useState<{ key: string; text: string } | null>(
+    initialContent ? { key, text: initialContent } : null,
+  );
+  const content = body?.key === key ? body.text : null;
+
   useEffect(() => {
-    if (!workshopId) {
-      setError("Workshop ID is missing.");
-      setIsLoadingManifest(false);
-      return;
-    }
-
     let cancelled = false;
-    const loadManifest = async () => {
-      setIsLoadingManifest(true);
-      setError(null);
+    const load = async () => {
       try {
-        const manifestPath = getDataPath(`/data/workshops/${workshopId}/manifest.json`);
-        const response = await fetch(manifestPath);
-        if (!response.ok) {
-          throw new Error(`Manifest not found for workshop "${workshopId}" (path: ${manifestPath}). Status: ${response.status}`);
-        }
+        const response = await fetch(getDataPath(`/data/workshops/${workshopId}/manifest.json`));
+        if (!response.ok) throw new Error(`No manifest for ${workshopId}: ${response.status}`);
         const data: WorkshopManifest = await response.json();
-        // Validate manifest structure
-        if (!Array.isArray(data.pages)) {
-          throw new Error("Malformed manifest: 'pages' field missing or not an array.");
-        }
-        if (!cancelled) setManifest(data);
-
-        // If no pageSlug is in URL, and manifest has pages, navigate to the first page
-        if (!pageSlug && data.pages.length > 0 && data.pages[0].slug) {
-          navigate(`/workshops/${workshopId}/${data.pages[0].slug}`, { replace: true });
-        } else if (!pageSlug && (data.pages.length === 0 || !data.pages[0]?.slug)) {
-          // If no specific page and no pages in manifest (or first page has no slug), try README.md
-          navigate(`/workshops/${workshopId}/README.md`, { replace: true });
-        }
-      } catch (e) {
-        console.error("Error loading workshop manifest:", e);
-        if (!cancelled) {
-          setError(`Could not load workshop data. ${e instanceof Error ? e.message : String(e)}`);
-          setManifest(null);
-        }
-      } finally {
-        if (!cancelled) setIsLoadingManifest(false);
+        if (!Array.isArray(data.pages) || data.pages.length === 0) throw new Error("Manifest has no pages");
+        if (!cancelled) setLoaded({ id: workshopId, manifest: data });
+      } catch (error) {
+        console.error("Error loading workshop manifest:", error);
+        if (!cancelled) setLoaded({ id: workshopId, manifest: null });
       }
     };
-    loadManifest();
-    return () => { cancelled = true; };
-  }, [workshopId, navigate, pageSlug]);
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [workshopId]);
 
-  // Effect to load the content of the current page (with cancellation support)
+  // A module address without a lesson goes to the first one.
   useEffect(() => {
-    if (!workshopId || !currentActualSlug || isLoadingManifest) {
-      return;
-    }
+    if (!pageSlug && manifest) navigate(lessonPath(workshopId, manifest.pages[0].slug), { replace: true });
+  }, [pageSlug, manifest, workshopId, navigate]);
 
-    // Check if the currentActualSlug is valid based on the manifest (if manifest is loaded)
-    const isValidSlug = currentActualSlug === 'README.md' || (manifest && manifest.pages.some(p => p.slug === currentActualSlug));
+  const index = manifest?.pages.findIndex((page) => page.slug === slug) ?? -1;
+  const lesson = manifest?.pages[index];
 
-    if (!isValidSlug && manifest) {
-      setError(`Page "${currentActualSlug}" not found in this workshop.`);
-      setCurrentPageContent('');
-      setIsLoadingContent(false);
-      return;
-    }
-
+  useEffect(() => {
+    if (!lesson) return;
     let cancelled = false;
-    const loadPageContent = async () => {
-      setIsLoadingContent(true);
-      setError(null);
-      try {
-        const mdPath = `/data/workshops/${workshopId}/${currentActualSlug}`;
-        const content = await fetchMarkdown(mdPath);
-        // Check if content is empty, which might be valid or an error
-        if (content === "" && !isValidSlug) {
-          throw new Error(`Content not found for page "${currentActualSlug}".`);
-        }
-        if (!cancelled) setCurrentPageContent(content);
-      } catch (e) {
-        console.error("Error loading page content:", e);
-        if (!cancelled) {
-          setError(`Could not load content for "${currentActualSlug}". ${e instanceof Error ? e.message : String(e)}`);
-          setCurrentPageContent('');
-        }
-      } finally {
-        if (!cancelled) setIsLoadingContent(false);
-      }
+    fetchMarkdown(`/data/workshops/${workshopId}/${lesson.slug}`).then((text) => {
+      if (!cancelled) setBody({ key: `${workshopId}/${lesson.slug}`, text });
+    });
+    return () => {
+      cancelled = true;
     };
-    loadPageContent();
-    return () => { cancelled = true; };
-  }, [workshopId, currentActualSlug, manifest, isLoadingManifest]);
+  }, [workshopId, lesson]);
 
-  // A lesson that opens with its own `# Heading` supplies the page's one H1;
-  // the template's workshop title then renders as a paragraph.
-  const contentHasH1 = /^\s*#\s/.test(currentPageContent ?? '');
-  const TitleTag = contentHasH1 ? 'p' : 'h1';
+  const meta = WORKSHOP_META[workshopId];
+  const moduleTitle = meta?.title ?? manifest?.title ?? "Module";
 
-  // Update OG meta tags when manifest loads
-  const lessonPage = manifest?.pages.find(page => page.slug === currentActualSlug);
-  const lessonTitle = lessonPage?.title;
-  useOGMeta(getWorkshopOGConfig(
-    workshopId || '',
-    // pageTitle is set by the generator only where a heading collides.
-    lessonPage?.pageTitle || lessonTitle || manifest?.title || 'Workshop',
-    manifest?.description || `${lessonTitle || manifest?.title || 'Self-guided learning'} — free DreamLab AI curriculum.`,
-    currentActualSlug,
-  ));
+  useOGMeta(
+    getWorkshopOGConfig(
+      workshopId,
+      // pageTitle is set by the generator only where a heading collides.
+      lesson?.pageTitle || lesson?.title || manifest?.title || "Workshop",
+      manifest?.description || `${lesson?.title || manifest?.title || "Self-guided learning"} — free dreamlab AI curriculum.`,
+      slug,
+    ),
+  );
 
-  // Calculate current chapter index for progress tracking
-  const currentChapterIndex = useMemo(() => {
-    if (!manifest || !manifest.pages.length) return 0;
-    const index = manifest.pages.findIndex((p) => p.slug === currentActualSlug);
-    return index >= 0 ? index + 1 : 1;
-  }, [manifest, currentActualSlug]);
-
-  // Get current chapter title
-  const currentChapterTitle = useMemo(() => {
-    if (!manifest || !manifest.pages.length) return undefined;
-    const page = manifest.pages.find((p) => p.slug === currentActualSlug);
-    return page?.title;
-  }, [manifest, currentActualSlug]);
-
-  if (isLoadingManifest) {
+  if (failed || (manifest && !lesson)) {
     return (
-      <>
-        <Header />
-        <main className="container pt-24 pb-8 text-center">Loading workshop structure...</main>
-      </>
+      <SiteLayout>
+        <Container className="py-section">
+          <Heading level={1}>We could not find that lesson</Heading>
+          <p className="mt-4 max-w-measure">
+            It may have moved, or it did not load. Try again, or choose a module from the list.
+          </p>
+          <TextLink to="/workshops" className="mt-4">
+            All modules
+          </TextLink>
+        </Container>
+      </SiteLayout>
     );
   }
 
-  // If manifest loading failed critically
-  if (!manifest && error && !isLoadingManifest) {
+  if (!manifest || !lesson) {
     return (
-      <>
-        <Header />
-        <main className="container pt-24 pb-8">
-          <h1 className="text-2xl font-bold mb-4 text-red-600">Error Loading Workshop</h1>
-          <p>{error}</p>
-          <Link to="/" className="mt-4 inline-block text-blue-500 hover:underline">Go to Homepage</Link>
-        </main>
-      </>
+      <SiteLayout>
+        <Container className="py-section">
+          <p role="status">Loading the lesson…</p>
+        </Container>
+      </SiteLayout>
     );
   }
 
-  const isEffectivelyEmptyWorkshop = manifest && manifest.pages.length === 0;
+  const { pages } = manifest;
+  const heading = content?.match(LEADING_H1);
+  const title = heading ? heading[1].replace(/[*`]/g, "") : lesson.title;
+  const source = heading ? content!.slice(heading[0].length) : content;
 
-  /* ============================================================
-     MOBILE MODULE (≤767px) — mobile redesign, SCREENS.md §06
-     ============================================================ */
-  if (isMobile && manifest && workshopId) {
-    const meta = WORKSHOP_META[workshopId];
-    const pages = manifest.pages;
-    const totalChapters = pages.length || 1;
-    const stepPct = Math.round((currentChapterIndex / totalChapters) * 100);
-    const label = meta?.title ?? currentChapterTitle ?? manifest.title;
-
-    // currentChapterIndex is 1-based; the next/prev pages are 0-based neighbours.
-    const nextSlug = pages[currentChapterIndex]?.slug;
-    const prevSlug = pages[currentChapterIndex - 2]?.slug;
-    const prevTo = prevSlug ? `/workshops/${workshopId}/${prevSlug}` : '/workshops';
-
-    // "Mark done · next step": mark the whole workshop complete (idempotent —
-    // toggle only when not already done, so repeated presses never un-mark) via
-    // the existing progress handlers, then advance to the next step.
-    const handleMarkDoneNext = () => {
-      if (!isCompleted(workshopId)) toggleComplete(workshopId);
-      navigate(nextSlug ? `/workshops/${workshopId}/${nextSlug}` : '/workshops');
-    };
-
-    return (
-      <>
-        <Header />
-
-        {/* Module context sub-header + 2px full-bleed progress bar, docked under
-            the fixed global nav (56px). */}
-        <div className="md:hidden fixed top-14 inset-x-0 z-40 bg-dlm-base">
-          <div className="flex items-center gap-2 h-12 px-4 border-b border-dlm-hairline">
-            <Link
-              to={prevTo}
-              aria-label="Previous step"
-              className="w-9 h-9 -ml-1 shrink-0 flex items-center justify-center text-[#FAFAFA] rounded active:bg-white/[0.05]"
-            >
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-            </Link>
-            <span className="flex-1 min-w-0 truncate text-[14px] text-[#FAFAFA]">
-              {meta?.module ? (
-                <span className="font-mono text-white/55 mr-1.5">{meta.module}</span>
-              ) : null}
-              {label}
-            </span>
-            <span className="font-mono text-[12px] text-white/55 tabular-nums shrink-0">
-              {currentChapterIndex}/{totalChapters}
-            </span>
-          </div>
-          <div className="h-0.5 bg-white/[0.08]">
-            <div
-              className="h-full bg-dlm-bright transition-all duration-300"
-              style={{ width: `${stepPct}%` }}
-              role="progressbar"
-              aria-valuenow={currentChapterIndex}
-              aria-valuemin={0}
-              aria-valuemax={totalChapters}
-            />
-          </div>
-        </div>
-
-        <main className="bg-dlm-base min-h-screen pt-[106px] pb-safe-bar">
-          {/* Eyebrow + module title */}
-          <div className="px-6 pt-8">
-            {meta ? (
-              <p className="text-m-meta font-mono uppercase text-white/55 mb-3">
-                {workshopEyebrow(meta)}
-              </p>
-            ) : null}
-            <TitleTag className="text-[28px] font-semibold leading-[1.15] text-[#FAFAFA] [text-wrap:pretty]">
-              {meta?.title ?? manifest.title}
-            </TitleTag>
-          </div>
-
-          {/* Prose — full gutter width, no max-width games at 390px. */}
-          <div className="px-6 mt-6">
-            {isLoadingContent && (
-              <p className="text-[15px] text-white/55">Loading content…</p>
-            )}
-            {error && !isLoadingContent && (
-              <p className="text-[15px] text-red-400">{error}</p>
-            )}
-            {!isLoadingContent && !error && currentPageContent && (
-              <div
-                className={[
-                  'text-m-read text-white/75 break-words',
-                  '[&_p]:my-4',
-                  '[&_h1]:text-[24px] [&_h1]:font-semibold [&_h1]:text-[#FAFAFA] [&_h1]:mt-8 [&_h1]:mb-3 [&_h1]:leading-tight',
-                  '[&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:text-[#FAFAFA] [&_h2]:mt-7 [&_h2]:mb-2',
-                  '[&_h3]:text-[17px] [&_h3]:font-semibold [&_h3]:text-[#FAFAFA] [&_h3]:mt-6 [&_h3]:mb-2',
-                  '[&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-4 [&_li]:my-1.5',
-                  '[&_a]:text-dlm-bright [&_a]:underline [&_a]:underline-offset-2',
-                  '[&_strong]:text-[#FAFAFA] [&_strong]:font-semibold',
-                  '[&_blockquote]:border-l-2 [&_blockquote]:border-dlm-bright [&_blockquote]:pl-4 [&_blockquote]:text-white/60 [&_blockquote]:my-4',
-                  '[&_hr]:border-dlm-hairline [&_hr]:my-8',
-                  '[&_img]:rounded-[10px] [&_img]:my-4',
-                  '[&_table]:block [&_table]:w-full [&_table]:overflow-x-auto',
-                  '[&_details]:my-4 [&_details]:rounded-[10px] [&_details]:border [&_details]:border-white/[0.08] [&_details]:bg-white/[0.02] [&_details]:p-4',
-                  '[&_summary]:cursor-pointer [&_summary]:text-[#FAFAFA]',
-                ].join(' ')}
-              >
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  rehypePlugins={markdownRehypePlugins}
-                  components={{
-                    pre: ({ children }) =>
-                      isDiagramBlock(children) ? (
-                        <div className="my-4">{children}</div>
-                      ) : (
-                        <pre className="bg-[#08080A] border border-white/[0.08] rounded-[10px] p-4 text-[13px] leading-[1.7] font-mono text-[#C9D1D9] overflow-x-auto my-4">
-                          {children}
-                        </pre>
-                      ),
-                    code: ({ className, children, ...props }) => {
-                      const isBlock =
-                        (typeof className === 'string' && className.startsWith('language-')) ||
-                        String(children).includes('\n');
-                      if (className === 'language-mermaid') {
-                        return <Diagram source={String(children).replace(/\n$/, '')} />;
-                      }
-                      if (isBlock) {
-                        return (
-                          <code className={className} {...props}>
-                            {children}
-                          </code>
-                        );
-                      }
-                      return (
-                        <code className="font-mono text-[14px] text-[#FAFAFA]" {...props}>
-                          {children}
-                        </code>
-                      );
-                    },
-                  }}
-                >
-                  {currentPageContent}
-                </ReactMarkdown>
-              </div>
-            )}
-            {!isLoadingContent && !error && !currentPageContent && (
-              <p className="text-[15px] text-white/55">
-                No content to display for this page.
-              </p>
-            )}
-          </div>
-        </main>
-
-        {/* Sticky action bar: back + mark-done/next */}
-        <MobileActionBar>
-          <BarIconButton label="Previous step" to={prevTo}>
-            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-          </BarIconButton>
-          <BarPrimary label="Mark done · next step" onClick={handleMarkDoneNext} />
-        </MobileActionBar>
-      </>
-    );
-  }
+  const phaseIndex = PHASES.findIndex((phase) => phase.modules.includes(workshopId));
+  const moduleIndex = MODULE_ORDER.indexOf(workshopId);
+  const nextModule = moduleIndex >= 0 ? MODULE_ORDER[moduleIndex + 1] : undefined;
+  const previous = pages[index - 1];
+  const next = pages[index + 1];
+  // The overview is not counted, so the numbers agree with the module list.
+  const lessons = pages.filter((page) => !isOverview(page));
+  const position = isOverview(lesson) ? "Overview" : `Lesson ${lessons.indexOf(lesson) + 1} of ${lessons.length}`;
+  const complete = isCompleted(workshopId);
 
   return (
-    <>
-      <Header />
-      {/* Workshop Header with Hero Section */}
-      {manifest && workshopId && (
-        <WorkshopHeader
-          title={manifest.title || workshopId.replace('workshop-', '').replace(/-/g, ' ')}
-          workshopId={workshopId}
-          titleAs={TitleTag}
-          category={manifest.category}
-          currentChapter={currentChapterIndex}
-          totalChapters={manifest.pages.length || 1}
-          currentChapterTitle={currentChapterTitle}
-          moduleCount={manifest.pages.length}
-          estimatedTime={manifest.estimatedTime}
-          difficulty={manifest.difficulty}
-          description={manifest.description}
-        />
-      )}
-      <main className="container px-4 pt-8 pb-8 flex flex-col md:flex-row gap-x-8 min-h-screen">
-        {manifest && manifest.pages.length > 0 && (
-          <aside className="w-full md:w-64 lg:w-72 md:sticky md:top-20 md:h-[calc(100vh-5rem-2rem)] mb-8 md:mb-0">
-            <h2 className="text-xl font-semibold mb-4 break-words">
-              {manifest.title ||
-                (workshopId ? workshopId.replace('workshop-', '').replace('-', ' ') : "Workshop")}
-            </h2>
-            <ScrollArea className="h-auto md:h-full pr-4 border-r md:border-r-0">
-              <nav>
-                <ul>
-                  {manifest.pages.map((page, index) => (
-                    <li key={page.slug} className="mb-1">
-                      <Link
-                        to={`/workshops/${workshopId}/${page.slug}`}
-                        className={`block p-2 rounded-md text-sm hover:bg-muted transition-colors ${
-                          page.slug === currentActualSlug
-                            ? 'bg-primary text-primary-foreground font-semibold'
-                            : 'hover:bg-muted/50'
-                        }`}
-                      >
-                        <span className="mr-2 text-xs opacity-60">{index + 1}.</span>
-                        {page.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </ScrollArea>
-          </aside>
-        )}
-
-        <article className={`flex-1 min-w-0 ${manifest && manifest.pages.length > 0 ? 'md:pl-0' : 'w-full'}`}>
-          {isLoadingContent && <div className="text-center py-10">Loading content...</div>}
-          {error && !isLoadingContent && (
-            <div className="p-4 my-4 text-red-700 bg-red-100 border border-red-300 rounded-md">
-              <h3 className="font-bold">Content Error</h3>
-              <p>{error}</p>
-            </div>
-          )}
-          {/* --- To show real content, use ReactMarkdown below. For debugging, the <p>Test Content.../> is fine --- */}
-          {!isLoadingContent && !error && currentPageContent && (
-            <div className="prose max-w-none dark:prose-invert break-words [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                rehypePlugins={markdownRehypePlugins}
-                components={desktopMarkdownComponents}
+    <SiteLayout>
+      <Container className="pb-section pt-8 lg:pt-12">
+        <nav aria-label="Breadcrumb">
+          <ol className="flex flex-wrap items-center gap-x-3 text-small text-dlm-muted">
+            <li>
+              <SmartLink to="/workshops" className="!inline-flex min-h-11 items-center hover:text-dlm-bright">
+                Free self-study
+              </SmartLink>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <SmartLink
+                to={lessonPath(workshopId, pages[0].slug)}
+                className="!inline-flex min-h-11 items-center hover:text-dlm-bright"
               >
-                {currentPageContent}
-              </ReactMarkdown>
+                {moduleTitle}
+              </SmartLink>
+            </li>
+          </ol>
+        </nav>
+
+        <div className="mt-4 grid gap-y-8 lg:grid-cols-12 lg:gap-x-12">
+          {/* Phones and tablets: the contents fold away above the lesson. */}
+          <details key={slug} className="group border-y border-dlm-hairline lg:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-small font-medium text-dlm-fg [&::-webkit-details-marker]:hidden">
+              <span>
+                Lessons in this module <span className="font-mono text-dlm-muted">({lessons.length})</span>
+              </span>
+              <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <nav aria-label="Lessons in this module" className="pb-3">
+              <Contents moduleId={workshopId} pages={pages} current={slug} />
+            </nav>
+          </details>
+
+          <aside className="hidden lg:col-span-4 lg:block xl:col-span-3">
+            <div className="sticky top-[calc(var(--dlm-header-h)+1.5rem)] max-h-[calc(100vh-var(--dlm-header-h)-3rem)] overflow-y-auto pr-2">
+              <p className="mb-3 font-mono text-meta uppercase text-dlm-muted">In this module</p>
+              <nav aria-label="Lessons in this module">
+                <Contents moduleId={workshopId} pages={pages} current={slug} />
+              </nav>
             </div>
-            // <p>Test Content: {currentPageContent ? "Content Available" : "No Content"}</p>
-          )}
-          {!isLoadingContent && !error && !currentPageContent && !isEffectivelyEmptyWorkshop && (
-            <div className="text-center py-10">
-              <p>No content to display for this page, or the page is empty.</p>
-              {currentActualSlug === 'README.md' && manifest?.pages && manifest.pages.length > 0 && manifest.pages[0].slug !== 'README.md' && (
-                <p className="mt-2">Try selecting a page from the navigation.</p>
-              )}
-            </div>
-          )}
-          {!isLoadingContent && !error && !currentPageContent && isEffectivelyEmptyWorkshop && (
-            <div className="text-center py-10">
-              <p>This workshop appears to be empty or only contains an empty README file.</p>
-              <p className="mt-2">
-                Add some Markdown files to the <code>public/data/workshops/{workshopId}</code> directory.
+          </aside>
+
+          <article className="min-w-0 max-w-measure lg:col-span-8 xl:col-start-5">
+            <header className="mb-8 border-b border-dlm-hairline pb-6">
+              <p className="font-mono text-meta uppercase text-dlm-muted">
+                {phaseIndex >= 0 && `Phase ${phaseIndex + 1} of ${PHASES.length} · `}
+                {position}
               </p>
+              <Heading level={1} size={2} className="mt-3">
+                {title}
+              </Heading>
+              {meta && (
+                <p className="mt-3 text-small text-dlm-muted">
+                  Free self-study · {meta.difficulty} · about {meta.hours} hours for the module
+                </p>
+              )}
+            </header>
+
+            {source === null ? (
+              <p role="status">Loading the lesson…</p>
+            ) : content ? (
+              <LessonMarkdown source={source} moduleId={workshopId} />
+            ) : (
+              <p role="alert">This lesson did not load. Check your connection and reload the page.</p>
+            )}
+
+            <div className="mt-12">
+              {!next && meta && (
+                <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+                  <Button variant="secondary" aria-pressed={complete} onClick={() => toggleComplete(workshopId)}>
+                    {complete ? "Module marked done" : "Mark module done"}
+                  </Button>
+                  <p className="text-small text-dlm-muted">Kept in this browser only.</p>
+                </div>
+              )}
+              <nav aria-label="Previous and next" className="grid border-b border-dlm-hairline sm:grid-cols-2 sm:gap-x-8">
+                {previous ? (
+                  <Step to={lessonPath(workshopId, previous.slug)} label="Previous lesson" title={previous.title} />
+                ) : (
+                  <Step to="/workshops" label="Back" title="All modules" />
+                )}
+                {next ? (
+                  <Step next to={lessonPath(workshopId, next.slug)} label="Next lesson" title={next.title} />
+                ) : nextModule ? (
+                  <Step next to={modulePath(nextModule)} label="Next module" title={WORKSHOP_META[nextModule].title} />
+                ) : (
+                  <Step next to="/workshops" label="You have reached the end" title="All modules" />
+                )}
+              </nav>
             </div>
-          )}
-        </article>
-      </main>
-    </>
+          </article>
+        </div>
+      </Container>
+
+      <CtaBand title="Want help applying this to your own work?" to="/contact?type=residential">
+        On a residential programme your team works on a problem you bring, at the house in the Lake District. Send a few
+        lines and we will arrange a call to scope it.
+      </CtaBand>
+    </SiteLayout>
   );
 };
 

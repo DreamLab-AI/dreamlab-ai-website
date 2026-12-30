@@ -298,33 +298,6 @@ Based on your results, identify 2-3 areas to develop:
    **Action:** _____________
    **Timeline:** _____________
 
-## Certification Statement
-
-Upon achieving 80% or higher:
-
-```
-+--------------------------------------------+
-|                                            |
-|   CERTIFICATE OF COMPLETION                |
-|                                            |
-|   This certifies that                      |
-|                                            |
-|   [Your Name]                              |
-|                                            |
-|   has successfully completed               |
-|   Vibe Coding Mastery Workshop             |
-|                                            |
-|   and demonstrated the ability to:         |
-|   - Build web pages through conversation   |
-|   - Iterate designs using natural language  |
-|   - Deploy creations to the live internet  |
-|                                            |
-|   Score: ____ / 30                         |
-|   Date: ___________                        |
-|                                            |
-+--------------------------------------------+
-```
-
 ## Next Steps Based on Performance
 
 ### If You Scored 90%+

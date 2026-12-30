@@ -75,7 +75,7 @@ pub const REQUIRED_WRANGLER_MANIFESTS: &[&str] = &[
 /// `dreamlab.toml`), which no Worker calls and for which no secret exists.
 pub const REQUIRED_AUTH_SECRETS: &[&str] = &["PRF_SERVER_SECRET", "ADMIN_PUBKEYS"];
 
-/// Worker secrets the DreamLab relay overlay (`deploy/relay-worker.wrangler.toml`)
+/// Worker secrets the dreamlab relay overlay (`deploy/relay-worker.wrangler.toml`)
 /// makes the relay read, checked by name before `workers-deploy.yml` deploys it.
 ///
 /// - `VAPID_PRIVATE_KEY`: the Web Push signing key; the overlay sets

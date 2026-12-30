@@ -25,7 +25,7 @@ const REPLY_RELAYS = (process.env.REPLY_RELAYS || "wss://relay.damus.io,wss://re
 const JARVIS =
   process.env.JARVIS_PUBKEY || "2de44d5622eef79519ac078f6e227a85aecbaefd561e4e50c5f51dfadbf916e9";
 const QUESTION =
-  process.env.QUESTION || "What residential AI training does DreamLab offer? (round-trip probe)";
+  process.env.QUESTION || "What residential AI training does dreamlab offer? (round-trip probe)";
 const TIMEOUT_MS = 75000; // 30s browser budget + margin for open-relay propagation
 
 const sk = generateSecretKey();

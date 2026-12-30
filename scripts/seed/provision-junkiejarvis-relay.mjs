@@ -13,7 +13,7 @@ const now = () => Math.floor(Date.now() / 1000);
 const kind0 = finalizeEvent({ kind: 0, created_at: now(), tags: [], content: JSON.stringify({
   name: 'junkiejarvis',
   display_name: 'JunkieJarvis',
-  about: 'DreamLab forum agent. DM me or @junkiejarvis in any section to organise calendar events, check venue availability, or ask anything. Brisk, professional, always on.',
+  about: 'dreamlab forum agent. DM me or @junkiejarvis in any section to organise calendar events, check venue availability, or ask anything. Brisk, professional, always on.',
   bot: true,
 }) }, sk);
 await new Promise((resolve, reject) => {

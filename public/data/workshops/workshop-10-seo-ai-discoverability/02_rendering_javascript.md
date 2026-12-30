@@ -70,18 +70,18 @@ This is usually the best fit for marketing sites and documentation. The route li
 
 ### 3. A static fallback inside `index.html`
 
-The lightest fix, and the one DreamLab used first. Put meaningful HTML — headings, a summary, key links, a call to action — inside `#root`. React replaces it when it mounts, so users never see it, but non-rendering readers get real content.
+The lightest fix, and the one dreamlab used first. Put meaningful HTML — headings, a summary, key links, a call to action — inside `#root`. React replaces it when it mounts, so users never see it, but non-rendering readers get real content.
 
 ```html
 <div id="root">
   <header>
-    <h1>DreamLab AI — residential AI training in the Lake District</h1>
+    <h1>dreamlab AI — residential AI training in the Lake District</h1>
     <p>Applied innovation lab offering residential programmes, R&amp;D residencies
        and free self-guided AI courses.</p>
     <nav>
       <a href="/programmes">Programmes</a>
       <a href="/workshops">Free self-guided workshops</a>
-      <a href="/contact">Book a discovery call</a>
+      <a href="/contact">Request a call</a>
     </nav>
   </header>
 </div>
