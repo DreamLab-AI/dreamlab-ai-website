@@ -526,7 +526,7 @@ GROQ_API_KEY=gsk_...
 ### You Now Have:
 
 ✅ **Multi-Model Access**: 5+ leading AI models at your fingertips
-✅ **Cost Control**: 90% savings vs subscriptions
+✅ **Cost Control**: You can see what each request costs
 ✅ **Direct Integration**: No more copy-paste workflows
 ✅ **Model Comparison**: Know which AI excels at what
 ✅ **Professional Setup**: Enterprise-grade configuration

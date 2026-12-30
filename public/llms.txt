@@ -18,8 +18,8 @@ lives at /community/ and a retro BBS client at /community/bbs/.
 - [Programmes](https://dreamlab-ai.com/programmes/): 18 programmes in six tracks, run as residentials of one to three days
 - [Agent security](https://dreamlab-ai.com/agent-security/): Threat modelling, permissions and approval design, and security testing for AI agents
 - [Co-Create](https://dreamlab-ai.com/co-create/): One-day build sprints, and longer consulting and co-creation priced to scope
-- [Research](https://dreamlab-ai.com/research/): Footage from the Octave mixed-reality lab, a co-authored book and open-source agent work
-- [Ecosystem](https://dreamlab-ai.com/ecosystem/): The open-source VisionFlow ecosystem dreamlab builds and operates
+- [Research](https://dreamlab-ai.com/research/): Footage from the Octave mixed-reality lab, a co-authored book and the agent work that followed, with public source
+- [Ecosystem](https://dreamlab-ai.com/ecosystem/): The VisionFlow ecosystem dreamlab builds and operates; the source is public
 - [Team](https://dreamlab-ai.com/team/): Biographies of the founder and the specialists who join projects
 - [Contact](https://dreamlab-ai.com/contact/): Request a call (end-to-end encrypted enquiry form)
 

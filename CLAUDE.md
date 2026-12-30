@@ -91,7 +91,7 @@ src/
                        # programmes.ts (the catalogue), founder.ts (confirmed
                        # credentials), venue.ts (photographs the site may use,
                        # equipment), testimonials.ts (attribution, and who also
-                       # works with dreamlab), skills.json + GENERATED: workshop-list.json,
+                       # works with dreamlab) + GENERATED: workshop-list.json,
                        # testimonials.json (do not hand-edit generated files)
   styles/              # design-tokens.css
   test/                # vitest setup

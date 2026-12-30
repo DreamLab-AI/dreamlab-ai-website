@@ -648,7 +648,7 @@ Edit HTML opening tag → closing tag updates automatically!
 - [ ] Comfortable with multi-cursor
 - [ ] Emmet muscle memory
 - [ ] Refactoring workflows mastered
-- [ ] 5x faster editing
+- [ ] Noticeably faster editing
 
 ## Resources
 

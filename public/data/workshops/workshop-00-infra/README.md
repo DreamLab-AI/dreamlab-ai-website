@@ -127,7 +127,6 @@ git config --global user.name "Your Name"
 
 ## Getting Help
 
-- **During the workshop:** Raise your hand or message the instructor.
 - **Self-guided:** Use Claude Code itself — describe your problem and paste any error messages. It is excellent at diagnosing setup issues and explaining concepts.
 - **Online:** The [GitHub Community Forum](https://github.community/) and [Stack Overflow](https://stackoverflow.com/) are reliable resources.
 

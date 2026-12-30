@@ -218,9 +218,9 @@ Documents/
 ### During Workshop
 
 **If you encounter issues:**
-1. Raise hand / unmute (virtual)
-2. Ask in chat
-3. Note for office hours
+1. Check the troubleshooting guide
+2. Ask your AI assistant, pasting the error message
+3. Note the problem and carry on with the next step
 
 **Common Issues:**
 - Installation permissions → Contact IT
@@ -229,11 +229,7 @@ Documents/
 
 ### After Workshop
 
-**Support Channels:**
-- 📧 Email: info@dreamlab-ai.com
-- 💬 Discord: [Workshop Channel]
-- 📅 Office Hours: Fridays 2-3pm GMT
-- 📖 Documentation: This website
+Questions about this course? [Contact dreamlab](/contact/).
 
 ## Accessibility
 

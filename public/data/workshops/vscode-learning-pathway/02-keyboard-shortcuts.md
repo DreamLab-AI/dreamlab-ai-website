@@ -6,7 +6,7 @@ By the end of this module, you will:
 - Master the 20 most important VS Code keyboard shortcuts
 - Understand the keyboard shortcut philosophy and patterns
 - Customise shortcuts for your workflow
-- Achieve 3-5x faster editing through keyboard mastery
+- Edit faster by keeping your hands on the keyboard
 - Eliminate unnecessary mouse usage
 
 ## Why Keyboard Shortcuts Matter
@@ -16,7 +16,7 @@ By the end of this module, you will:
 **Time Savings Example:**
 - Mouse: Find → Click → Execute = **~5 seconds**
 - Keyboard: Press shortcut = **~0.5 seconds**
-- **10x faster** per operation
+- About 4.5 seconds saved per operation, in this example
 - 100+ operations/day = **~7.5 minutes saved/day**
 - **~30 hours saved/year**
 

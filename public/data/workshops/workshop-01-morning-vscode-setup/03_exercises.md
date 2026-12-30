@@ -237,7 +237,7 @@ Apply these skills to your actual work.
 
 After completing exercises, you should be able to:
 
-- [ ] Create documents 5-10x faster
+- [ ] Create documents faster
 - [ ] Generate professional diagrams from text
 - [ ] Process multiple files efficiently
 - [ ] Build simple automations
@@ -277,7 +277,7 @@ Snippet → Quick entry → AI enhancement → Saved time
 
 By completing these exercises, you've discovered that VS Code + AI enables:
 
-- **Speed**: 10x faster document creation
+- **Speed**: Faster first drafts
 - **Quality**: Professional outputs every time
 - **Consistency**: Standardized formats automatically
 - **Creativity**: Instant visualizations and alternatives

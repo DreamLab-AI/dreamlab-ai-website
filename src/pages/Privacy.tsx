@@ -130,8 +130,8 @@ const Privacy = () => {
               Relay operators cannot read the text, but they can see your IP address and when messages move.
             </p>
             <p>
-              If you choose Tier 2 or 3, the chat asks your Nostr browser extension for your public key and sends it
-              with your questions, marked as unverified.
+              If you use a Nostr browser extension and choose to share your public key, the chat asks the extension for it
+              and sends it with your questions, marked as unverified.
             </p>
             <FactList>
               <FactRow label="Session key">

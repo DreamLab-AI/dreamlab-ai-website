@@ -431,10 +431,7 @@ Under 50 pages:    Any model works
 
 ### dreamlab Workshop Support
 
-- 📧 Email: info@dreamlab-ai.com
-- 💬 Discord: Workshop Channel
-- 📅 Office Hours: Fridays 2-3pm GMT
-- 📖 Documentation: This workshop and all linked resources
+Questions about this course? [Contact dreamlab](/contact/).
 
 ## Troubleshooting Reference
 

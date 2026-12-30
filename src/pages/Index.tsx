@@ -237,7 +237,7 @@ const Index = () => {
               >
                 VisionFlow
               </SmartLink>
-              , an open-source agent stack, and security-tests it himself. In it, agents hold their own keys and people
+              , an agent stack, and security-tests it himself. The source is public. In it, agents hold their own keys and people
               are meant to review and sign changes to shared knowledge. Some development paths do not yet enforce that.
             </p>
             <TextLink to="/agent-security" className="justify-self-start lg:col-span-5">How agent security works</TextLink>

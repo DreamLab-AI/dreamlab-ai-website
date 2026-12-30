@@ -74,7 +74,7 @@ This isn't another "prompt engineering" course. Over nine progressive phases, yo
 * Connect the world's best AI models (OpenAI, Google, Anthropic) directly to VS Code
 * Compare their strengths: Claude for writing, GPT-4 for analysis, Gemini for research
 * Real examples: Generate a business plan, create an academic abstract, design a website
-* See your actual API costs (spoiler: it's 10x cheaper than subscriptions)
+* See your actual API costs and compare them with a subscription
 
 **"Vibe Coding" Magic**
 

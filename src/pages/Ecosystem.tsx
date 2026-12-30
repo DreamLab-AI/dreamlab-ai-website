@@ -169,7 +169,7 @@ const Ecosystem = () => {
   return (
     <SiteLayout>
       <PageIntro
-        eyebrow="VisionFlow, open source"
+        eyebrow="VisionFlow, public source"
         title="Built so that agents sign their requests, and people decide."
         lede={
           <>

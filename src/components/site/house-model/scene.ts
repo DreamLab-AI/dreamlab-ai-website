@@ -50,6 +50,8 @@ export interface HouseSceneOptions {
   canvas: HTMLCanvasElement;
   houseUrl: string;
   siteUrl: string;
+  /** The landscape beyond the site; leave it out to spare the download. */
+  surroundUrl?: string;
   /** Aborting stops the downloads; the promise then rejects. */
   signal: AbortSignal;
   /** Read at each camera move, so a changed system setting applies at once. */
@@ -64,6 +66,8 @@ export interface HouseSceneOptions {
 export interface HouseScene {
   /** Settles when the grounds are in place; rejects if they fail to load. */
   siteLoaded: Promise<void>;
+  /** Settles when the landscape is in place; rejects if there is none to show. */
+  surroundLoaded: Promise<void>;
   /** Turn the view by an angle in degrees; positive turns the house to the left. */
   rotate: (degrees: number) => void;
   /** Multiply the viewing distance: below 1 moves closer. */
@@ -82,7 +86,10 @@ const INTRO_TURN = MathUtils.degToRad(38);
 const TAP_PX = 6;
 
 /** The ground is lost in the page colour between these distances from the house, in metres. */
-const FADE = { from: 27, to: 45 };
+const SITE_FADE = new Vector2(27, 45);
+/** The same once the landscape is in place. Its own rim is at 220 m. */
+const SURROUND_FADE = new Vector2(95, 205);
+const REVEAL_MS = 1400;
 
 interface View {
   /** Camera bearing (0 looks from the road, 180 from the garden) and height, in degrees. */
@@ -99,6 +106,8 @@ interface View {
   swing?: number;
   /** Closest distance to the target, in metres. */
   closest: number;
+  /** Furthest distance, as a multiple of the opening one. */
+  reach: number;
 }
 
 const easeInOut = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
@@ -207,13 +216,29 @@ function skyLight(renderer: WebGLRenderer) {
 }
 
 /**
+ * The lawn stops in a stepped line about 34 m out, where a plain strip in one
+ * colour (#6b6b40, 0.147 0.147 0.051 in linear light) takes over. Reaching that
+ * colour first hides the line. Both are turned from brown to the green of the
+ * fields beyond.
+ */
+const GREENER = [0.62, 0.92, 1.1];
+const GROUND_COLOUR = {
+  asIs: "",
+  strip: `diffuseColor.rgb *= vec3( ${GREENER.map((c) => c.toFixed(3)).join(", ")} );`,
+  lawn: `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${[0.147, 0.147, 0.051].map((c, i) => (c * GREENER[i]).toFixed(4)).join(", ")} ),
+          smoothstep( 25.0, 33.0, distance( vGround, vec2( -2.0, -6.0 ) ) ) );`,
+};
+type GroundColour = keyof typeof GROUND_COLOUR;
+
+/**
  * Settle the grounds behind the house: mute the grass and trees, and let
  * everything dissolve into the page colour with distance. It mixes towards the
  * final screen colour, after tone mapping, so the match is exact.
  */
-function settle(material: Material, page: Color, saturation: number, brightness: number) {
+function settle(material: Material, page: Color, fade: Vector2, saturation: number, brightness: number, colour: GroundColour = "asIs") {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uPage = { value: page };
+    shader.uniforms.uFade = { value: fade }; // shared, so that one change moves every rim
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vGround;")
       .replace(
@@ -221,10 +246,11 @@ function settle(material: Material, page: Color, saturation: number, brightness:
         "#include <project_vertex>\nvGround = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;",
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vGround;\nuniform vec3 uPage;")
+      .replace("#include <common>", "#include <common>\nvarying vec2 vGround;\nuniform vec3 uPage;\nuniform vec2 uFade;")
       .replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
+        "#include <color_fragment>", // after the map and any vertex colours
+        `#include <color_fragment>
+        ${GROUND_COLOUR[colour]}
         diffuseColor.rgb = ${brightness.toFixed(3)} * mix(
           vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, ${saturation.toFixed(3)} );`,
       )
@@ -232,10 +258,10 @@ function settle(material: Material, page: Color, saturation: number, brightness:
         "#include <dithering_fragment>",
         `#include <dithering_fragment>
         gl_FragColor.rgb = mix( gl_FragColor.rgb, uPage,
-          smoothstep( ${FADE.from.toFixed(1)}, ${FADE.to.toFixed(1)}, distance( vGround, vec2( -1.7, -5.3 ) ) ) );`,
+          smoothstep( uFade.x, uFade.y, distance( vGround, vec2( -1.7, -5.3 ) ) ) );`,
       );
   };
-  material.customProgramCacheKey = () => `settle ${saturation} ${brightness}`;
+  material.customProgramCacheKey = () => `settle ${saturation} ${brightness} ${colour}`;
 }
 
 /** The colour behind the canvas, as the screen values the shader works in. */
@@ -307,6 +333,7 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
   renderer.localClippingEnabled = true; // for the cut through the wing
 
   const page = pageColour(canvas);
+  const fade = SITE_FADE.clone();
   const scene = new Scene();
   const sky = skyLight(renderer);
   scene.environment = sky.texture;
@@ -364,7 +391,7 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
   scene.add(sun, sun.target);
 
   // ── Camera and controls ──────────────────────────────────────────────────
-  const camera = new PerspectiveCamera(FOV, 1, 1, 260);
+  const camera = new PerspectiveCamera(FOV, 1, 1, 420);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.enableDamping = !reducedMotion();
@@ -401,7 +428,9 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
   const houseRadius = Math.max(...[...houseOutline.values()].map((p) => p.length()));
   const plot = new Vector3(-1, 1.5, -7);
   const room = new Vector3((ROOM.x0 + ROOM.x1) / 2, 0.9, (ROOM.z0 + ROOM.z1) / 2);
-  const around = { range: [10, 82] as [number, number], closest: houseRadius + 4 };
+  // Nothing in the landscape stands higher than 14 degrees seen from the house,
+  // so from 16 the camera stays clear of the hillside and its trees.
+  const around = { range: [16, 82] as [number, number], closest: houseRadius + 4, reach: 1.4 };
 
   const views: Record<StopId, View> = {
     house: { bearing: 207, elevation: 22, target: centre, outline: [...houseOutline.values()], fill: 0.88, ...around },
@@ -432,8 +461,17 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
       range: [26, 78],
       swing: 62, // beyond this the house itself stands in the way
       closest: 9,
+      reach: 1.4,
     },
   };
+  /** The grounds stop once the landscape is there: further back, from the valley side towards the hillside. */
+  const valley: Partial<View> = {
+    bearing: 236,
+    elevation: 22,
+    outline: boxOutline(new Vector3(-34, -2, -34), new Vector3(30, 6, 24), plot),
+    fill: 1,
+  };
+  const WIDE_REACH = { house: 2.6, grounds: 1.6, above: 2.4 };
   let stop: StopId = "house";
 
   /** The distance at which a stop's outline fits the frame from this direction. */
@@ -460,9 +498,9 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
   const wrap = (angle: number) => MathUtils.euclideanModulo(angle + Math.PI, 2 * Math.PI) - Math.PI;
 
   function setLimits() {
-    const { bearing, range, swing, closest } = views[stop];
+    const { bearing, range, swing, closest, reach } = views[stop];
     controls.minDistance = closest;
-    controls.maxDistance = openingPose(stop).radius * 1.4;
+    controls.maxDistance = openingPose(stop).radius * reach;
     controls.minPolarAngle = MathUtils.degToRad(90 - range[1]);
     controls.maxPolarAngle = MathUtils.degToRad(90 - range[0]);
     controls.minAzimuthAngle = swing ? wrap(MathUtils.degToRad(bearing - swing)) : -Infinity;
@@ -573,6 +611,7 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
 
   // ── Drawing ──────────────────────────────────────────────────────────────
   let frame = 0;
+  let reveal: { from: Vector2; start: number } | null = null;
   let onScreen = true;
   let disposed = false;
 
@@ -592,6 +631,12 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
     } else {
       controls.enableDamping = !reducedMotion();
       controls.update(); // fires "change", which asks for the next frame, until damping settles
+    }
+    if (reveal) {
+      const t = reducedMotion() ? 1 : MathUtils.clamp((now - reveal.start) / REVEAL_MS, 0, 1);
+      fade.lerpVectors(reveal.from, SURROUND_FADE, easeInOut(t));
+      if (t === 1) reveal = null;
+      invalidate();
     }
     render();
   }
@@ -699,8 +744,8 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
   async function loadSite() {
     const site = await loadGlb(options.siteUrl, signal);
     const settled = new Set<Material>();
-    const settleOnce = (material: Material, saturation: number, brightness: number) => {
-      if (!settled.has(material)) settle(material, page, saturation, brightness);
+    const settleOnce = (material: Material, saturation: number, brightness: number, colour: GroundColour) => {
+      if (!settled.has(material)) settle(material, page, fade, saturation, brightness, colour);
       settled.add(material);
     };
     const treeParts: Object3D[] = [];
@@ -709,13 +754,14 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
       // The ground takes shadows; walls, steps and trees also cast them.
       const ground = /^site_(terrain|gravel|patio|road|carpark)/.test(part.name);
       const grass = part.name.startsWith("site_terrain");
+      const colour = part.name === "site_terrain" ? "lawn" : part.name === "site_terrain_edge" ? "strip" : "asIs";
       const tree = part.name.startsWith("site_tree");
       if (tree) treeParts.push(part);
       part.traverse((o) => {
         if (!isMesh(o)) return;
         o.castShadow = !ground;
         o.receiveShadow = true;
-        if (!tree) for (const m of materialsOf(o)) settleOnce(m, grass ? 0.5 : 1, grass ? 0.72 : 1);
+        if (!tree) for (const m of materialsOf(o)) settleOnce(m, grass ? 0.5 : 1, grass ? 0.72 : 1, colour);
       });
     });
     for (const part of treeParts) {
@@ -730,7 +776,7 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
         if (!isMesh(o) || Array.isArray(o.material)) return;
         o.material = o.material.clone(); // each tree fades by itself
         o.material.transparent = true;
-        settle(o.material, page, 0.5, 0.9);
+        settle(o.material, page, fade, 0.5, 0.9);
         materials.push(o.material);
       });
       part.removeFromParent();
@@ -753,8 +799,53 @@ export async function createHouseScene(options: HouseSceneOptions): Promise<Hous
     invalidate();
   }
 
+  /** The valley and the hillside around the site. It draws under the site's own soft edge. */
+  async function loadSurround(url: string) {
+    const surround = await loadGlb(url, signal);
+    surround.traverse((o) => {
+      if (!isMesh(o)) return;
+      const wood = o.name.startsWith("site_surround_trees");
+      o.receiveShadow = !wood;
+      for (const material of materialsOf(o)) {
+        settle(material, page, fade, 0.5, wood ? 1.1 : 0.55);
+        material.polygonOffset = true;
+        material.polygonOffsetFactor = 1;
+        material.polygonOffsetUnits = 2;
+        const { map } = material as MeshStandardMaterial;
+        if (map) map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      }
+    });
+    scene.add(surround);
+
+    // The stops out of doors may now look further. Someone who has not moved
+    // the view since arriving is taken to the new one.
+    const before = openingPose(stop);
+    const at = move ? move.to : pose();
+    const untouched =
+      Math.abs(at.radius - before.radius) < 0.5 &&
+      Math.abs(at.phi - before.phi) < 0.01 &&
+      Math.abs(wrap(at.theta - before.theta)) < 0.01;
+    Object.assign(views.grounds, valley);
+    for (const id of ["house", "grounds", "above"] as const) views[id].reach = WIDE_REACH[id];
+    setLimits();
+    fitted = openingPose(stop).radius;
+    if (stop === "grounds" && untouched) moveTo(openingPose(stop), TRAVEL_MS);
+    reveal = { from: fade.clone(), start: performance.now() };
+    invalidate();
+  }
+
+  const siteLoaded = loadSite();
   return {
-    siteLoaded: loadSite(),
+    siteLoaded,
+    // Last, so that it never competes with what the visitor is waiting for.
+    surroundLoaded: siteLoaded
+      .catch(() => {
+        throw new Error("No site to put the landscape around");
+      })
+      .then(() => {
+        if (!options.surroundUrl) throw new Error("Landscape not requested");
+        return loadSurround(options.surroundUrl);
+      }),
     rotate(degrees) {
       const to = move ? move.to.clone() : pose();
       to.theta += MathUtils.degToRad(degrees);

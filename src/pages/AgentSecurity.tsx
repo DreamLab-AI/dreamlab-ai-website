@@ -124,7 +124,7 @@ const FAQS: FaqItem[] = [
   },
   {
     q: "Do we have to use VisionFlow?",
-    a: "No. We work on the agents and tools you already use. VisionFlow provides worked examples, because its code is open and you can check it.",
+    a: "No. We work on the agents and tools you already use. VisionFlow provides worked examples, because its source is public and you can check it.",
   },
   {
     q: "What does it cost?",
@@ -349,15 +349,15 @@ const AgentSecurity = () => {
         <Container className="py-section">
           <div className="grid gap-y-5 lg:grid-cols-12 lg:gap-x-12">
             <Heading id="evidence" className="lg:col-span-7">
-              We build agents too, and the code is open
+              We build agents too, and the source is public
             </Heading>
             <p className="max-w-measure text-pretty lg:col-span-5">
               Dr John O'Hare created{" "}
               <SmartLink to={FOUNDER.visionflowUrl} className={inlineLink}>
                 VisionFlow
               </SmartLink>
-              , an open-source agent stack, and security-tests it himself, including for prompt injection and excess
-              permissions. It supplies the worked examples.
+              , an agent stack, and security-tests it himself, including for prompt injection and excess
+              permissions. The source is public, and it supplies the worked examples.
             </p>
           </div>
 

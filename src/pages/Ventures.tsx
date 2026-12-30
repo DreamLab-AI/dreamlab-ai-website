@@ -114,7 +114,7 @@ const Ventures = () => {
             <p>
               PhD in telepresence from the University of Salford, 2019. Technical Director of its Octave
               mixed-reality lab from 2007 to 2022, with over £8M in research grants managed. Creator of
-              VisionFlow, an open-source agent stack.
+              VisionFlow, an agent stack. The source is public.
             </p>
             <p>
               The company is his own. Specialists from a network of {SITE_FACTS.specialists} join project by

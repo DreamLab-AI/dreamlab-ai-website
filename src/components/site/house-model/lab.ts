@@ -27,6 +27,7 @@ import {
   ShapeGeometry,
   SRGBColorSpace,
   Vector3,
+  type Material,
   type Object3D,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -218,11 +219,28 @@ const floorboards = (shade: { u: number; v: number; w: number; d: number }[]) =>
     }
   });
 
+/**
+ * Draws a material about half a metre nearer than it is. The wall behind a cut
+ * face is clipped per pixel, not per sample, so where it is seen edge-on it
+ * would otherwise pierce the face as a dotted line.
+ */
+function bringForward(material: Material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <project_vertex>",
+      "#include <project_vertex>\ngl_Position.z -= 0.0012 * gl_Position.w;",
+    );
+  };
+  material.customProgramCacheKey = () => "forward";
+}
+
 /** Flat faces on the cut, so that the house reads as a section and not as a shell. */
 function sectionFaces() {
   const group = new Group();
   const cutFace = new MeshStandardMaterial({ color: 0x33383d, roughness: 1, side: DoubleSide });
   const outline = new LineBasicMaterial({ color: LINE, transparent: true, opacity: 0.55 });
+  bringForward(cutFace);
+  bringForward(outline);
   const addFace = (geometry: BufferGeometry) => {
     const mesh = new Mesh(geometry, cutFace);
     group.add(mesh, new LineSegments(new EdgesGeometry(geometry), outline));

@@ -283,7 +283,7 @@ The core concepts need more time. Do not be discouraged -- this is a complex top
 
 ---
 
-## Certificate of Completion
+## What You Have Demonstrated
 
 Upon achieving a passing score (24/30), you have demonstrated:
 

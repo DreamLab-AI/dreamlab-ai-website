@@ -19,6 +19,7 @@ import { useOGMeta } from "@/hooks/useOGMeta";
 import { PAGE_OG_CONFIGS } from "@/lib/og-meta";
 
 const SMALL_POSTER = { width: 640, height: 360 };
+const MEDIUM_POSTER = { width: 960, height: 540 };
 const LARGE_POSTER = { width: 1280, height: 720 };
 
 /** Each caption says only what the footage shows. */
@@ -48,28 +49,28 @@ const CLIPS: LabClipProps[] = [
     file: "bigdata-viz",
     title: "Data at room scale",
     duration: "5:20",
-    poster: { width: 640, height: 480 },
+    poster: MEDIUM_POSTER,
     children: "A network of linked data, turned and picked through with a handheld controller.",
   },
   {
     file: "unity-vr",
     title: "City model",
     duration: "1:50",
-    poster: SMALL_POSTER,
+    poster: MEDIUM_POSTER,
     children: "A flight through a city model, from street level to an aerial view.",
   },
   {
     file: "motorway-sim",
     title: "Beside a motorway",
     duration: "0:32",
-    poster: SMALL_POSTER,
+    poster: MEDIUM_POSTER,
     children: "A group stands at a projected roadside while traffic passes.",
   },
   {
     file: "fisheye-test",
     title: "Life-size motorbike",
     duration: "0:46",
-    poster: SMALL_POSTER,
+    poster: MEDIUM_POSTER,
     children: "Into the lab from behind the screens, then round a projected motorbike. Fisheye lens.",
   },
   {
@@ -84,16 +85,19 @@ const CLIPS: LabClipProps[] = [
 const REPOSITORIES = [
   {
     title: "VisionFlow",
+    licence: "Public source",
     to: FOUNDER.visionflowUrl,
     text: "The agent stack. Agents hold cryptographic identities. By design, people review and sign changes to shared knowledge; some development paths do not yet enforce that.",
   },
   {
     title: "solid-pod-rs",
+    licence: "AGPL-3.0",
     to: "https://github.com/DreamLab-AI/solid-pod-rs",
     text: "Personal data stores in Rust, built to the Solid specification, with access control for people and agents.",
   },
   {
     title: "nostr-rust-forum",
+    licence: "AGPL-3.0",
     to: "https://github.com/DreamLab-AI/nostr-rust-forum",
     text: "The forum software behind our own community, with access rules enforced on the server.",
   },
@@ -232,10 +236,10 @@ const Research = () => {
         aria-labelledby="open-source"
         side={
           <>
-            <Heading id="open-source">The work now is open source</Heading>
+            <Heading id="open-source">The work now is public code</Heading>
             <p className="mt-4 max-w-measure text-pretty">
-              The question has moved from people sharing a room to people and AI agents sharing work. The code is public,
-              so you can check it.
+              The question has moved from people sharing a room to people and AI agents sharing work. The source of
+              all three projects is public, so you can check it. The last two are open source.
             </p>
             <TextLink to="/ecosystem" className="mt-4">
               How the parts fit together
@@ -245,7 +249,7 @@ const Research = () => {
       >
         <RuledList>
           {REPOSITORIES.map((repo) => (
-            <RuledRow key={repo.title} title={repo.title} to={repo.to} meta="GitHub">
+            <RuledRow key={repo.title} title={repo.title} to={repo.to} meta={repo.licence}>
               {repo.text}
             </RuledRow>
           ))}

@@ -19,6 +19,8 @@ export interface Stop {
   text: string;
   facts: string[];
   items?: LabItem[];
+  /** What to say instead when the landscape beyond the site is not shown. */
+  withoutLandscape?: Pick<Stop, "title" | "text" | "facts">;
 }
 
 export const STOPS: Stop[] = [
@@ -30,9 +32,14 @@ export const STOPS: Stop[] = [
   },
   {
     id: "grounds",
-    title: "The grounds",
-    text: "Paved terraces and a gravel yard step down to the garden. The ground around the house follows the real slope, taken from airborne laser survey.",
-    facts: ["Ground shown: about 72 m × 72 m", "Terraces, yard, walls and lane"],
+    title: "The grounds and the valley",
+    text: "Paved terraces and a gravel yard step down to the garden. Beyond them the ground falls away into the valley on one side and climbs a wooded hillside on the other. Its shape comes from airborne laser survey.",
+    facts: ["Ground shown: out to about 220 m", "Trees beyond the garden: simplified"],
+    withoutLandscape: {
+      title: "The grounds",
+      text: "Paved terraces and a gravel yard step down to the garden. The ground around the house follows the real slope, taken from airborne laser survey.",
+      facts: ["Ground shown: about 72 m × 72 m", "Terraces, yard, walls and lane"],
+    },
   },
   {
     id: "above",

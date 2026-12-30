@@ -101,16 +101,6 @@ export default {
 				mono: ['Geist Mono Variable', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 				poppins: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
 			},
-			keyframes: {
-				// The chat panel opening (AIChatFab).
-				'scale-in': {
-					'0%': { opacity: '0', transform: 'scale(0.9)' },
-					'100%': { opacity: '1', transform: 'scale(1)' },
-				},
-			},
-			animation: {
-				'scale-in': 'scale-in 0.5s ease-out forwards',
-			},
 			fontSize: {
 				// The site type scale, fluid from 390px to 1440px. A new name here
 				// must also be added to the font-size group in src/lib/utils.ts,

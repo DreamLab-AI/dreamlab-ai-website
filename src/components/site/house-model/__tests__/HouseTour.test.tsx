@@ -15,6 +15,7 @@ vi.mock("../scene", () => {
 
 const scene = {
   siteLoaded: Promise.resolve(),
+  surroundLoaded: Promise.resolve(),
   rotate: vi.fn(),
   zoom: vi.fn(),
   goTo: vi.fn(),
@@ -43,7 +44,7 @@ afterEach(() => {
 });
 
 // The site's Content-Security-Policy refuses WebAssembly, which these need.
-it.each(["fairfield-house", "fairfield-site"])("%s.glb needs no WebAssembly decoder", (name) => {
+it.each(["fairfield-house", "fairfield-site", "fairfield-surround"])("%s.glb needs no WebAssembly decoder", (name) => {
   const glb = readFileSync(`public/models/${name}.glb`);
   const { extensionsRequired } = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
   expect(extensionsRequired).toContain("KHR_mesh_quantization");
@@ -80,6 +81,48 @@ describe("HouseTour", () => {
       expect(screen.getByText(stop.text)).toBeInTheDocument();
     });
     expect(screen.getByText(/equipment positions are indicative/)).toBeInTheDocument();
+  });
+
+  it("credits the source of the landscape's colour, before and after the model loads", async () => {
+    webgl(true);
+    render(<HouseTour caption="Our house." />);
+    const credit =
+      "Ground colour beyond the site derived from Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community).";
+    expect(screen.getByText(/^Our house\./)).toHaveTextContent(credit);
+    await startTour();
+    expect(screen.getByText(/^Our house\./)).toHaveTextContent(credit);
+  });
+
+  it("carries on with the site alone when the landscape does not load", async () => {
+    webgl(true);
+    createHouseScene.mockResolvedValue({ ...scene, surroundLoaded: Promise.reject(new Error("HTTP 404")) });
+    render(<HouseTour />);
+    await startTour();
+    fireEvent.click(await screen.findByRole("button", { name: /The grounds$/ }));
+    expect(screen.getByText("Ground shown: about 72 m × 72 m")).toBeInTheDocument();
+    expect(screen.queryByText(/220 m/)).toBeNull();
+    expect(document.querySelector("canvas")).not.toBeNull();
+  });
+
+  it("does not ask for the landscape when the visitor is saving data", async () => {
+    webgl(true);
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { connection: { saveData: true } }));
+    try {
+      render(<HouseTour />);
+      await startTour();
+      expect(options().surroundUrl).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("puts the view controls straight after the picture", async () => {
+    webgl(true);
+    render(<HouseTour />);
+    await startTour();
+    const controls = screen.getByRole("group", { name: "Move the model" });
+    const stops = screen.getByRole("group", { name: "Tour stops" });
+    expect(controls.compareDocumentPosition(stops) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("picks out lab equipment from the buttons and from a tap on the model", async () => {

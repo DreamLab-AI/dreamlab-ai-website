@@ -166,12 +166,6 @@ Think of AI coding agents as highly capable but contextually limited team member
 - Require review and validation
 - May miss subtle business logic
 
-## Real-World Impact Metrics
-
-### Productivity Gains (Industry Data, 2025-2026)
-
-![Reported productivity gains: coding tasks 55 to 90 percent faster, with higher test coverage, lower bug density and faster reviews](/data/workshops/workshop-06-codex/diagrams/00-productivity-gains.svg)
-
 ## What This Guide Covers
 
 ### Comprehensive Chapter Overview

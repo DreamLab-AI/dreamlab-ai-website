@@ -232,7 +232,7 @@ const CoCreate = () => {
                 <SmartLink to={FOUNDER.visionflowUrl} className={INLINE_LINK}>
                   VisionFlow
                 </SmartLink>
-                , an open-source agent stack.
+                , an agent stack. The source is public.
               </p>
             </div>
           </div>

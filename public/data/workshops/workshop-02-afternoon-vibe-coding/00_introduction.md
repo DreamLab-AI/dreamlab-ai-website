@@ -136,7 +136,7 @@ Your imagination and ability to describe it. Seriously.
 ✅ **You'll think differently** about what's possible  
 ✅ **You'll be unstoppable** in creating digital solutions  
 
-## Your Instructor's Promise
+## What This Session Is About
 
 This session will be the moment you realise that the barrier between imagination and creation has fallen. What took teams of developers months to build, you'll create in minutes through conversation.
 

@@ -83,9 +83,9 @@ export const PAGE_OG_CONFIGS = {
     ...photo(VENUE.lounge),
   },
   research: {
-    title: 'Research: the Octave lab and open-source AI agents | dreamlab',
+    title: 'Research: the Octave lab and AI agents | dreamlab',
     description:
-      "Footage from Octave, the University of Salford mixed-reality lab where Dr John O'Hare was Technical Director from 2007 to 2022, with his co-authored book and open-source agent work.",
+      "Footage from Octave, the University of Salford mixed-reality lab where Dr John O'Hare was Technical Director from 2007 to 2022, with his co-authored book and the source of his agent work.",
     url: `${BASE_URL}/research`,
     image: `${BASE_URL}/images/showcase/showcase-0.webp`,
     imageAlt: 'People standing inside a projected network of data in the Octave lab',
@@ -93,9 +93,9 @@ export const PAGE_OG_CONFIGS = {
     imageHeight: 1085,
   },
   ecosystem: {
-    title: 'VisionFlow, the open-source agent stack | dreamlab',
+    title: 'VisionFlow, the agent stack behind dreamlab',
     description:
-      'VisionFlow, the open-source agent stack behind dreamlab: how agents sign requests, how people review changes, what can be checked, and the code for each part.',
+      'VisionFlow, the agent stack behind dreamlab, with public source: how agents sign requests, how people review changes, what can be checked, and the code for each part.',
     url: `${BASE_URL}/ecosystem`,
     ...DEFAULT_IMAGE,
   },

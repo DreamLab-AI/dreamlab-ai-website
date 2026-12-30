@@ -148,6 +148,24 @@ describe("AIChatFab", () => {
     expect(screen.getByRole("dialog", { name: /ai chat/i })).toBeInTheDocument();
   });
 
+  it("says what it is, who reads it and the real limit, and links to the privacy page", async () => {
+    const Fab = await loadFab({ relay: RELAY, jarvis: JARVIS });
+    render(<Fab />);
+    openPanel();
+
+    const panel = screen.getByRole("dialog", { name: /ai chat/i });
+    expect(panel).toHaveTextContent(/an AI assistant, not a person, and it can be wrong/);
+    expect(panel).toHaveTextContent(/encrypted copy goes to an inbox that dreamlab's owner reads/);
+    expect(panel).toHaveTextContent(`up to ${MAX_TURNS_PER_SESSION} questions each time you open the chat`);
+    expect(screen.getByRole("link", { name: /how your messages are handled/i })).toHaveAttribute(
+      "href",
+      "/privacy/#chat",
+    );
+    // Modes that need a Nostr extension are not shown to someone without one.
+    expect(screen.queryByRole("button", { name: /assistant mode/i })).not.toBeInTheDocument();
+    expect(panel).not.toHaveTextContent(/tier|nostr/i);
+  });
+
   it("shows an offline message and opens no session when transport env is unset", async () => {
     const Fab = await loadFab({ relay: "", jarvis: "" });
     render(<Fab />);
@@ -291,9 +309,9 @@ describe("AIChatFab", () => {
       openPanel();
 
       // Raise the tier, which prompts for the NIP-07 identity.
-      fireEvent.click(screen.getByRole("button", { name: /change ai tier/i }));
-      fireEvent.click(screen.getByText("Tier 2"));
-      await screen.findByText(/signed in as/i);
+      fireEvent.click(screen.getByRole("button", { name: /assistant mode: standard/i }));
+      fireEvent.click(screen.getByText("With context"));
+      await screen.findByText(/your public key .* marked as unverified/i);
 
       typeAndSend("What can you see?");
       await waitFor(() => expect(h.sendQuestionMock).toHaveBeenCalledTimes(1));

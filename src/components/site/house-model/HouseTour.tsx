@@ -16,8 +16,14 @@ type Phase = "poster" | "loading" | "ready" | "unsupported" | "failed";
 
 const HOUSE_URL = "/models/fairfield-house.glb";
 const SITE_URL = "/models/fairfield-site.glb";
-/** Both models plus the viewer code, as sent over the network. */
-const DOWNLOAD_SIZE = "1.8 MB";
+const SURROUND_URL = "/models/fairfield-surround.glb";
+/** The models plus the viewer code, as sent over the network. */
+const DOWNLOAD_SIZE = { full: "3.0 MB", withoutLandscape: "1.8 MB" };
+
+/** The landscape is the largest file and the least needed, so a visitor saving data is spared it. */
+const savesData = () =>
+  typeof navigator !== "undefined" &&
+  Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 
 const MODEL_LABEL: Record<StopId, string> = {
   house:
@@ -98,6 +104,7 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
   const [phase, setPhase] = useState<Phase>("poster");
   const [progress, setProgress] = useState(0);
   const [grounds, setGrounds] = useState<"loading" | "ready" | "failed">("loading");
+  const [landscape, setLandscape] = useState<"pending" | "shown" | "absent">("pending");
   const [stopId, setStopId] = useState<StopId>("house");
   const [item, setItem] = useState<LabItemId | null>(null);
   // Each start gets a new canvas: a lost or released WebGL context cannot be reused.
@@ -115,6 +122,7 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
     }
     setProgress(0);
     setGrounds("loading");
+    setLandscape("pending");
     setStopId("house");
     setItem(null);
     setPhase("loading");
@@ -140,6 +148,7 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
           canvas: target,
           houseUrl: HOUSE_URL,
           siteUrl: SITE_URL,
+          surroundUrl: savesData() ? undefined : SURROUND_URL,
           signal,
           reducedMotion: prefersReducedMotion,
           onProgress: (fraction) => setProgress(Math.round(fraction * 100)),
@@ -151,6 +160,10 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
         created.siteLoaded.then(
           () => setGrounds("ready"),
           () => !signal.aborted && setGrounds("failed"),
+        );
+        created.surroundLoaded.then(
+          () => setLandscape("shown"),
+          () => !signal.aborted && setLandscape("absent"),
         );
       } catch {
         fail();
@@ -175,7 +188,9 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
 
   const ready = phase === "ready";
   const fallback = phase === "unsupported" || phase === "failed";
-  const stop = STOPS.find(({ id }) => id === stopId) as Stop;
+  // Without the landscape the captions describe the site alone.
+  const stops: Stop[] = STOPS.map((s) => (landscape === "absent" ? { ...s, ...s.withoutLandscape } : s));
+  const stop = stops.find(({ id }) => id === stopId) as Stop;
   const selected = stop.items?.find(({ id }) => id === item);
 
   const status = {
@@ -184,7 +199,7 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
     ready: {
       loading: "The house is ready. Adding the grounds.",
       failed: "The grounds did not load, so the house is shown alone.",
-      ready: "The 3D model is ready.",
+      ready: landscape === "pending" ? "Adding the landscape around it." : "The 3D model is ready.",
     }[grounds],
     unsupported: "This browser cannot show 3D graphics, so here is the photograph instead.",
     failed: "The 3D model could not be shown, so here is the photograph instead.",
@@ -245,7 +260,7 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
                     <Button onClick={start} className="w-full">
                       Explore the house in 3D
                     </Button>
-                    <p className="mt-3 font-mono text-xs text-dlm-muted">{DOWNLOAD_SIZE} download</p>
+                    <p className="mt-3 font-mono text-xs text-dlm-muted">{savesData() ? DOWNLOAD_SIZE.withoutLandscape : DOWNLOAD_SIZE.full} download</p>
                   </>
                 )}
                 {phase === "loading" && (
@@ -278,12 +293,36 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
 
           {ready && (
             <>
+              {/* Straight under the picture on a phone, so that it is always in reach. */}
+              <div className="border-b border-dlm-hairline p-4 lg:order-last lg:border-b-0 lg:border-t lg:px-6">
+                <div role="group" aria-label="Move the model" className="flex gap-2">
+                  <IconButton label="Rotate left" onClick={() => scene.current?.rotate(30)}>
+                    <ArrowLeft aria-hidden="true" />
+                  </IconButton>
+                  <IconButton label="Rotate right" onClick={() => scene.current?.rotate(-30)}>
+                    <ArrowRight aria-hidden="true" />
+                  </IconButton>
+                  <IconButton label="Zoom in" onClick={() => scene.current?.zoom(0.8)}>
+                    <Plus aria-hidden="true" />
+                  </IconButton>
+                  <IconButton label="Zoom out" onClick={() => scene.current?.zoom(1.25)}>
+                    <Minus aria-hidden="true" />
+                  </IconButton>
+                  <IconButton label="Reset view" onClick={() => scene.current?.goTo(stopId)}>
+                    <RotateCcw aria-hidden="true" />
+                  </IconButton>
+                </div>
+                <p className="mt-3 text-xs text-dlm-muted">
+                  {grounds === "ready" && landscape !== "pending" ? "Drag to turn. Pinch, or Ctrl + scroll, to zoom." : status}
+                </p>
+              </div>
+
               <div
                 role="group"
                 aria-label="Tour stops"
                 className="grid grid-cols-2 gap-px border-b border-dlm-hairline bg-dlm-hairline lg:grid-cols-1"
               >
-                {STOPS.map(({ id, title }, i) => (
+                {stops.map(({ id, title }, i) => (
                   <button
                     key={id}
                     type="button"
@@ -334,29 +373,6 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
                   </>
                 )}
               </div>
-
-              <div className="border-t border-dlm-hairline p-4 lg:px-6">
-                <div role="group" aria-label="Move the model" className="flex gap-2">
-                  <IconButton label="Rotate left" onClick={() => scene.current?.rotate(30)}>
-                    <ArrowLeft aria-hidden="true" />
-                  </IconButton>
-                  <IconButton label="Rotate right" onClick={() => scene.current?.rotate(-30)}>
-                    <ArrowRight aria-hidden="true" />
-                  </IconButton>
-                  <IconButton label="Zoom in" onClick={() => scene.current?.zoom(0.8)}>
-                    <Plus aria-hidden="true" />
-                  </IconButton>
-                  <IconButton label="Zoom out" onClick={() => scene.current?.zoom(1.25)}>
-                    <Minus aria-hidden="true" />
-                  </IconButton>
-                  <IconButton label="Reset view" onClick={() => scene.current?.goTo(stopId)}>
-                    <RotateCcw aria-hidden="true" />
-                  </IconButton>
-                </div>
-                <p className="mt-3 text-xs text-dlm-muted">
-                  {grounds === "ready" ? "Drag to turn. Pinch, or Ctrl + scroll, to zoom." : status}
-                </p>
-              </div>
             </>
           )}
         </div>
@@ -369,7 +385,8 @@ const HouseTour = ({ className, caption }: HouseTourProps) => {
 
       <figcaption className="mt-3 max-w-measure text-small text-dlm-muted">
         {caption ?? "A model of Fairfield House, built from survey data and photographs."}{" "}
-        Terrain: Environment Agency LiDAR, Open Government Licence v3.0.
+        Terrain: Environment Agency LiDAR, Open Government Licence v3.0.{" "}
+        Ground colour beyond the site derived from Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community).
       </figcaption>
     </figure>
   );

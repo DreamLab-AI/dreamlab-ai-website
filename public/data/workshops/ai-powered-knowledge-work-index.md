@@ -212,13 +212,10 @@ safety controls taught in Phase 7.
 ## Support Resources
 
 ### Getting Help
-- Workshop Discord channel
-- Office hours schedule
-- Troubleshooting guides
-- Peer community
+- Troubleshooting guides in the lessons
+- Questions about this course? [Contact dreamlab](/contact/).
 
 ### Additional Materials
-- Video walkthroughs
 - Template library
 - Code examples
 - Best practices guide

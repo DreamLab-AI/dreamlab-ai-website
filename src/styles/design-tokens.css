@@ -34,10 +34,10 @@
 }
 
 /* Below 1024px a floating button always sits over some text or button, so
-   inside the site shell the chat button is instead the last thing on the page,
+   inside the site shell, and on pages marked .dl-chat-inflow, the chat button is instead the last thing on the page,
    and the menu has an entry for it. */
 @media (max-width: 1023px) {
-  body:has(.dl-site) .dl-chat-button {
+  body:has(.dl-site, .dl-chat-inflow) .dl-chat-button {
     position: static;
     display: flex;
     width: 100%;
@@ -46,8 +46,8 @@
     padding-bottom: env(safe-area-inset-bottom);
     height: calc(3.5rem + env(safe-area-inset-bottom));
   }
-  body:has(.dl-site) .dl-chat-panel { bottom: calc(1rem + env(safe-area-inset-bottom)); }
-  body:has(.dl-site) .dl-chat-label { position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+  body:has(.dl-site, .dl-chat-inflow) .dl-chat-panel { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  body:has(.dl-site, .dl-chat-inflow) .dl-chat-label { position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
 }
 
 /* Inside the site shell (SiteLayout adds .dl-site) the shadcn variables take the

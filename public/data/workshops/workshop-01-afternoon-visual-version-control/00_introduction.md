@@ -72,7 +72,7 @@ Imagine if you could:
 
 ![Workshop learning path: concepts (30 min), hands-on (90 min), exercises (30 min), project (20 min), mastery (10 min)](/data/workshops/workshop-01-afternoon-visual-version-control/diagrams/00-learning-path.svg)
 
-## Your Instructor's Promise
+## What You Will Be Able to Do
 
 By the end of this session, you will:
 
@@ -100,7 +100,7 @@ By the end of this session, you will:
 
 This isn't about becoming a "technical person." It's about:
 
-- **Efficiency**: 10x faster diagram creation
+- **Efficiency**: Diagrams drawn from a text description
 - **Professionalism**: Enterprise-grade tools
 - **Security**: Never lose work again
 - **Clarity**: Communicate complex ideas simply

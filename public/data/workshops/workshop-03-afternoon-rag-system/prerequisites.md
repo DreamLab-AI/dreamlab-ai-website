@@ -228,16 +228,13 @@ ollama pull llama3.3:8b
 ### During the Workshop
 
 1. Check this troubleshooting section first
-2. Ask your workshop neighbour -- they may have seen the same issue
-3. Raise your hand for facilitator help
-4. Note the issue for the Q&A break
+2. Ask your AI assistant, pasting the error message
+3. Note the issue and carry on if it's not blocking
 
 ### After the Workshop
 
-- Workshop Discord channel (pinned in your welcome email)
-- Email: info@dreamlab-ai.com
-- Office hours: Fridays 14:00-15:00 GMT
 - Resources page: [06_resources.md](06_resources.md)
+- Questions about this course? [Contact dreamlab](/contact/).
 
 ## FAQ
 

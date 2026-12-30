@@ -222,8 +222,8 @@ Create this structure before the session so you have a clean workspace.
 ### During the Workshop
 
 1. Check the [troubleshooting section](02_hands_on.md#troubleshooting-guide) first
-2. Ask in the workshop Discord channel
-3. Note the issue for the office-hours session
+2. Ask your AI assistant, pasting the error message
+3. Note the issue and carry on if it's not blocking
 
 ### Common Setup Issues
 
@@ -239,7 +239,7 @@ Create this structure before the session so you have a clean workspace.
 
 - **Documentation:** [Resources page](06_resources.md)
 - **Community:** r/LocalLLaMA on Reddit, Ollama Discord server
-- **Office Hours:** Fridays 2-3pm GMT
+- Questions about this course? [Contact dreamlab](/contact/).
 
 ## Accessibility
 
