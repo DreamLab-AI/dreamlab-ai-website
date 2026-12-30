@@ -59,20 +59,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // Sprint v9 D9: dead `three` manualChunk dropped — no `three` /
-        // `@react-three/*` imports remain anywhere in src/. Rollup emitted
-        // an empty chunk on every build. The packages are still in
-        // package.json deps but never bundled.
         manualChunks: {
           'vendor': ['react', 'react-dom', 'react-router'],
           'nostr': ['nostr-tools'],
-          'ui': ['@radix-ui/react-accordion', '@radix-ui/react-alert-dialog',
-                 '@radix-ui/react-avatar', '@radix-ui/react-checkbox', '@radix-ui/react-dialog',
-                 '@radix-ui/react-dropdown-menu', '@radix-ui/react-popover',
-                 '@radix-ui/react-scroll-area', '@radix-ui/react-select',
-                 '@radix-ui/react-separator', '@radix-ui/react-slider',
-                 '@radix-ui/react-switch', '@radix-ui/react-tabs', '@radix-ui/react-toast',
-                 '@radix-ui/react-tooltip']
+          'ui': ['@radix-ui/react-checkbox', '@radix-ui/react-dialog', '@radix-ui/react-tooltip']
         }
       }
     },

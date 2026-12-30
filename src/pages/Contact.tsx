@@ -1,100 +1,413 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ChevronDown } from "lucide-react";
+import { npubEncode } from "nostr-tools/nip19";
+import { useForm } from "react-hook-form";
 import { useLocation } from "react-router";
-import { Link } from "@/components/SlashLink";
-import { Header } from "@/components/Header";
-import { Button } from "@/components/ui/button";
+import { z } from "zod";
+import { EmailSignupForm } from "@/components/EmailSignupForm";
+import {
+  Button,
+  Container,
+  Eyebrow,
+  FactList,
+  FactRow,
+  Heading,
+  Lede,
+  RuledList,
+  Section,
+  SiteLayout,
+  SmartLink,
+} from "@/components/site";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FOUNDER } from "@/data/founder";
+import { PROGRAMMES } from "@/data/programmes";
+import { SITE_FACTS } from "@/data/site-facts";
+import { useOGMeta } from "@/hooks/useOGMeta";
+import { contactFormSchema } from "@/lib/formSchemas";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage
-} from "@/components/ui/form";
-import { useForm, type UseFormReturn } from "react-hook-form";
-import type { z } from "zod";
-import { contactFormSchema as formSchema } from "@/lib/formSchemas";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
-import {
-  generateEphemeralIdentity,
   buildEnquiryRumor,
-  wrapDm,
+  generateEphemeralIdentity,
   publishGiftWrap,
   publishMonitorCopy,
+  wrapDm,
 } from "@/lib/nostr";
-import { npubEncode } from "nostr-tools/nip19";
-import { useOGMeta } from "@/hooks/useOGMeta";
 import { PAGE_OG_CONFIGS } from "@/lib/og-meta";
-import { useIsMobileSync } from "@/hooks/use-mobile";
-
-// --- Constants ---
-const SUCCESS_MESSAGE = "Message sent! We'll get back to you as soon as possible.";
-const ERROR_MESSAGE_SUBMISSION = "There was a problem sending your message. Please try again.";
-const ERROR_MESSAGE_UNAVAILABLE = "Service temporarily unavailable. Please try again later.";
+import { cn } from "@/lib/utils";
 
 // Enquiries are delivered to the site operator as an anonymous, end-to-end
-// encrypted NIP-17 gift-wrapped DM (ADR-041) — the same ingress the signup form
-// uses. No database row is written; success is gated on the relay OK-true so a
-// rejected publish never shows a false success.
+// encrypted NIP-17 gift-wrapped DM (ADR-041), the same ingress the signup form
+// uses. The relay stores the encrypted event, which only the recipients' keys can
+// open; success is gated on the relay OK-true so a rejected publish never shows
+// a false success.
 const RELAY_URL = import.meta.env.VITE_RELAY_URL || "";
 const ADMIN_PUBKEY = import.meta.env.VITE_ADMIN_PUBKEY || "";
 const MONITOR_PUBKEY = import.meta.env.VITE_MONITOR_PUBKEY || "";
 const ENQUIRY_SUBJECT = "dreamlab website enquiry";
 
-type FormValues = z.infer<typeof formSchema>;
-
-interface ContactViewProps {
-  form: UseFormReturn<FormValues>;
-  onSubmit: (data: FormValues) => void | Promise<void>;
-  isSubmitting: boolean;
-  selectedTeam: string;
-}
-
-/* ============================================================
-   MOBILE ENQUIRE (≤767px) — SCREENS.md §10
-   Submits over the NIP-17 end-to-end-encrypted gift-wrap ingress
-   (shared onSubmit), so the "end-to-end encrypted" reassurance
-   line below is now literally true.
-   ============================================================ */
-
 /**
- * What an enquiry is about, shared by both layouts. These are the services the
- * site sells (Programmes, Co-Create, Ventures) plus a privacy route; the value
- * travels in the encrypted DM as `engagement_type` and is read by a person.
- * Links can pre-select one with `/contact?type=<value>`.
+ * What an enquiry is about. The value travels in the encrypted DM as
+ * `engagement_type` and is read by a person. Links can pre-select one with
+ * `/contact?type=<value>`. Mirrored by scripts/lib/enquiry-topic.mjs.
  */
 const ENQUIRY_TYPES = [
   { value: "residential", label: "Residential programme" },
+  { value: "agent-security", label: "AI agent security" },
   { value: "sme-sprint", label: "SME sprint" },
   { value: "ktp", label: "KTP partnership" },
   { value: "lab-visit", label: "Lab visit" },
-  { value: "venture-lab", label: "Venture Lab" },
+  { value: "venture-lab", label: "Ventures" },
   { value: "privacy", label: "Privacy or data request" },
   { value: "other", label: "Something else" },
 ] as const;
 
-const REPLY_TIME = "We usually reply within two working days.";
+const formSchema = contactFormSchema.extend({
+  consent: z.boolean().refine((ticked) => ticked, {
+    error: "Please tick the box so we can use your details to reply",
+  }),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+const EMPTY: FormValues = { name: "", email: "", projectType: "", message: "", consent: false };
+
+type Outcome =
+  | { state: "idle" }
+  | { state: "sent"; values: FormValues; programme?: string }
+  | { state: "failed"; reason: "rejected" | "unavailable" };
 
 /** dreamlab's public Nostr identity: the key the form already encrypts to. */
 const ADMIN_NPUB = (() => {
   try {
-    return import.meta.env.VITE_ADMIN_PUBKEY ? npubEncode(import.meta.env.VITE_ADMIN_PUBKEY) : "";
+    return ADMIN_PUBKEY ? npubEncode(ADMIN_PUBKEY) : "";
   } catch {
     return "";
   }
 })();
 
-/**
- * Every contact route runs over Nostr: the form above (a one-off encrypted
- * DM), a direct message from the visitor's own Nostr client, or the
- * community forum. Nothing is stored in a database.
- */
-const OtherChannels = ({ variant }: { variant: "mobile" | "desktop" }) => {
+const NEXT_STEPS = [
+  { title: "You write a few lines", text: "Say what you want to build, fix or understand, and who would be involved." },
+  { title: "We reply by email", text: "Usually within two working days, to answer you or arrange a call." },
+  { title: "We scope it together", text: "Only after that do we propose a programme and a price." },
+];
+
+const inlineLink = "text-dlm-fg underline decoration-dlm-hairline2 underline-offset-4 hover:decoration-dlm-bright";
+const control = "h-12 rounded-control border-white/40 bg-dlm-field px-4 text-base text-dlm-fg md:text-base";
+const labelText = "text-small font-medium text-dlm-fg";
+const errorText = "text-small font-normal text-red-400";
+
+const EmailLink = ({ className }: { className?: string }) => (
+  <SmartLink to={`mailto:${SITE_FACTS.email}`} className={cn(inlineLink, className)}>
+    {SITE_FACTS.email}
+  </SmartLink>
+);
+
+/** Focus an outcome panel when it appears: sending disables or removes the focused button. */
+const useFocusOnMount = () => {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => panel.current?.focus(), []);
+  return panel;
+};
+
+/** Replaces the form once the relay has accepted the message. */
+const SentPanel = ({
+  values,
+  programme,
+  onAgain,
+}: {
+  values: FormValues;
+  programme?: string;
+  onAgain: () => void;
+}) => {
+  const panel = useFocusOnMount();
+
+  return (
+    <div
+      ref={panel}
+      role="group"
+      aria-labelledby="form-heading"
+      tabIndex={-1}
+      className="border-t-2 border-dlm-action pt-8 focus:outline-none"
+    >
+      <Heading id="form-heading">Your message has been sent</Heading>
+      <p className="mt-4 max-w-measure text-pretty">
+        We usually reply within two working days, to the email address below. If it is wrong, or you hear nothing,
+        write to <EmailLink />.
+      </p>
+      <h3 className="mb-4 mt-10 text-small font-medium text-dlm-muted">What you sent</h3>
+      <FactList>
+        <FactRow label="Name">{values.name}</FactRow>
+        <FactRow label="Reply to">
+          <span className="break-words">{values.email}</span>
+        </FactRow>
+        <FactRow label="About">{ENQUIRY_TYPES.find((t) => t.value === values.projectType)?.label}</FactRow>
+        {programme && <FactRow label="Programme">{programme}</FactRow>}
+        <FactRow label="Message">
+          <span className="whitespace-pre-wrap break-words">{values.message}</span>
+        </FactRow>
+      </FactList>
+      <p className="mt-4 text-small text-dlm-muted">
+        This summary is only on this page. Copy it if you want to keep it.
+      </p>
+      <Button variant="secondary" className="mt-8" onClick={onAgain}>
+        Send another message
+      </Button>
+    </div>
+  );
+};
+
+const FailedPanel = ({ reason }: { reason: "rejected" | "unavailable" }) => (
+  <div ref={useFocusOnMount()} role="alert" tabIndex={-1} className="border-l-2 border-red-400 pl-5 focus:outline-none">
+    <p className="font-medium text-dlm-fg">Your message was not sent</p>
+    <p className="mt-1 text-pretty text-small">
+      {reason === "unavailable"
+        ? "The form is not available at the moment. "
+        : "We could not confirm delivery. What you wrote is still here, so you can try again. "}
+      You can also email <EmailLink />.
+    </p>
+  </div>
+);
+
+const EnquiryForm = () => {
+  const { search } = useLocation();
+  const [programme, setProgramme] = useState<string>();
+  const [outcome, setOutcome] = useState<Outcome>({ state: "idle" });
+  const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: EMPTY });
+  const { isSubmitting, errors } = form.formState;
+  const errorCount = Object.keys(errors).length;
+
+  // Links carry the offer (?type=) and, from /programmes, the programme (?programme=<slug>).
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const type = params.get("type");
+    if (type && ENQUIRY_TYPES.some((t) => t.value === type)) form.setValue("projectType", type);
+    setProgramme(PROGRAMMES.find((p) => p.slug === params.get("programme"))?.title);
+  }, [search, form]);
+
+  const onSubmit = async (data: FormValues) => {
+    setOutcome({ state: "idle" });
+
+    // Degrade gracefully if the ingress isn't configured for this build.
+    if (!RELAY_URL || !ADMIN_PUBKEY) {
+      setOutcome({ state: "failed", reason: "unavailable" });
+      return;
+    }
+
+    // Do NOT log submitted form data (PII) or the raw relay message (an OK-false
+    // reason can leak internal relay/whitelist detail). Success is gated strictly
+    // on the relay OK-true, mirroring EmailSignupForm (ADR-041 D4).
+    try {
+      // One-shot ephemeral sender key: minted, used once, then discarded. The
+      // sender is anonymous and unlinkable across submissions.
+      const identity = generateEphemeralIdentity();
+      const rumor = buildEnquiryRumor({
+        name: data.name,
+        email: data.email,
+        engagementType: data.projectType,
+        hasConsent: data.consent,
+        // First, so it also shows in the short excerpt of the nightly summary.
+        message: programme ? `Programme: ${programme}\n\n${data.message}` : data.message,
+        source: "website_contact_form",
+        pageUrl: window.location.href,
+      });
+      const wrap = wrapDm(rumor.content, identity.sk, ADMIN_PUBKEY, ENQUIRY_SUBJECT);
+      const result = await publishGiftWrap(RELAY_URL, wrap, { authSk: identity.sk });
+
+      if (!result.ok) {
+        setOutcome({ state: "failed", reason: "rejected" });
+        return;
+      }
+
+      void publishMonitorCopy(RELAY_URL, rumor.content, identity.sk, MONITOR_PUBKEY, ADMIN_PUBKEY, ENQUIRY_SUBJECT);
+      setOutcome({ state: "sent", values: data, programme });
+      form.reset(EMPTY);
+    } catch {
+      setOutcome({ state: "failed", reason: "rejected" });
+    }
+  };
+
+  if (outcome.state === "sent") {
+    return (
+      <SentPanel
+        values={outcome.values}
+        programme={outcome.programme}
+        onAgain={() => setOutcome({ state: "idle" })}
+      />
+    );
+  }
+
+  return (
+    <Form {...form}>
+      <Heading id="form-heading" size={3}>
+        Send a message
+      </Heading>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        noValidate
+        aria-labelledby="form-heading"
+        className="mt-6 space-y-6 border-t border-dlm-hairline pt-8"
+      >
+        <div className="grid gap-6 sm:grid-cols-2">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={labelText}>Name</FormLabel>
+                <FormControl>
+                  <Input autoComplete="name" className={control} {...field} disabled={isSubmitting} />
+                </FormControl>
+                <FormMessage className={errorText} />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className={labelText}>Email</FormLabel>
+                <FormControl>
+                  <Input type="email" autoComplete="email" className={control} {...field} disabled={isSubmitting} />
+                </FormControl>
+                <FormMessage className={errorText} />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <FormField
+          control={form.control}
+          name="projectType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className={labelText}>What is this about?</FormLabel>
+              <div className="relative">
+                <FormControl>
+                  <select
+                    className={cn(
+                      control,
+                      "w-full appearance-none border pr-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-dlm-base disabled:opacity-50 [&>option]:bg-dlm-raised",
+                    )}
+                    {...field}
+                    disabled={isSubmitting}
+                  >
+                    <option value="" disabled>
+                      Choose a topic
+                    </option>
+                    {ENQUIRY_TYPES.map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                </FormControl>
+                <ChevronDown
+                  className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-dlm-muted"
+                  aria-hidden="true"
+                />
+              </div>
+              <FormMessage className={errorText} />
+            </FormItem>
+          )}
+        />
+
+        {programme && (
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p className={labelText}>Programme you are asking about</p>
+              <p className="mt-2 text-pretty text-small">{programme}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setProgramme(undefined)}
+              disabled={isSubmitting}
+              aria-label={`Remove ${programme}`}
+              className="-mb-3 min-h-11 shrink-0 text-small text-dlm-bright underline-offset-4 hover:underline"
+            >
+              Remove
+            </button>
+          </div>
+        )}
+
+        <FormField
+          control={form.control}
+          name="message"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className={labelText}>Message</FormLabel>
+              <FormControl>
+                <Textarea
+                  rows={6}
+                  className={cn(control, "h-auto min-h-40 py-3 leading-relaxed")}
+                  {...field}
+                  disabled={isSubmitting}
+                />
+              </FormControl>
+              <FormMessage className={errorText} />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="consent"
+          render={({ field: { value, onChange, ...field } }) => (
+            <FormItem>
+              <div className="flex items-start gap-3">
+                <FormControl>
+                  <Checkbox
+                    {...field}
+                    checked={value}
+                    onCheckedChange={(ticked) => onChange(ticked === true)}
+                    disabled={isSubmitting}
+                    className="relative mt-0.5 h-5 w-5 border-white/40 after:absolute after:-inset-3"
+                  />
+                </FormControl>
+                <div className="text-small">
+                  <FormLabel className="cursor-pointer text-small font-normal text-dlm-body">
+                    dreamlab may use these details to reply to me.
+                  </FormLabel>{" "}
+                  <span className="text-dlm-muted">
+                    Your message reaches our operator and inbox monitor, and local AI may suggest a topic to help us
+                    review it. See the{" "}
+                    <SmartLink to="/privacy" className={inlineLink}>
+                      privacy policy
+                    </SmartLink>
+                    .
+                  </span>
+                </div>
+              </div>
+              <FormMessage className={errorText} />
+            </FormItem>
+          )}
+        />
+
+        {outcome.state === "failed" && <FailedPanel reason={outcome.reason} />}
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <Button type="submit" disabled={isSubmitting} className="shrink-0">
+            {isSubmitting ? "Sending…" : "Send message"}
+          </Button>
+          <p className="max-w-measure text-pretty text-small text-dlm-muted">
+            Encrypted in your browser before it is sent. Our relay stores the encrypted message, and only the
+            recipients' keys can read it.
+          </p>
+        </div>
+        <p role="alert" className={cn(errorText, "empty:hidden")}>
+          {errorCount > 0 &&
+            (errorCount === 1 ? "One field above needs your attention." : `${errorCount} fields above need your attention.`)}
+        </p>
+      </form>
+    </Form>
+  );
+};
+
+const NostrAddress = () => {
   const [copied, setCopied] = useState(false);
-  const mobile = variant === "mobile";
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(ADMIN_NPUB);
@@ -104,424 +417,126 @@ const OtherChannels = ({ variant }: { variant: "mobile" | "desktop" }) => {
       /* clipboard blocked: the npub stays visible to select by hand */
     }
   };
-  return (
-    <section
-      aria-labelledby={`channels-${variant}`}
-      className={mobile ? "px-6 pb-16" : "pb-16"}
-    >
-      <div className={mobile ? "" : "container max-w-2xl"}>
-        <h2
-          id={`channels-${variant}`}
-          className={mobile ? "text-m-h2 text-[#FAFAFA] mb-4" : "text-xl font-semibold mb-4"}
-        >
-          Other ways to reach us
-        </h2>
-        <ul className={mobile ? "space-y-4 text-[15px] text-white/75" : "space-y-4 text-muted-foreground"}>
-          {ADMIN_NPUB && (
-            <li>
-              <span className={mobile ? "block text-[#FAFAFA] font-medium" : "block text-foreground font-medium"}>
-                Message us on Nostr
-              </span>
-              Send an encrypted direct message from any Nostr app (Amethyst, Damus, Primal and others) to:
-              <span className="mt-2 flex flex-wrap items-center gap-2">
-                <code className="break-all rounded bg-white/[0.06] px-2 py-1 text-[13px]">{ADMIN_NPUB}</code>
-                <button
-                  type="button"
-                  onClick={copy}
-                  className={mobile ? "min-h-[40px] px-3 rounded-[10px] border border-dlm-hairline2 text-[14px] text-dlm-bright" : "text-sm text-primary hover:underline"}
-                >
-                  {copied ? "Copied" : "Copy"}
-                </button>
-                <a href={`nostr:${ADMIN_NPUB}`} className={mobile ? "text-[14px] text-dlm-bright underline" : "text-sm text-primary hover:underline"}>
-                  Open in your Nostr app
-                </a>
-              </span>
-            </li>
-          )}
-          <li>
-            <span className={mobile ? "block text-[#FAFAFA] font-medium" : "block text-foreground font-medium"}>
-              Join the community
-            </span>
-            Ask in the open on the <a href="/community/" className={mobile ? "text-dlm-bright underline" : "text-primary hover:underline"}>dreamlab community forum</a>, which also runs on Nostr.
-          </li>
-        </ul>
-      </div>
-    </section>
-  );
-};
-
-const fieldClass =
-  "w-full h-[52px] rounded-[10px] border border-white/[0.14] bg-white/[0.03] px-4 text-[16px] text-[#FAFAFA] placeholder-white/30 focus:border-dlm-bright focus:outline-none transition-colors";
-const labelClass = "block text-[14px] text-white/75 mb-2";
-const errClass = "text-[13px] text-red-400 mt-1.5";
-
-const ContactMobile = ({ form, onSubmit, isSubmitting, selectedTeam }: ContactViewProps) => {
-  const [hasConsent, setHasConsent] = useState(false);
-  const { errors } = form.formState;
-  const projectType = form.watch("projectType");
-
-  // Engagement defaults to a residential programme (§10) unless a link
-  // pre-selected one, without touching the shared form defaults.
-  useEffect(() => {
-    if (!form.getValues("projectType")) form.setValue("projectType", "residential");
-  }, [form]);
+  const action = "inline-flex min-h-11 items-center text-small font-medium text-dlm-bright underline-offset-4 hover:underline";
 
   return (
     <>
-      <section id="main-content" className="pt-11 px-6 pb-6" aria-label="Enquire">
-        <h1 className="text-[28px] font-semibold leading-[1.18] tracking-[-0.02em] text-[#FAFAFA] [text-wrap:pretty]">
-          Tell us what you're working on.
-        </h1>
-        <p className="text-m-body text-white/[0.62] mt-3">
-          We'll come back with dates and a shaped outline. {REPLY_TIME}
-        </p>
-      </section>
-
-      <form onSubmit={form.handleSubmit(onSubmit)} className="px-6 pb-16" aria-label="Enquiry form">
-        <div className="space-y-5">
-          <div>
-            <label htmlFor="m-name" className={labelClass}>Your name</label>
-            <input id="m-name" type="text" autoComplete="name" className={fieldClass}
-              disabled={isSubmitting} {...form.register("name")} />
-            {errors.name && <p className={errClass}>{errors.name.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="m-email" className={labelClass}>Email</label>
-            <input id="m-email" type="email" inputMode="email" autoComplete="email" className={fieldClass}
-              disabled={isSubmitting} {...form.register("email")} />
-            {errors.email && <p className={errClass}>{errors.email.message}</p>}
-          </div>
-
-          {selectedTeam && (
-            <div>
-              <label htmlFor="m-team" className={labelClass}>Selected specialists</label>
-              <input id="m-team" readOnly value={selectedTeam}
-                className={`${fieldClass} text-white/70`} {...form.register("teamMembers")} />
-            </div>
-          )}
-
-          <div>
-            <label htmlFor="m-message" className={labelClass}>What's the challenge?</label>
-            <textarea id="m-message" rows={4}
-              className="w-full rounded-[10px] border border-white/[0.14] bg-white/[0.03] p-[14px] text-[16px] leading-[1.5] text-[#FAFAFA] placeholder-white/30 focus:border-dlm-bright focus:outline-none transition-colors resize-none"
-              placeholder="A sentence or two is plenty."
-              disabled={isSubmitting} {...form.register("message")} />
-            {errors.message && <p className={errClass}>{errors.message.message}</p>}
-          </div>
-
-          {/* Engagement chips — single select */}
-          <div>
-            <span className={labelClass}>Engagement</span>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Engagement type">
-              {ENQUIRY_TYPES.map((e) => {
-                const on = projectType === e.value;
-                return (
-                  <button
-                    key={e.value}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => form.setValue("projectType", e.value, { shouldValidate: true })}
-                    className={`inline-flex items-center min-h-[40px] px-[14px] py-[9px] rounded-full text-[14px] transition-colors ${
-                      on
-                        ? "border border-dlm-bright bg-[rgba(34,211,238,0.12)] text-[#FAFAFA]"
-                        : "border border-dlm-hairline2 text-white/70"
-                    }`}
-                  >
-                    {e.label}
-                  </button>
-                );
-              })}
-            </div>
-            {errors.projectType && <p className={errClass}>{errors.projectType.message}</p>}
-          </div>
-
-          {/* Consent */}
-          <label className="flex items-start gap-3 min-h-[44px]">
-            <input
-              type="checkbox"
-              checked={hasConsent}
-              onChange={(e) => setHasConsent(e.target.checked)}
-              className="w-[22px] h-[22px] mt-0.5 shrink-0 accent-[#06B6D4]"
-            />
-            <span className="text-[14px] leading-[1.5] text-white/65">
-              I'm happy for dreamlab to use these details to reply to my enquiry, including local AI topic tagging to help the team review it. See our{" "}
-              <Link to="/privacy" className="text-dlm-bright underline">privacy policy</Link>.
-            </span>
-          </label>
-
-          <button
-            type="submit"
-            disabled={isSubmitting || !hasConsent}
-            className="flex items-center justify-center w-full h-[52px] rounded-[10px] bg-dlm-action text-dlm-ink text-[16px] font-semibold transition-colors active:bg-[#0891B2] disabled:opacity-40 disabled:pointer-events-none"
-          >
-            {isSubmitting ? "Sending…" : "Send enquiry"}
-          </button>
-
-          <p className="text-[13px] leading-[1.5] text-white/55">
-            Sent end-to-end encrypted. Only we can read it, and we don't store it anywhere else.
-          </p>
-        </div>
-      </form>
-      <OtherChannels variant="mobile" />
+      <code className="mt-4 block break-all font-mono text-[0.8125rem] leading-6 text-dlm-fg">{ADMIN_NPUB}</code>
+      <div className="mt-1 flex flex-wrap gap-x-6">
+        <button type="button" onClick={copy} className={action}>
+          <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
+        </button>
+        <a href={`nostr:${ADMIN_NPUB}`} className={action} style={{ display: "inline-flex" }}>
+          Open in your Nostr app
+        </a>
+      </div>
     </>
   );
 };
 
-/* ============================================================
-   DESKTOP CONTACT (md and up) — unchanged from the shipped site
-   ============================================================ */
-
-const ContactDesktop = ({ form, onSubmit, isSubmitting, selectedTeam }: ContactViewProps) => (
-  <>
-    {/* Contact header */}
-    <section id="main-content" className="pt-24 pb-8 bg-secondary/20">
-      <div className="container">
-        <h1 className="text-3xl md:text-4xl font-bold mb-4">Contact Us</h1>
-        <p className="text-lg text-muted-foreground max-w-3xl">
-          Tell us what you're working on and we'll come back with dates and a shaped outline. {REPLY_TIME}
-        </p>
-      </div>
-    </section>
-
-    {/* Contact form */}
-    <section className="py-12" aria-label="Contact form">
-      <div className="container max-w-2xl">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" aria-label="Contact us form">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Your name" {...field} disabled={isSubmitting} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl>
-                    <Input placeholder="your.email@example.com" {...field} disabled={isSubmitting} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="projectType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>What is this about?</FormLabel>
-                  <FormControl>
-                    <select
-                      className="w-full h-10 px-3 py-2 rounded-md border border-input bg-background text-sm"
-                      {...field}
-                      disabled={isSubmitting}
-                    >
-                      <option value="" disabled>Select what this is about</option>
-                      {ENQUIRY_TYPES.map((t) => (
-                        <option key={t.value} value={t.value}>{t.label}</option>
-                      ))}
-                    </select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {selectedTeam && (
-              <FormField
-                control={form.control}
-                name="teamMembers"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Selected Team Members</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        value={selectedTeam}
-                        readOnly
-                        className="bg-muted cursor-not-allowed"
-                        disabled={isSubmitting}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Message</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Tell us about your project or inquiry..."
-                      className="min-h-32"
-                      {...field}
-                      disabled={isSubmitting}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <Button type="submit" className="w-full md:w-auto" disabled={isSubmitting}>
-              {isSubmitting ? "Sending..." : "Send Message"}
-            </Button>
-            <p className="text-sm text-muted-foreground">
-              By sending, you agree that dreamlab may use your details to reply. Your encrypted message reaches our operator and inbox monitor; local AI may suggest a topic to help the team review it.
-            </p>
-          </form>
-        </Form>
-      </div>
-    </section>
-
-    <OtherChannels variant="desktop" />
-
-    {/* Footer */}
-    <footer className="py-8 bg-background" role="contentinfo">
-      <div className="container">
-        <div className="flex flex-col md:flex-row justify-between items-center border-t border-muted pt-8">
-          <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} dreamlab AI Consulting Ltd. All rights reserved.
-          </p>
-          <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
-            <nav aria-label="Social media links">
-              <ul className="flex space-x-6">
-                <li>
-                  <a href="https://bsky.app/profile/thedreamlab.bsky.social" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
-                    Bluesky<span className="sr-only"> (opens in new window)</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.linkedin.com/company/dreamlab-ai-consulting/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors">
-                    LinkedIn<span className="sr-only"> (opens in new window)</span>
-                  </a>
-                </li>
-              </ul>
-            </nav>
-            <a href="/privacy/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Privacy Policy
-            </a>
-          </div>
-        </div>
-      </div>
-    </footer>
-  </>
-);
-
 const Contact = () => {
-  // Set OG meta tags for contact page
   useOGMeta(PAGE_OG_CONFIGS.contact);
 
-  const location = useLocation();
-  const [selectedTeam, setSelectedTeam] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const isMobile = useIsMobileSync();
-
-  // Parse query params to get selected team members
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const team = params.get("team");
-    if (team) {
-      setSelectedTeam(team);
-    }
-  }, [location]);
-
-  // Set up form
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      projectType: "",
-      teamMembers: selectedTeam,
-      message: ""
-    }
-  });
-
-  // Pre-select the enquiry type a link asked for (e.g. "Schedule a lab visit").
-  useEffect(() => {
-    const type = new URLSearchParams(location.search).get("type");
-    if (type && ENQUIRY_TYPES.some((t) => t.value === type)) {
-      form.setValue("projectType", type, { shouldValidate: false });
-    }
-  }, [location, form]);
-
-  // Update team members field when selectedTeam changes
-  useEffect(() => {
-    form.setValue("teamMembers", selectedTeam);
-  }, [selectedTeam, form]);
-
-  const onSubmit = async (data: FormValues) => {
-    // Degrade gracefully if the ingress isn't configured for this build.
-    if (!RELAY_URL || !ADMIN_PUBKEY) {
-      toast.error(ERROR_MESSAGE_UNAVAILABLE, { duration: 5000 });
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    // Do NOT log submitted form data (PII) or the raw relay message (an OK-false
-    // reason can leak internal relay/whitelist detail). Success is gated strictly
-    // on the relay OK-true, mirroring EmailSignupForm (ADR-041 D4).
-    try {
-      // One-shot ephemeral sender key: minted, used once, then discarded — the
-      // sender is anonymous and unlinkable across submissions.
-      const identity = generateEphemeralIdentity();
-      const rumor = buildEnquiryRumor({
-        name: data.name,
-        email: data.email,
-        engagementType: data.projectType,
-        teamMembers: data.teamMembers,
-        // Submitting the form is the consent action (mobile gates on an explicit
-        // checkbox; the desktop form's submit is the implicit agreement).
-        hasConsent: true,
-        message: data.message,
-        source: "website_contact_form",
-        pageUrl: window.location.href,
-      });
-      const wrap = wrapDm(rumor.content, identity.sk, ADMIN_PUBKEY, ENQUIRY_SUBJECT);
-      const result = await publishGiftWrap(RELAY_URL, wrap, { authSk: identity.sk });
-
-      if (!result.ok) {
-        toast.error(ERROR_MESSAGE_SUBMISSION, { duration: 5000 });
-        return;
-      }
-
-      void publishMonitorCopy(RELAY_URL, rumor.content, identity.sk, MONITOR_PUBKEY, ADMIN_PUBKEY, ENQUIRY_SUBJECT);
-      toast.success(SUCCESS_MESSAGE, { duration: 5000 });
-      form.reset();
-    } catch {
-      toast.error(ERROR_MESSAGE_SUBMISSION, { duration: 5000 });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const viewProps: ContactViewProps = { form, onSubmit, isSubmitting, selectedTeam };
-
   return (
-    <div className="min-h-screen bg-background text-foreground pt-14 md:pt-0">
-      <Header />
-      {isMobile ? <ContactMobile {...viewProps} /> : <ContactDesktop {...viewProps} />}
-    </div>
+    <SiteLayout>
+      {/* Two columns from 1024px; on small screens the form comes before the details. */}
+      <Container className="grid gap-y-stack pb-section pt-[clamp(2.5rem,1.5rem+3vw,4rem)] lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12">
+        <div className="lg:col-span-5">
+          <Eyebrow className="mb-5">Contact</Eyebrow>
+          <Heading level={1}>Tell us what you're working on</Heading>
+          <Lede className="mt-6">
+            A few lines are enough. Use the form, or email <EmailLink />.
+          </Lede>
+        </div>
+
+        <section aria-labelledby="form-heading" className="min-w-0 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:pt-10">
+          <EnquiryForm />
+        </section>
+
+        <div className="space-y-stack lg:col-span-5">
+          <section aria-labelledby="who">
+            <Heading id="who" size={3}>
+              Who you are writing to
+            </Heading>
+            <div className="mt-5 flex items-start gap-5">
+              <img
+                src={FOUNDER.portrait.src}
+                alt={FOUNDER.portrait.alt}
+                width={96}
+                height={96}
+                className="h-24 w-24 shrink-0 rounded-frame object-cover"
+              />
+              <div>
+                <p className="font-medium text-dlm-fg">{FOUNDER.name}</p>
+                <p className="text-small">{FOUNDER.role}</p>
+                <address className="mt-2 text-small not-italic text-dlm-muted">
+                  {SITE_FACTS.house}
+                  <br />
+                  {SITE_FACTS.locality}
+                </address>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="next">
+            <Heading id="next" size={3}>
+              What happens next
+            </Heading>
+            <ol className="mt-5 border-b border-dlm-hairline">
+              {NEXT_STEPS.map((step, i) => (
+                <li key={step.title} className="grid grid-cols-[2rem_minmax(0,1fr)] border-t border-dlm-hairline py-4">
+                  <span className="font-mono text-[0.8125rem] leading-7 text-dlm-muted" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="font-medium text-dlm-fg">{step.title}</p>
+                    <p className="text-pretty text-small">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      </Container>
+
+      <Section aria-labelledby="channels" side={<Heading id="channels">Other ways to reach us</Heading>}>
+        <RuledList>
+          {ADMIN_NPUB && (
+            <li className="border-t border-dlm-hairline py-6">
+              <h3 className="text-heading text-dlm-fg">Message us on Nostr</h3>
+              <p className="mt-2 max-w-measure text-pretty">
+                Send an encrypted direct message from any Nostr app, such as Amethyst, Damus or Primal, to this address.
+              </p>
+              <NostrAddress />
+            </li>
+          )}
+          <li className="border-t border-dlm-hairline py-6">
+            <h3 className="text-heading text-dlm-fg">Ask in the community</h3>
+            <p className="mt-2 max-w-measure text-pretty">
+              Ask in the open on the{" "}
+              <SmartLink to="/community/" className={inlineLink}>
+                dreamlab community forum
+              </SmartLink>
+              , which also runs on Nostr.
+            </p>
+          </li>
+        </RuledList>
+      </Section>
+
+      <Section
+        aria-labelledby="updates"
+        side={
+          <>
+            <Heading id="updates">Occasional updates</Heading>
+            <p className="mt-4 max-w-measure text-pretty">
+              News by email about our projects and opportunities. This is separate from the message form.
+            </p>
+          </>
+        }
+      >
+        <EmailSignupForm />
+      </Section>
+    </SiteLayout>
   );
 };
 

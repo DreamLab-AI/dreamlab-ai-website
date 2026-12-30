@@ -14,7 +14,7 @@ function messages(schema: typeof contactFormSchema | typeof clickThroughFormSche
 }
 
 describe("contactFormSchema messages", () => {
-  it("accepts a valid payload (teamMembers optional)", () => {
+  it("accepts a valid payload", () => {
     expect(contactFormSchema.safeParse({ name: "Ab", email: "a@b.co", projectType: "x", message: "0123456789" }).success).toBe(true);
   });
   it("reports pinned messages for invalid values", () => {

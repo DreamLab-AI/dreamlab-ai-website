@@ -22,11 +22,42 @@ export interface RuledRowProps {
   as?: "h3" | "h4" | "p";
 }
 
-/** One row: title and description on the left, mono meta on the right. */
+/** The arrow of a linked row, kept on the same line as the last word. */
+const LinkedTitle = ({ title }: { title: ReactNode }) => {
+  const arrow = (
+    <ArrowRight
+      className="ml-2 inline h-4 w-4 align-baseline text-dlm-bright transition-transform group-hover:translate-x-1"
+      aria-hidden="true"
+    />
+  );
+  if (typeof title !== "string") {
+    return (
+      <>
+        {title}
+        {arrow}
+      </>
+    );
+  }
+  const lastWord = title.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {title.slice(0, lastWord)}
+      <span className="whitespace-nowrap">
+        {title.slice(lastWord)}
+        {arrow}
+      </span>
+    </>
+  );
+};
+
+/** One row: title and description on the left, mono meta (if any) on the right. */
 export const RuledRow = ({ title, meta, children, to, id, as: Title = "h3" }: RuledRowProps) => (
   <li
     id={id}
-    className="group relative grid gap-y-3 border-t border-dlm-hairline py-6 md:grid-cols-[minmax(0,1fr)_13.5rem] md:gap-x-10 md:py-7"
+    className={cn(
+      "group relative grid gap-y-3 border-t border-dlm-hairline py-6 md:py-7",
+      meta && "md:grid-cols-[minmax(0,1fr)_13.5rem] md:gap-x-10",
+    )}
   >
     <div>
       <Title className="text-heading text-dlm-fg">
@@ -35,11 +66,7 @@ export const RuledRow = ({ title, meta, children, to, id, as: Title = "h3" }: Ru
             to={to}
             className="transition-colors after:absolute after:inset-0 group-hover:text-dlm-bright"
           >
-            {title}
-            <ArrowRight
-              className="ml-2 inline h-4 w-4 align-baseline text-dlm-bright transition-transform group-hover:translate-x-1"
-              aria-hidden="true"
-            />
+            <LinkedTitle title={title} />
           </SmartLink>
         ) : (
           title

@@ -10,7 +10,6 @@ const twMerge = extendTailwindMerge({
         {
           text: [
             "display", "title", "heading", "lede", "read", "small", "meta", "figure",
-            "m-h1", "m-h1s", "m-h2", "m-quote", "m-title", "m-read", "m-body", "m-sub", "m-meta",
           ],
         },
       ],

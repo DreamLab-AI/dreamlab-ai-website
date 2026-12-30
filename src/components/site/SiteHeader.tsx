@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Menu, X } from "lucide-react";
 import { useLocation } from "react-router";
+import { openChat } from "@/lib/open-chat";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "./Button";
 import { COMMUNITY, PRIMARY_NAV, REQUEST_A_CALL, SECONDARY_NAV, type NavItem } from "./nav";
@@ -28,6 +29,7 @@ const SmallScreenMenu = () => {
   const [open, setOpen] = useState(false);
   const current = useCurrent();
   const close = () => setOpen(false);
+  const chatNext = useRef(false);
   const row = (item: NavItem, large: boolean) => (
     <li key={item.to} className="border-t border-dlm-hairline">
       <SmartLink
@@ -51,6 +53,14 @@ const SmallScreenMenu = () => {
       <Dialog.Portal>
         <Dialog.Content
           aria-describedby={undefined}
+          // Opened once the menu has gone, so its focus trap cannot take the
+          // focus back from the chat.
+          onCloseAutoFocus={(event) => {
+            if (!chatNext.current) return;
+            chatNext.current = false;
+            event.preventDefault();
+            openChat();
+          }}
           className="dl-site fixed inset-0 z-[60] overflow-y-auto bg-dlm-base focus:outline-none lg:hidden"
         >
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
@@ -67,6 +77,18 @@ const SmallScreenMenu = () => {
             </ButtonLink>
             <ul className="border-b border-dlm-hairline sm:grid sm:grid-cols-2 sm:gap-x-8">
               {[...SECONDARY_NAV, COMMUNITY, { label: "Privacy", to: "/privacy" }].map((item) => row(item, false))}
+              <li className="border-t border-dlm-hairline">
+                <button
+                  type="button"
+                  onClick={() => {
+                    chatNext.current = true;
+                    close();
+                  }}
+                  className="flex min-h-12 w-full items-center text-left text-read text-dlm-fg"
+                >
+                  Talk to AI
+                </button>
+              </li>
             </ul>
           </nav>
         </Dialog.Content>

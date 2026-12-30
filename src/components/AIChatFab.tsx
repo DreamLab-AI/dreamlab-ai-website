@@ -3,6 +3,7 @@ import { MessageSquare, X, Send, Loader2, ChevronUp } from "lucide-react";
 import type { ReplyChannelStatus } from "@/lib/nostr";
 import { DmSession, generateEphemeralIdentity } from "@/lib/nostr";
 import { TurnRegistry, encodeQuestion, parseReplyEnvelope } from "@/lib/chat-turns";
+import { OPEN_CHAT_EVENT } from "@/lib/open-chat";
 import { MAX_MESSAGE_LEN } from "@/lib/utils";
 
 interface ChatMessage {
@@ -149,6 +150,13 @@ export const AIChatFab = () => {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
+
+  // The small-screen menu has its own "Talk to AI" entry.
+  useEffect(() => {
+    const open = () => setIsOpen(true);
+    window.addEventListener(OPEN_CHAT_EVENT, open);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, open);
+  }, []);
 
   // Close tier menu on outside click
   useEffect(() => {
@@ -486,7 +494,7 @@ export const AIChatFab = () => {
       {/* Chat Panel */}
       {isOpen && (
         <div
-          className="fixed bottom-[calc(var(--dlm-chat-offset)+4rem+env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] bg-background/95 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-500/20 flex flex-col overflow-hidden animate-scale-in"
+          className="dl-chat-panel fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] bg-background/95 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-500/20 flex flex-col overflow-hidden animate-scale-in"
           role="dialog"
           aria-label="AI Chat"
         >
@@ -673,9 +681,9 @@ export const AIChatFab = () => {
       {/* FAB */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        // --dlm-chat-offset (design-tokens.css) lifts it above MobileActionBar
-        // on the pages that mount one.
-        className="fixed bottom-[calc(var(--dlm-chat-offset)+env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-dlm-hairline2 bg-dlm-raised text-dlm-bright transition-colors hover:border-dlm-bright"
+        // Floats on wide screens; below 1024px design-tokens.css puts it in
+        // the page flow, after the footer, with its label showing.
+        className="dl-chat-button fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-dlm-hairline2 bg-dlm-raised text-dlm-bright transition-colors hover:border-dlm-bright"
         aria-label={isOpen ? "Close AI chat" : "Talk to AI"}
       >
         {isOpen ? (
@@ -683,6 +691,7 @@ export const AIChatFab = () => {
         ) : (
           <MessageSquare className="w-5 h-5" />
         )}
+        <span className="dl-chat-label sr-only">{isOpen ? "Close AI chat" : "Talk to AI"}</span>
       </button>
     </>
   );

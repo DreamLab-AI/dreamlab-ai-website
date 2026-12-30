@@ -39,7 +39,7 @@ copy `docs/adr/TEMPLATE.md`, update the governing doc in the same change, and ru
 | Routing | React Router DOM 6.26 (lazy-loaded routes) |
 | State/Data | TanStack React Query 5 |
 | Forms | React Hook Form 7 + Zod 3 |
-| Hero scenes | Canvas-based Voronoi/golden-ratio rendering (no Three.js) |
+| 3D house tour | Three.js, loaded on demand (`src/components/site/house-model/`) |
 | Form ingress | NIP-17 gift-wrapped Nostr DMs (client-side E2E, no database) |
 | Sanitization | DOMPurify + react-markdown/remark-gfm |
 | Forum | Upstream nostr-rust-forum kit (Leptos 0.7 CSR, WASM) + `forum-config/` overlay |
@@ -79,11 +79,19 @@ src/
   main.tsx             # Vite entry point
   pages/               # Route pages (lazy-loaded) + __tests__/
   components/          # React components (shadcn/ui primitives in ui/)
-  hooks/               # use-mobile, use-toast, useOGMeta
+    site/              #   the shared shell and primitives every page uses:
+                       #   SiteLayout (header, main, footer), PageIntro, Section,
+                       #   RuledList, CtaBand... import from "@/components/site"
+    site/house-model/  #   interactive 3D tour of the house; three is imported
+                       #   only when a visitor starts it
+  hooks/               # useOGMeta, useWorkshopProgress
   lib/                 # nostr (NIP-17 ingress), chat-turns, utils, og-meta,
-                       # image-utils, markdown + __tests__/
+                       # markdown + __tests__/
   data/                # site-facts.ts (every figure the site states),
-                       # skills.json + GENERATED: workshop-list.json,
+                       # programmes.ts (the catalogue), founder.ts (confirmed
+                       # credentials), venue.ts (photographs the site may use,
+                       # equipment), testimonials.ts (attribution, and who also
+                       # works with dreamlab), skills.json + GENERATED: workshop-list.json,
                        # testimonials.json (do not hand-edit generated files)
   styles/              # design-tokens.css
   test/                # vitest setup
@@ -145,6 +153,7 @@ All routes are lazy-loaded via `React.lazy()` in `src/App.tsx`:
 |-------|-----------|
 | `/` | Index |
 | `/programmes` | Programmes |
+| `/agent-security` | AgentSecurity |
 | `/co-create` | CoCreate |
 | `/research` | Research |
 | `/ecosystem` | Ecosystem |
@@ -191,9 +200,10 @@ Keep `public/sitemap.xml` in sync with this table when routes change.
 - **Content:** team bios and workshops are markdown under `public/data/`,
   fetched at runtime; testimonials come from `content/site-content.yaml` via
   the pre-build script
-- **OG/social meta:** `src/lib/og-meta.ts` — image URLs must point at files
+- **OG/social meta:** `src/lib/og-meta.ts` holds every page's title, description
+  and card — image URLs must point at files
   that actually exist under `public/` (there is no OG-image generation pipeline)
-- **Code splitting:** Vite manual chunks (vendor, ui) + route-level lazy loading
+- **Code splitting:** Vite manual chunks (vendor, nostr, ui) + route-level lazy loading
 - **Dev-server hardening:** `vite.config.ts` middleware validates
   `/data/team` requests against path traversal
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/site";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -20,11 +20,13 @@ const ERROR_MESSAGE_CONSENT = "Please accept our privacy policy to sign up";
 const ERROR_MESSAGE_SUBMISSION = "Failed to sign up. Please try again later.";
 const ERROR_MESSAGE_UNAVAILABLE = "Service temporarily unavailable. Please try again later.";
 const SUBMITTING_TEXT = "Submitting...";
-const SUBMIT_TEXT = "Sign Up";
+const SUBMIT_TEXT = "Sign up";
+
+const FIELD = "h-12 rounded-control border-white/40 bg-dlm-field px-4 text-base text-dlm-fg md:text-base";
 
 // Signup submissions are delivered to the site operator as an anonymous,
-// end-to-end-encrypted NIP-17 gift-wrapped DM (ADR-041). Nothing is written
-// to a database. Relay + admin recipient are read from the build env, mirroring the
+// end-to-end-encrypted NIP-17 gift-wrapped DM (ADR-041). The relay stores
+// only the encrypted event. Relay + admin recipient are read from the build env, mirroring the
 // old module-level env pattern; if either is unset the form degrades gracefully.
 const RELAY_URL = import.meta.env.VITE_RELAY_URL || "";
 const ADMIN_PUBKEY = import.meta.env.VITE_ADMIN_PUBKEY || "";
@@ -32,7 +34,7 @@ const MONITOR_PUBKEY = import.meta.env.VITE_MONITOR_PUBKEY || "";
 const SIGNUP_SUBJECT = "dreamlab website signup";
 
 /**
- * Renders an enhanced email signup form with name field and consent checkbox.
+ * The email updates form, with an optional name field and consent checkbox.
  * On submit it wraps the details as a client-side, end-to-end-encrypted DM to
  * the site operator and publishes it to the Nostr relay (ADR-041). Success is
  * reported only when the relay confirms the event with OK-true; an OK-false
@@ -104,70 +106,71 @@ export const EmailSignupForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4">
-      <div className="space-y-3">
-        <div className="animate-slide-in-left" style={{ animationDelay: '0.1s' }}>
-          <Label htmlFor="name-signup" className="text-sm mb-1 block text-muted-foreground/90">
+    <form onSubmit={handleSubmit} aria-label="Email updates" className="w-full max-w-xl space-y-6">
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="name-signup" className="text-small font-medium text-dlm-fg">
             Name (optional)
           </Label>
           <Input
             id="name-signup"
             type="text"
-            placeholder="Your name"
+            autoComplete="name"
             value={name}
             maxLength={MAX_NAME_LEN}
             onChange={(e) => setName(e.target.value)}
-            className="rounded-lg bg-background/60 backdrop-blur-sm border-purple-500/30 placeholder:text-muted-foreground/50 focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 transition-all duration-300"
+            className={FIELD}
             disabled={isSubmitting}
           />
         </div>
 
-        <div className="animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
-          <Label htmlFor="email-signup" className="text-sm mb-1 block text-muted-foreground/90">
-            Email Address
+        <div className="space-y-2">
+          <Label htmlFor="email-signup" className="text-small font-medium text-dlm-fg">
+            Email address
           </Label>
           <Input
             id="email-signup"
             type="email"
-            placeholder="Your email address"
+            autoComplete="email"
             value={email}
             maxLength={MAX_EMAIL_LEN}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg bg-background/60 backdrop-blur-sm border-purple-500/30 placeholder:text-muted-foreground/50 focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 transition-all duration-300"
+            className={FIELD}
             required
             disabled={isSubmitting}
           />
         </div>
+      </div>
 
-        <div className="flex items-start gap-2 mt-2 animate-scale-in" style={{ animationDelay: '0.3s' }}>
-          <Checkbox
-            id="consent"
-            checked={hasConsent}
-            onCheckedChange={(checked) => setHasConsent(checked === true)}
-            disabled={isSubmitting}
-            className="mt-1 border-purple-500/50 data-[state=checked]:bg-purple-600 data-[state=checked]:border-purple-600"
-          />
-          <Label
-            htmlFor="consent"
-            className="text-xs text-muted-foreground/80 leading-tight cursor-pointer hover:text-muted-foreground transition-colors"
-          >
-            I agree to receive emails from dreamlab about projects, opportunities, and news. You can unsubscribe at any time. See our <a href="/privacy/" className="underline hover:text-purple-400 transition-colors">Privacy Policy</a> for more information.
-          </Label>
+      <div className="flex items-start gap-3">
+        <Checkbox
+          id="consent"
+          checked={hasConsent}
+          onCheckedChange={(checked) => setHasConsent(checked === true)}
+          disabled={isSubmitting}
+          className="relative mt-0.5 h-5 w-5 border-white/40 after:absolute after:-inset-3"
+        />
+        <div className="text-small">
+          <Label htmlFor="consent" className="cursor-pointer text-small font-normal text-dlm-body">
+            I agree to receive emails from dreamlab about projects, opportunities, and news. You can unsubscribe at
+            any time.
+          </Label>{" "}
+          <span className="text-dlm-muted">
+            See the{" "}
+            <a
+              href="/privacy/"
+              className="text-dlm-fg underline decoration-dlm-hairline2 underline-offset-4 hover:decoration-dlm-bright"
+            >
+              privacy policy
+            </a>
+            .
+          </span>
         </div>
       </div>
 
-      <Button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-purple-600 hover:to-pink-600 text-white font-medium rounded-lg transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/50 hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-none animate-scale-in"
-        style={{ animationDelay: '0.4s' }}
-      >
+      <Button type="submit" variant="secondary" disabled={isSubmitting}>
         {isSubmitting ? SUBMITTING_TEXT : SUBMIT_TEXT}
       </Button>
-
-      <p className="text-xs text-muted-foreground text-center">
-        Stay updated on our projects & opportunities
-      </p>
     </form>
   );
 };

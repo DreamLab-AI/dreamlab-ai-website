@@ -20,6 +20,14 @@
     <priority>0.95</priority>
   </url>
 
+  <!-- Agent security -->
+  <url>
+    <loc>https://dreamlab-ai.com/agent-security</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.95</priority>
+  </url>
+
   <!-- Co-creation engagements -->
   <url>
     <loc>https://dreamlab-ai.com/co-create</loc>

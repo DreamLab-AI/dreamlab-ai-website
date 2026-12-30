@@ -8,8 +8,8 @@ import { useScrollOnNavigate } from "./useScrollOnNavigate";
  *
  * - The skip link lives in index.html so it works before the app has loaded;
  *   it targets the main region rendered here.
- * - The chat button is mounted once in App.tsx. A page that still needs
- *   MobileActionBar renders it among its children; the chat button moves up.
+ * - The chat button is mounted once in App.tsx. Below 1024px it follows the
+ *   footer instead of floating (src/styles/design-tokens.css).
  * - The header is sticky and takes its own space: do not pad for it.
  * - `dl-site` switches on the token palette and in-text link rules in
  *   src/styles/design-tokens.css.

@@ -75,10 +75,11 @@ const MAX_MESSAGE_CHARS = 1500;
 /** Mirrors ENQUIRY_TYPES in src/pages/Contact.tsx (a test keeps them in step). */
 export const ENQUIRY_TOPICS = Object.freeze({
   residential: "A residential training programme: staying on site for an intensive programme.",
+  "agent-security": "AI agent security: threat modelling, permissions and approval, or testing of AI agents.",
   "sme-sprint": "An SME sprint: a short, focused engagement for a small or medium business.",
   ktp: "A Knowledge Transfer Partnership (KTP) with a university or research body.",
   "lab-visit": "A visit to the lab, or a request to schedule one.",
-  "venture-lab": "The Venture Lab: building or backing a new venture.",
+  "venture-lab": "Ventures: building a new company or product with dreamlab.",
   privacy: "A privacy or personal-data request (access, correction, deletion).",
   other: "None of the other topics, or the message is too unclear to place.",
 });

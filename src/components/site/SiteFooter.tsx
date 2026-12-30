@@ -24,7 +24,7 @@ const LinkColumn = ({ title, items }: { title: string; items: readonly NavItem[]
 /** The one footer: where we are, how to write to us, and a link to every page. */
 export const SiteFooter = () => (
   <footer className="border-t border-dlm-hairline bg-dlm-sunken">
-    <Container className="pb-24 pt-14 lg:pb-14 lg:pt-20">
+    <Container className="pb-14 pt-14 lg:pt-20">
       <div className="grid gap-y-12 lg:grid-cols-12 lg:gap-x-12">
         <div className="lg:col-span-5">
           <p className="text-heading text-dlm-fg">dreamlab AI</p>

@@ -10,15 +10,11 @@ const {
   buildEnquiryRumorMock,
   wrapDmMock,
   publishGiftWrapMock,
-  toastSuccessMock,
-  toastErrorMock,
 } = vi.hoisted(() => ({
   generateEphemeralIdentityMock: vi.fn(),
   buildEnquiryRumorMock: vi.fn(),
   wrapDmMock: vi.fn(),
   publishGiftWrapMock: vi.fn(),
-  toastSuccessMock: vi.fn(),
-  toastErrorMock: vi.fn(),
 }));
 
 vi.mock("@/lib/nostr", () => ({
@@ -41,18 +37,14 @@ vi.mock("@/lib/og-meta", () => ({
   updateOGMetaTags: () => undefined,
 }));
 
-// Toast: Contact uses sonner's `toast`. Capture success/error invocations.
-vi.mock("sonner", () => ({
-  toast: {
-    success: toastSuccessMock,
-    error: toastErrorMock,
-  },
-}));
-
-// Header pulls in lots of route plumbing; replace with a stub.
-vi.mock("@/components/Header", () => ({
-  Header: () => null,
-}));
+// Radix Checkbox reads element size via ResizeObserver, which jsdom lacks.
+class ResizeObserverStub {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+globalThis.ResizeObserver =
+  globalThis.ResizeObserver ?? (ResizeObserverStub as unknown as typeof ResizeObserver);
 
 const RELAY = "wss://relay.test.solitary-paper-764d.workers.dev";
 const ADMIN = "6407eed80e2a8646e41a5ddba0ae6619425fc54af40e2b30482b9623c682425a";
@@ -93,6 +85,7 @@ const fillValidForm = (screen: Screen, fireEvent: FireEvent) => {
   fireEvent.change(screen.getByLabelText(/^message$/i), {
     target: { value: "We would like to enquire about a residential AI agent training cohort." },
   });
+  fireEvent.click(screen.getByRole("checkbox", { name: /use these details to reply/i }));
 };
 
 describe("Contact page", () => {
@@ -119,6 +112,9 @@ describe("Contact page", () => {
     expect(await screen.findByText(/please enter a valid email address/i)).toBeInTheDocument();
     expect(await screen.findByText(/please choose what this is about/i)).toBeInTheDocument();
     expect(await screen.findByText(/message must be at least 10 characters/i)).toBeInTheDocument();
+    expect(await screen.findByText(/please tick the box/i)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/5 fields above need your attention/i);
+    expect(screen.getByLabelText(/^name$/i)).toHaveAttribute("aria-invalid", "true");
 
     expect(publishGiftWrapMock).not.toHaveBeenCalled();
   });
@@ -189,9 +185,16 @@ describe("Contact page", () => {
     expect(publishGiftWrapMock).toHaveBeenCalledWith(RELAY, WRAP, {
       authSk: new Uint8Array([1, 2, 3]),
     });
-    // Success is reported only on the relay OK-true.
-    await waitFor(() => expect(toastSuccessMock).toHaveBeenCalled());
-    expect(toastErrorMock).not.toHaveBeenCalled();
+    // A lasting confirmation takes focus and shows what was sent.
+    const panel = await screen.findByRole("group", { name: /your message has been sent/i });
+    expect(panel).toHaveFocus();
+    expect(screen.getByText("alice@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Residential programme")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /send message/i })).not.toBeInTheDocument();
+
+    // The visitor can start again from an empty form.
+    fireEvent.click(screen.getByRole("button", { name: /send another message/i }));
+    expect(screen.getByLabelText(/^name$/i)).toHaveValue("");
   });
 
   it("reports a failure (no false success) when the relay rejects the wrap", async () => {
@@ -201,8 +204,16 @@ describe("Contact page", () => {
     fillValidForm(screen, fireEvent);
     fireEvent.click(screen.getByRole("button", { name: /send message/i }));
 
-    await waitFor(() => expect(toastErrorMock).toHaveBeenCalled());
-    expect(toastSuccessMock).not.toHaveBeenCalled();
+    const alert = await screen.findByText(/your message was not sent/i);
+    expect(alert.closest('[role="alert"]')?.querySelector("a")).toHaveAttribute("href", "mailto:info@dreamlab-ai.com");
+    expect(alert.closest('[role="alert"]')).toHaveFocus();
+    expect(screen.queryByText(/your message has been sent/i)).not.toBeInTheDocument();
+    // What they wrote is kept, and trying again works.
+    expect(screen.getByLabelText(/^name$/i)).toHaveValue("Alice Tester");
+    publishGiftWrapMock.mockResolvedValue({ ok: true, message: "accepted" });
+    await waitFor(() => expect(screen.getByRole("button", { name: /send message/i })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
+    expect(await screen.findByText(/your message has been sent/i)).toBeInTheDocument();
   });
 
   it("disables the submit button while the publish is in flight", async () => {
@@ -222,12 +233,66 @@ describe("Contact page", () => {
     });
 
     resolvePublish({ ok: true, message: "accepted" });
-    await waitFor(() => expect(toastSuccessMock).toHaveBeenCalled());
+    expect(await screen.findByText(/your message has been sent/i)).toBeInTheDocument();
+  });
+
+  it("shows a lasting error with the email address when the form is not configured", async () => {
+    const { screen, fireEvent } = await mountContact({ relay: "" });
+    fillValidForm(screen, fireEvent);
+    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
+    expect(await screen.findByText(/the form is not available/i)).toBeInTheDocument();
+    expect(publishGiftWrapMock).not.toHaveBeenCalled();
+  });
+
+  it("shows the programme a link names and sends it with the message", async () => {
+    window.history.pushState({}, "", "/contact?type=agent-security&programme=securing-ai-agents");
+    const { screen, fireEvent, waitFor } = await mountContact();
+    expect((screen.getByLabelText(/what is this about/i) as HTMLSelectElement).value).toBe("agent-security");
+    expect(screen.getByText("Securing AI Agents")).toBeInTheDocument();
+    fillValidForm(screen, fireEvent);
+    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
+    await waitFor(() =>
+      expect(buildEnquiryRumorMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringMatching(/^Programme: Securing AI Agents\n\nWe would like/),
+          hasConsent: true,
+        }),
+      ),
+    );
+    // The confirmation names it too.
+    await screen.findByText(/your message has been sent/i);
+    expect(screen.getByText("Securing AI Agents")).toBeInTheDocument();
+    window.history.pushState({}, "", "/contact");
+  });
+
+  it("lets the visitor drop the programme, and ignores one it does not know", async () => {
+    window.history.pushState({}, "", "/contact?programme=securing-ai-agents");
+    const { screen, fireEvent, waitFor } = await mountContact();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Securing AI Agents" }));
+    expect(screen.queryByText("Securing AI Agents")).not.toBeInTheDocument();
+    fillValidForm(screen, fireEvent);
+    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
+    await waitFor(() =>
+      expect(buildEnquiryRumorMock).toHaveBeenCalledWith(
+        expect.objectContaining({ message: expect.stringMatching(/^We would like/) }),
+      ),
+    );
+    activeCleanup?.();
+    window.history.pushState({}, "", "/contact?programme=bogus");
+    const again = await mountContact();
+    expect(again.screen.queryByText(/programme you are asking about/i)).not.toBeInTheDocument();
+    window.history.pushState({}, "", "/contact");
+  });
+
+  it("carries the email updates form", async () => {
+    const { screen } = await mountContact();
+    expect(screen.getByRole("heading", { name: /occasional updates/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /sign up/i })).toBeInTheDocument();
   });
 
   it("renders the contact form with all required fields visible", async () => {
     const { screen } = await mountContact();
-    expect(screen.getByRole("heading", { name: /contact us/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /tell us what you're working on/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/^name$/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^email$/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/what is this about/i)).toBeInTheDocument();

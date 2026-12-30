@@ -29,13 +29,23 @@ const redirectStub = target => {
 // <lastmod> comes from the last commit touching a page's own source. A shallow
 // clone would date every page to the newest commit, which teaches crawlers to
 // ignore the field, so it is omitted rather than faked.
+const data = name => `src/data/${name}`;
+const FACTS = data('site-facts.ts'), FOUNDER = data('founder.ts'), VENUE = data('venue.ts');
+const QUOTES = [data('testimonials.ts'), data('testimonials.json')];
 const marketingSources = {
-  '/': ['src/pages/Index.tsx', 'src/data/site-facts.ts'], '/programmes': ['src/pages/Programmes.tsx', 'src/data/site-facts.ts'],
-  '/co-create': ['src/pages/CoCreate.tsx'], '/research': ['src/pages/Research.tsx'], '/ecosystem': ['src/pages/Ecosystem.tsx'],
-  '/team': ['src/pages/Team.tsx', 'public/data/team'], '/workshops': ['src/pages/WorkshopIndex.tsx', 'src/data/workshop-meta.ts'],
-  '/testimonials': ['src/pages/Testimonials.tsx', 'content/site-content.yaml'], '/ventures': ['src/pages/Ventures.tsx'],
-  '/contact': ['src/pages/Contact.tsx'], '/privacy': ['src/pages/Privacy.tsx'],
-  '/clickthrough': ['src/pages/ClickThrough.tsx', 'src/data/site-facts.ts'],
+  '/': ['src/pages/Index.tsx', 'src/components/site/house-model/HouseTour.tsx', 'src/components/site/house-model/tour.ts', data('programmes.ts'), FOUNDER, VENUE, FACTS, ...QUOTES],
+  '/programmes': ['src/pages/Programmes.tsx', data('programmes.ts'), VENUE, FACTS],
+  '/agent-security': ['src/pages/AgentSecurity.tsx', data('programmes.ts'), FOUNDER, VENUE, FACTS],
+  '/co-create': ['src/pages/CoCreate.tsx', FOUNDER, VENUE, FACTS, ...QUOTES],
+  '/research': ['src/pages/Research.tsx', FOUNDER],
+  '/ecosystem': ['src/pages/Ecosystem.tsx', FOUNDER],
+  '/team': ['src/pages/Team.tsx', 'public/data/team', FOUNDER],
+  '/workshops': ['src/pages/WorkshopIndex.tsx', data('workshop-meta.ts')],
+  '/testimonials': ['src/pages/Testimonials.tsx', ...QUOTES],
+  '/ventures': ['src/pages/Ventures.tsx', FOUNDER, VENUE, FACTS],
+  '/contact': ['src/pages/Contact.tsx', FOUNDER, FACTS],
+  '/privacy': ['src/pages/Privacy.tsx', FACTS],
+  '/clickthrough': ['src/pages/ClickThrough.tsx', FACTS],
 };
 const git = args => execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
 let fullHistory = false;
@@ -96,6 +106,7 @@ try {
       title: meta.title, description: meta.description,
       'og:title': meta.title, 'og:description': meta.description,
       'og:url': url, 'og:image': meta.image,
+      'og:image:width': String(meta.imageWidth), 'og:image:height': String(meta.imageHeight),
       'og:image:alt': meta.imageAlt || meta.title, 'og:type': meta.type,
       'twitter:title': meta.title, 'twitter:description': meta.description,
       'twitter:url': url, 'twitter:image': meta.image,

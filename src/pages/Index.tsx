@@ -20,10 +20,11 @@ import {
   TextLink,
   type FaqItem,
 } from "@/components/site";
+import HouseTour from "@/components/site/house-model/HouseTour";
 import { FOUNDER } from "@/data/founder";
 import { FEATURED_PROGRAMMES } from "@/data/programmes";
 import { SITE_FACTS } from "@/data/site-facts";
-import testimonials from "@/data/testimonials.json";
+import { testimonialDetail, testimonialsById } from "@/data/testimonials";
 import { EQUIPMENT, VENUE } from "@/data/venue";
 import { useOGMeta } from "@/hooks/useOGMeta";
 import { PAGE_OG_CONFIGS } from "@/lib/og-meta";
@@ -74,9 +75,7 @@ const WAYS_IN = [
 ];
 
 /** People outside the company who say something specific. */
-const QUOTES = ["google-local-guide-2026-10", "viv-andrews"].flatMap(
-  (id) => testimonials.find((t) => t.id === id) ?? [],
-);
+const QUOTES = testimonialsById(["google-local-guide-2026-10", "viv-andrews"]);
 
 const FAQS: FaqItem[] = [
   {
@@ -238,7 +237,8 @@ const Index = () => {
               >
                 VisionFlow
               </SmartLink>
-              , an open-source agent stack, and security-tests it himself.
+              , an open-source agent stack, and security-tests it himself. In it, agents hold their own keys and people
+              are meant to review and sign changes to shared knowledge. Some development paths do not yet enforce that.
             </p>
             <TextLink to="/agent-security" className="justify-self-start lg:col-span-5">How agent security works</TextLink>
           </div>
@@ -332,6 +332,10 @@ const Index = () => {
             className="max-w-[45rem] lg:col-span-6"
           />
         </div>
+        <div className="mt-section">
+          <Heading id="tour">Walk round the house and the lab</Heading>
+          <HouseTour className="mt-stack" />
+        </div>
       </Section>
 
       <Section aria-labelledby="ways-in">
@@ -355,7 +359,7 @@ const Index = () => {
       <Section aria-labelledby="quotes" side={<Heading id="quotes">What people say</Heading>}>
         <div className="space-y-14">
           {QUOTES.map((t) => (
-            <Quote key={t.id} name={t.name} detail={t.location_detail.includes(t.role) ? t.location_detail : `${t.role}. ${t.location_detail}`}>
+            <Quote key={t.id} name={t.name} detail={testimonialDetail(t)}>
               {t.quote}
             </Quote>
           ))}

@@ -130,7 +130,7 @@ export const VENUE = {
   },
 } as const satisfies Record<string, VenuePhoto>;
 
-/** Existing site wording, not yet re-confirmed by the owner. State it once. */
+/** Installed equipment, confirmed by the owner on 30 December 2026. */
 export const EQUIPMENT = [
   "8x RTX GPU cluster",
   "LED volume stage",

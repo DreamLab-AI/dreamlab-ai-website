@@ -126,17 +126,17 @@ export class RouteErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-screen bg-background flex items-center justify-center p-8">
           <div className="max-w-lg text-center">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-500/20 mb-8">
-              <AlertTriangle className="w-10 h-10 text-purple-400" />
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-dlm-raised mb-8">
+              <AlertTriangle className="w-10 h-10 text-dlm-bright" />
             </div>
 
-            <h1 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 inline-block text-transparent bg-clip-text">
+            <h1 className="text-title text-dlm-fg mb-4">
               Oops! Something went wrong
             </h1>
 
             <p className="text-lg text-muted-foreground mb-8">
-              We're sorry, but this page encountered an error. Our team has been
-              notified and is working to fix it.
+              We're sorry, but this page encountered an error. Please try again, or go back
+              to the home page.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
