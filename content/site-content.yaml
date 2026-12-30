@@ -302,9 +302,8 @@ pages:
           - "Enterprise Network Architecture"
           - "Zero-Trust Security Implementation"
           - "Cloud & Hybrid Infrastructure"
-          - "Industrial Control System Security"
           - "Secure Remote Production Workflows"
-        instructors: "Ste Moyler (CCO), David Sherpa, Pete Woodbridge"
+        instructors: "John Donlon and team"
 
       - id: "decentralised-agents"
         title: "Decentralised Agent Infrastructure"

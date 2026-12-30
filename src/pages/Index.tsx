@@ -69,7 +69,7 @@ const outcomeCards = [
     borderClass: "border-teal-500/30 hover:border-teal-500/50",
     iconBg: "bg-teal-500/10",
     iconColor: "text-teal-400",
-    count: 7,
+    count: 6,
   },
   {
     id: "immersive-experiences",
@@ -84,12 +84,12 @@ const outcomeCards = [
   {
     id: "secure-infrastructure",
     title: "Secure Infrastructure",
-    description: "Build cyber-resilient, zero-trust foundations that scale with confidence.",
+    description: "Secure the AI agents your business relies on, and the networks and cloud they run on.",
     icon: ShieldCheck,
     borderClass: "border-green-500/30 hover:border-green-500/50",
     iconBg: "bg-green-500/10",
     iconColor: "text-green-400",
-    count: 3,
+    count: 4,
   },
   {
     id: "agent-governance",
@@ -99,7 +99,7 @@ const outcomeCards = [
     borderClass: "border-orange-500/30 hover:border-orange-500/50",
     iconBg: "bg-orange-500/10",
     iconColor: "text-orange-400",
-    count: 1,
+    count: 4,
   },
   {
     id: "sovereign-identity",
@@ -119,9 +119,20 @@ const outcomeCards = [
     borderClass: "border-pink-500/30 hover:border-pink-500/50",
     iconBg: "bg-pink-500/10",
     iconColor: "text-pink-400",
-    count: 6,
+    count: 7,
   },
 ];
+
+// Two cards describe platform capabilities, not residential programmes, so they
+// link to their explainers on the ecosystem page.
+const ecosystemAnchors: Record<string, string> = {
+  "agent-governance": "decision-intelligence",
+  "sovereign-identity": "sovereign-identity",
+};
+const cardTarget = (card: { id: string }) =>
+  ecosystemAnchors[card.id] ? `/ecosystem#${ecosystemAnchors[card.id]}` : `/programmes#${card.id}`;
+const cardCount = (card: { id: string; count: number }) =>
+  `${card.count} ${ecosystemAnchors[card.id] ? "capabilities" : "ideas"}`;
 
 // Featured team members
 const featuredTeam = [
@@ -203,7 +214,7 @@ const IndexMobile = () => (
         to="/programmes"
         className="inline-flex items-center gap-1 min-h-[44px] mt-2 text-[15px] text-dlm-bright"
       >
-        See the 38 programme ideas <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        See the {SITE_FACTS.programmes} programme ideas <ArrowRight className="w-4 h-4" aria-hidden="true" />
       </Link>
     </section>
 
@@ -236,17 +247,11 @@ const IndexMobile = () => (
     <section className="py-11 px-6" aria-label="What we train">
       <h2 className="text-m-h2 text-[#FAFAFA]">What we train</h2>
       <p className="text-[15px] leading-[1.5] text-white/60 mt-2 mb-3">
-        Eight tracks, 38 course ideas — every one shaped around your team.
+        {SITE_FACTS.tracks} tracks, {SITE_FACTS.programmes} course ideas — every one shaped around your team.
       </p>
       <div>
         {outcomeCards.map((card) => {
-          const target =
-            card.id === "sovereign-identity"
-              ? "/ecosystem#sovereign-identity"
-              : `/programmes#${card.id}`;
-          const count =
-            card.id === "sovereign-identity" ? `${card.count} capabilities` : `${card.count} ideas`;
-          return <MobileTrackRow key={card.id} to={target} title={card.title} count={count} />;
+          return <MobileTrackRow key={card.id} to={cardTarget(card)} title={card.title} count={cardCount(card)} />;
         })}
       </div>
     </section>
@@ -478,35 +483,24 @@ const IndexDesktop = () => {
               Agentics, spatial computing, rapid prototyping & secure distributed systems.
             </p>
             <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-              18 residential ideas to spark your own. Every course is unique: we shape each one around your team and your challenge.
+              {SITE_FACTS.programmes} residential ideas to spark your own. Every course is unique: we shape each one around your team and your challenge.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
             {outcomeCards.map((card) => {
               const Icon = card.icon;
-              // Sovereign-identity card links to the ecosystem page explainer
-              // rather than the programmes route, since it describes a
-              // forum capability, not a residential programme cohort.
-              const target =
-                card.id === "sovereign-identity"
-                  ? "/ecosystem#sovereign-identity"
-                  : `/programmes#${card.id}`;
-              const countLabel =
-                card.id === "sovereign-identity"
-                  ? `${card.count} capabilities`
-                  : `${card.count} ideas`;
               return (
                 <Link
                   key={card.id}
-                  to={target}
+                  to={cardTarget(card)}
                   className={`glass-card-interactive border ${card.borderClass} !rounded-xl p-5 md:p-6 group`}
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <div className={`w-10 h-10 ${card.iconBg} rounded-lg flex items-center justify-center`}>
                       <Icon className={`w-5 h-5 ${card.iconColor}`} aria-hidden="true" />
                     </div>
-                    <span className="text-xs text-muted-foreground/60">{countLabel}</span>
+                    <span className="text-xs text-muted-foreground/60">{cardCount(card)}</span>
                   </div>
                   <h3 className="font-semibold text-base md:text-lg mb-2">{card.title}</h3>
                   <p className="text-muted-foreground text-sm leading-relaxed mb-3">{card.description}</p>
