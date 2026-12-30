@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Click Through × dreamlab A4 flyer.
+// Builds the Click Through × DreamLab A4 flyer.
 //
 //   node marketing/clickthrough-residential/build.mjs
 //

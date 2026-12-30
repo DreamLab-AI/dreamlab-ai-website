@@ -1,10 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { MessageSquare, X, Send, Loader2, ChevronDown } from "lucide-react";
+import { MessageSquare, X, Send, Loader2, ChevronUp } from "lucide-react";
 import type { ReplyChannelStatus } from "@/lib/nostr";
 import { DmSession, generateEphemeralIdentity } from "@/lib/nostr";
 import { TurnRegistry, encodeQuestion, parseReplyEnvelope } from "@/lib/chat-turns";
-import { OPEN_CHAT_EVENT } from "@/lib/open-chat";
-import { MAX_MESSAGE_LEN, cn } from "@/lib/utils";
+import { MAX_MESSAGE_LEN } from "@/lib/utils";
 
 interface ChatMessage {
   id: string;
@@ -22,15 +21,11 @@ interface ChatMessage {
 
 type Tier = 0 | 1 | 2 | 3;
 
-/**
- * What the visitor may ask of the assistant. 2 and 3 send the public key from a
- * Nostr browser extension, so the choice is offered only to people who have one.
- */
-const TIER_CONFIG: Record<Tier, { label: string; desc: string }> = {
-  0: { label: "Paused", desc: "Nothing you type is sent" },
-  1: { label: "Standard", desc: "General questions" },
-  2: { label: "With context", desc: "Asks for answers that use context and memory" },
-  3: { label: "With VisionFlow", desc: "Asks for answers that use the VisionFlow knowledge graph" },
+const TIER_CONFIG: Record<Tier, { label: string; color: string; dot: string; desc: string }> = {
+  0: { label: "Off",    color: "text-muted-foreground/60", dot: "bg-muted-foreground/40", desc: "AI paused" },
+  1: { label: "Basic",  color: "text-cyan-400",            dot: "bg-cyan-400",            desc: "General Q&A" },
+  2: { label: "Pro",    color: "text-purple-400",          dot: "bg-purple-400",          desc: "Context + memory" },
+  3: { label: "Full",   color: "text-amber-400",           dot: "bg-amber-400",           desc: "VisionFlow graph" },
 };
 
 // Transport config (ADR-042). The chat rides a client-side Nostr DM conversation
@@ -122,8 +117,6 @@ export const AIChatFab = () => {
   const [tier, setTier] = useState<Tier>(1);
   const [pubkey, setPubkey] = useState<string | null>(null);
   const [showTierMenu, setShowTierMenu] = useState(false);
-  // Looked for at each opening: an extension can arrive after the page does.
-  const [hasSigner, setHasSigner] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const tierMenuRef = useRef<HTMLDivElement>(null);
@@ -152,18 +145,10 @@ export const AIChatFab = () => {
   }, [messages]);
 
   useEffect(() => {
-    if (isOpen) setHasSigner(Boolean(getNostr()));
     if (isOpen && inputRef.current) {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
-
-  // The small-screen menu has its own "Talk to AI" entry.
-  useEffect(() => {
-    const open = () => setIsOpen(true);
-    window.addEventListener(OPEN_CHAT_EVENT, open);
-    return () => window.removeEventListener(OPEN_CHAT_EVENT, open);
-  }, []);
 
   // Close tier menu on outside click
   useEffect(() => {
@@ -377,22 +362,26 @@ export const AIChatFab = () => {
 
     if (target === 0) {
       setTier(0);
-      addSystemMessage("Paused. Nothing you type is sent until you choose another mode.");
+      addSystemMessage("AI paused. Your messages won't get responses until you switch back on.");
       return;
     }
 
     if (target >= 2 && !pubkey) {
       const pk = await requestNostrAuth();
       if (!pk) {
-        addSystemMessage("Your browser extension did not share a public key, so the mode has not changed.");
+        addSystemMessage(
+          target === 2
+            ? "Tier 2 requires a Nostr identity. Install a NIP-07 extension (nos2x, Alby) and try again."
+            : "Tier 3 requires a Nostr identity with VisionFlow access. Install a NIP-07 extension and try again."
+        );
         return;
       }
-      addSystemMessage(`Your public key ${pk.slice(0, 8)}…${pk.slice(-4)} will be sent with your questions, marked as unverified.`);
+      addSystemMessage(`Signed in as ${pk.slice(0, 8)}...${pk.slice(-4)}`);
     }
 
     setTier(target);
     const cfg = TIER_CONFIG[target];
-    addSystemMessage(`${cfg.label}: ${cfg.desc.charAt(0).toLowerCase()}${cfg.desc.slice(1)}.`);
+    addSystemMessage(`Switched to ${cfg.label} — ${cfg.desc}`);
   }, [pubkey, requestNostrAuth, addSystemMessage]);
 
   const sendMessage = useCallback(async (messageOverride?: string) => {
@@ -494,173 +483,189 @@ export const AIChatFab = () => {
 
   return (
     <>
+      {/* Chat Panel */}
       {isOpen && (
         <div
-          className="dl-chat-panel fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 flex max-h-[70vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-control border border-dlm-hairline2 bg-dlm-raised font-sans text-small text-dlm-body sm:right-6 sm:w-[25rem]"
+          className="fixed bottom-[calc(160px+env(safe-area-inset-bottom))] md:bottom-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] bg-background/95 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-500/20 flex flex-col overflow-hidden animate-scale-in"
           role="dialog"
           aria-label="AI Chat"
         >
-          <div className="flex items-center justify-between border-b border-dlm-hairline py-1.5 pl-4 pr-1.5">
-            <span className="font-medium text-dlm-fg">Talk to AI</span>
-            <div className="flex items-center">
-              {hasSigner && (
-                <div className="relative" ref={tierMenuRef}>
-                  <button
-                    type="button"
-                    onClick={() => setShowTierMenu(!showTierMenu)}
-                    className="flex h-11 items-center gap-1.5 rounded-control px-3 text-dlm-muted transition-colors hover:text-dlm-fg focus-visible:outline-offset-[-2px]"
-                    aria-label={`Assistant mode: ${currentTier.label}`}
-                    aria-expanded={showTierMenu}
-                  >
-                    {currentTier.label}
-                    <ChevronDown aria-hidden="true" className={cn("h-3.5 w-3.5", showTierMenu && "rotate-180")} />
-                  </button>
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-purple-500/20 bg-gradient-to-r from-purple-500/10 to-cyan-500/10">
+            <span className="font-semibold text-sm">Talk to AI</span>
+            <div className="flex items-center gap-2">
+              {/* Tier selector */}
+              <div className="relative" ref={tierMenuRef}>
+                <button
+                  onClick={() => setShowTierMenu(!showTierMenu)}
+                  className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium transition-colors hover:bg-purple-500/10"
+                  aria-label="Change AI tier"
+                >
+                  <div
+                    className={`w-2 h-2 rounded-full transition-colors ${currentTier.dot} ${tier > 0 ? "animate-pulse" : ""}`}
+                  />
+                  <span className={currentTier.color}>{currentTier.label}</span>
+                  <ChevronUp
+                    className={`w-3 h-3 transition-transform ${showTierMenu ? "" : "rotate-180"} ${currentTier.color}`}
+                  />
+                </button>
 
-                  {/* Opens downward over the messages: the panel clips anything above its header. */}
-                  {showTierMenu && (
-                    <div className="absolute right-0 top-full z-10 mt-1 w-64 overflow-hidden rounded-control border border-dlm-hairline2 bg-dlm-base">
-                      {([1, 2, 3, 0] as Tier[]).map((t) => (
+                {/* Tier dropdown. Opens DOWNWARD (top-full) over the message
+                    area: the trigger sits in the panel header and the panel is
+                    overflow-hidden, so an upward (bottom-full) menu renders
+                    above the clip boundary and is invisible. */}
+                {showTierMenu && (
+                  <div className="absolute top-full right-0 mt-1 z-10 w-52 bg-background/95 backdrop-blur-xl border border-purple-500/30 rounded-xl shadow-xl shadow-purple-500/20 overflow-hidden">
+                    {([3, 2, 1, 0] as Tier[]).map((t) => {
+                      const cfg = TIER_CONFIG[t];
+                      const isActive = tier === t;
+                      const needsAuth = t >= 2 && !pubkey;
+                      return (
                         <button
                           key={t}
-                          type="button"
-                          aria-pressed={tier === t}
                           onClick={() => switchTier(t)}
-                          className={cn(
-                            "block w-full border-b border-dlm-hairline px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-dlm-raised focus-visible:outline-offset-[-2px]",
-                            tier === t && "shadow-[inset_2px_0_0_rgb(var(--dlm-action))]",
-                          )}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-left text-xs transition-colors hover:bg-purple-500/10 ${
+                            isActive ? "bg-purple-500/5" : ""
+                          }`}
                         >
-                          <span className="block font-medium text-dlm-fg">{TIER_CONFIG[t].label}</span>
-                          <span className="block text-[0.8125rem] leading-snug text-dlm-muted">
-                            {TIER_CONFIG[t].desc}
-                            {t >= 2 && !pubkey && ". Shares your Nostr public key."}
-                          </span>
+                          <div className={`w-2 h-2 rounded-full flex-shrink-0 ${cfg.dot}`} />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className={`font-medium ${isActive ? cfg.color : ""}`}>
+                                {t === 0 ? "Off" : `Tier ${t}`}
+                              </span>
+                              {t > 0 && (
+                                <span className="text-muted-foreground/50">{cfg.label}</span>
+                              )}
+                              {isActive && (
+                                <span className="ml-auto text-[10px] text-muted-foreground/50">current</span>
+                              )}
+                            </div>
+                            <div className="text-muted-foreground/60 text-[10px] leading-tight mt-0.5">
+                              {cfg.desc}
+                              {needsAuth && " (sign in required)"}
+                            </div>
+                          </div>
                         </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
 
               <button
-                type="button"
                 onClick={() => setIsOpen(false)}
-                className="flex h-11 w-11 items-center justify-center rounded-control text-dlm-muted transition-colors hover:text-dlm-fg focus-visible:outline-offset-[-2px]"
+                className="p-1.5 rounded-lg hover:bg-purple-500/20 transition-colors"
                 aria-label="Close chat"
               >
-                <X aria-hidden="true" className="h-4 w-4" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
+          {/* Messages */}
           <div
             ref={scrollRef}
-            role="log"
-            aria-label="Conversation"
-            tabIndex={0}
-            className="min-h-[200px] flex-1 space-y-4 overflow-y-auto p-4 focus-visible:outline-offset-[-2px]"
+            className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[200px] max-h-[50vh]"
           >
             {messages.length === 0 && (
-              <div className="space-y-3 text-pretty">
-                <p className="font-medium text-dlm-fg">
-                  Ask about dreamlab's programmes, the free workshops, or how AI agents could help your team.
-                </p>
-                <p>This is an AI assistant, not a person, and it can be wrong. Check anything that matters with us.</p>
+              <div className="text-center text-muted-foreground text-sm py-8">
+                <MessageSquare className="w-8 h-8 mx-auto mb-3 opacity-40" />
                 <p>
-                  Your messages are encrypted in your browser to the assistant. An encrypted copy goes to an inbox that
-                  dreamlab's owner reads. Please do not send passwords or sensitive personal details.
+                  Ask anything about DreamLab training, workshops, or how AI
+                  agents can help your team.
                 </p>
-                <p>
-                  You can ask up to {MAX_TURNS_PER_SESSION} questions each time you open the chat. Closing it ends the
-                  session.
+                <p className="mt-3 text-xs text-muted-foreground/50">
+                  Tap the tier badge above to upgrade capabilities
                 </p>
               </div>
             )}
-            {messages.map((msg) =>
-              msg.role === "system" ? (
-                <p key={msg.id} className="text-pretty text-[0.8125rem] leading-snug text-dlm-muted">
-                  {msg.content}
-                </p>
-              ) : (
-                <div
-                  key={msg.id}
-                  className={cn(
-                    "break-words",
-                    msg.role === "user"
-                      ? "ml-auto w-fit max-w-[85%] rounded-control border border-dlm-hairline2 px-3.5 py-2.5 text-dlm-fg"
-                      : "border-l border-dlm-hairline2 pl-3.5",
-                  )}
-                >
-                  <span className="sr-only">{msg.role === "user" ? "You: " : "Assistant: "}</span>
-                  {msg.lateForQuestion && (
-                    <p className="mb-2 text-[0.8125rem] leading-snug text-dlm-muted">
-                      Late answer to your earlier question: “
-                      {msg.lateForQuestion.length > 80
-                        ? `${msg.lateForQuestion.slice(0, 80)}…`
-                        : msg.lateForQuestion}
-                      ”
-                    </p>
-                  )}
-                  <div className="whitespace-pre-wrap">{msg.content}</div>
-                  {msg.role === "assistant" && msg.ontologyQuery && (
-                    <button
-                      type="button"
-                      onClick={() => void sendMessage(interpretationPrompt(msg.ontologyQuery!))}
-                      disabled={isLoading || isCoolingDown || tier === 0}
-                      className="mt-3 min-h-11 rounded-control border border-dlm-hairline2 px-3.5 font-medium text-dlm-fg transition-colors hover:border-dlm-fg disabled:cursor-not-allowed disabled:opacity-50"
-                      aria-label="Interpret with AI"
-                    >
-                      Interpret with AI
-                    </button>
-                  )}
-                </div>
-              ),
-            )}
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex ${
+                  msg.role === "user"
+                    ? "justify-end"
+                    : msg.role === "system"
+                      ? "justify-center"
+                      : "justify-start"
+                }`}
+              >
+                {msg.role === "system" ? (
+                  <div className="text-[11px] text-muted-foreground/50 bg-muted/10 rounded-full px-3 py-1 max-w-[90%]">
+                    {msg.content}
+                  </div>
+                ) : (
+                  <div
+                    className={`max-w-[85%] break-words rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                      msg.role === "user"
+                        ? "bg-gradient-to-r from-cyan-600 to-cyan-500 text-white"
+                        : "bg-purple-500/10 border border-purple-500/20 text-foreground/90"
+                    }`}
+                  >
+                    {msg.lateForQuestion && (
+                      <div className="mb-2 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[10px] leading-tight text-amber-200/90">
+                        Late answer to your earlier question: “
+                        {msg.lateForQuestion.length > 80
+                          ? `${msg.lateForQuestion.slice(0, 80)}…`
+                          : msg.lateForQuestion}
+                        ”
+                      </div>
+                    )}
+                    <div className="whitespace-pre-wrap">{msg.content}</div>
+                    {msg.role === "assistant" && msg.ontologyQuery && (
+                      <button
+                        type="button"
+                        onClick={() => void sendMessage(interpretationPrompt(msg.ontologyQuery!))}
+                        disabled={isLoading || isCoolingDown || tier === 0}
+                        className="mt-3 rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1.5 text-xs font-medium text-cyan-300 transition-colors hover:bg-cyan-400/20 disabled:cursor-not-allowed disabled:opacity-40"
+                        aria-label="Interpret with AI"
+                      >
+                        Interpret with AI
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
             {isLoading && (
-              <p className="flex items-center gap-2 text-[0.8125rem] text-dlm-muted">
-                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-                Waiting for the assistant
-              </p>
+              <div className="flex justify-start">
+                <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl px-4 py-2.5">
+                  <Loader2 className="w-4 h-4 animate-spin text-purple-400" />
+                </div>
+              </div>
             )}
           </div>
 
-          <div className="border-t border-dlm-hairline p-3">
+          {/* Input */}
+          <div className="p-3 border-t border-purple-500/20">
             <div className="flex items-center gap-2">
               <input
                 ref={inputRef}
                 type="text"
-                aria-label="Your message"
                 value={input}
                 maxLength={MAX_MESSAGE_LEN}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={
-                  tier === 0 ? "Paused: nothing is sent" : isCoolingDown ? "One moment…" : "Type a message..."
+                  tier === 0
+                    ? "AI paused — type to log only"
+                    : isCoolingDown
+                      ? "One moment…"
+                      : "Type a message..."
                 }
-                // 16px, or iOS zooms the page when the field takes focus.
-                className="h-11 min-w-0 flex-1 rounded-control border border-white/40 bg-dlm-field px-3.5 text-base text-dlm-fg placeholder:text-dlm-muted focus:border-dlm-bright focus:outline-none focus:ring-1 focus:ring-dlm-bright disabled:opacity-60"
+                className="flex-1 bg-background/50 border border-purple-500/20 rounded-xl px-3.5 py-2.5 text-sm placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-purple-500/40 focus:border-purple-500/40"
                 disabled={isLoading || isCoolingDown}
               />
               <button
-                type="button"
                 onClick={() => void sendMessage()}
                 disabled={!input.trim() || isLoading || isCoolingDown}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-dlm-action text-dlm-ink transition-colors hover:bg-dlm-bright disabled:cursor-not-allowed disabled:opacity-50"
+                className="p-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-cyan-500 text-white hover:shadow-lg hover:shadow-cyan-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed min-h-[40px] min-w-[40px] flex items-center justify-center"
                 aria-label="Send message"
               >
-                <Send aria-hidden="true" className="h-4 w-4" />
+                <Send className="w-4 h-4" />
               </button>
             </div>
-            {/* A plain link: the chat is mounted outside the router. */}
-            <p className="mt-1 text-[0.8125rem] text-dlm-muted">
-              AI can be wrong.{" "}
-              <a
-                href="/privacy/#chat"
-                className="inline-flex min-h-11 items-center text-dlm-fg underline decoration-dlm-hairline2 underline-offset-4 hover:decoration-dlm-bright"
-              >
-                How your messages are handled
-              </a>
-            </p>
           </div>
         </div>
       )}
@@ -668,17 +673,19 @@ export const AIChatFab = () => {
       {/* FAB */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        // Floats on wide screens; below 1024px design-tokens.css puts it in
-        // the page flow, after the footer, with its label showing.
-        className="dl-chat-button fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-dlm-hairline2 bg-dlm-raised text-dlm-bright transition-colors hover:border-dlm-bright"
+        // Sits above the 82px mobile action bar (MobileActionBar) instead of covering its right-hand button.
+        className={`fixed bottom-[calc(96px+env(safe-area-inset-bottom))] md:bottom-4 right-4 sm:right-6 z-50 w-14 h-14 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center ${
+          isOpen
+            ? "bg-background/90 border border-purple-500/30 hover:bg-purple-500/20 shadow-purple-500/20"
+            : "bg-gradient-to-r from-purple-600 to-cyan-500 hover:shadow-xl hover:shadow-purple-500/40 hover:scale-110"
+        }`}
         aria-label={isOpen ? "Close AI chat" : "Talk to AI"}
       >
         {isOpen ? (
           <X className="w-5 h-5" />
         ) : (
-          <MessageSquare className="w-5 h-5" />
+          <MessageSquare className="w-5 h-5 text-white" />
         )}
-        <span className="dl-chat-label sr-only">{isOpen ? "Close AI chat" : "Talk to AI"}</span>
       </button>
     </>
   );

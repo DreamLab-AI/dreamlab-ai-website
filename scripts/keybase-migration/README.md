@@ -1,7 +1,7 @@
 # Keybase → Nostr migration utility
 
 One-shot migration of a legacy Keybase team (dozens of users, 100k+ messages)
-onto the dreamlab community relay. Local web UI + Node server; nothing leaves
+onto the DreamLab community relay. Local web UI + Node server; nothing leaves
 your machine except the final writes to the relay/D1.
 
 ## Architecture

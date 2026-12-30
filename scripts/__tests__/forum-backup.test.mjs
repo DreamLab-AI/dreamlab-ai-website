@@ -27,10 +27,6 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SCRIPT = join(REPO, "scripts/backup/forum-backup.sh");
 const TOKEN = "tokSECRETvalue_0123456789";
 
-// Each test runs the real script, some of them several times, and every run starts
-// dozens of processes: well over the 5 s default when other suites share the machine.
-const SCRIPT_TIMEOUT_MS = 60_000;
-
 const roots = [];
 afterAll(() => roots.forEach((r) => rmSync(r, { recursive: true, force: true })));
 
@@ -108,7 +104,7 @@ function setup({ keep = 14, fail = "", preexisting = [] } = {}) {
 
 const nights = (dest) => readdirSync(dest).filter((n) => /^20\d\d-/.test(n)).sort();
 
-describe("forum-backup.sh against a stub Cloudflare", { timeout: SCRIPT_TIMEOUT_MS }, () => {
+describe("forum-backup.sh against a stub Cloudflare", () => {
   it("backs up every live v2 resource, ADMIN_KV included, and never puts the token in argv", () => {
     const { dest, log, run } = setup();
     const res = run();

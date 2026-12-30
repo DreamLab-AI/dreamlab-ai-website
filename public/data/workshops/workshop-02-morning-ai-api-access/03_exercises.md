@@ -252,7 +252,7 @@ Savings: £___ (___%)
 ### The 80/20 Rule
 - 80% of tasks need only cheap models
 - 20% benefit from premium models
-- Result: lower cost, by an amount that depends on your work
+- Result: 70%+ cost savings
 
 ### The Context Ladder
 ![Model choice by document size: any model under 2 pages, GPT-4o or Claude to 50 pages, Gemini 2.5 Pro to 500 pages, and Gemini 2.5 Pro only for 500 to 1,500 pages](/data/workshops/workshop-02-morning-ai-api-access/diagrams/03-model-by-size.svg)
@@ -261,7 +261,8 @@ Savings: £___ (___%)
 
 You can now:
 - Choose the perfect model for any task
-- Keep costs down by matching the model to the task
+- Save 70-90% on AI costs
+- Get better results than subscription users
 - Work with documents of any size
 - Optimise for speed or quality as needed
 

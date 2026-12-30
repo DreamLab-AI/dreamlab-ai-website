@@ -289,6 +289,7 @@ By the end of this workshop, you will be able to:
 - Real-world applicable skills you'll use immediately
 - No command-line intimidation — visual tools throughout
 - Practical exercises with your own work
+- Ongoing support through community channels
 
 ## Ready to Begin?
 

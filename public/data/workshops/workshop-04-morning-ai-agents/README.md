@@ -110,7 +110,7 @@ Review [prerequisites.md](prerequisites.md) before starting this session to ensu
 | Assessment and Wrap-Up | 15 min | Knowledge check, reflection, afternoon preview |
 
 - **Total Duration**: 3 hours
-- **Format**: Live coding with hands-on exercises
+- **Format**: Instructor-led live coding with hands-on exercises
 - **Difficulty**: Intermediate to Advanced
 - **Ratio**: 60% hands-on, 40% concepts
 

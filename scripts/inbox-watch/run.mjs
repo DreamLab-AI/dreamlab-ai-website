@@ -279,7 +279,7 @@ async function checkDeployedBundle(monitorPk) {
       if (!all.includes(pk)) problems.push(`deployed site bundle is missing the ${label} pubkey`);
     }
     if (!all.includes("dreamlab-nostr-relay")) problems.push("deployed site bundle is missing the relay URL");
-    if (!all.includes("dreamlab website signup")) problems.push("signup form chunk not found in deployed bundle");
+    if (!all.includes("DreamLab website signup")) problems.push("signup form chunk not found in deployed bundle");
   } catch (e) {
     problems.push(`deployed-bundle check failed: ${e.message}`);
   }
@@ -356,7 +356,7 @@ async function main() {
   };
 
   if (fresh.length || problems.length || ALWAYS) {
-    const lines = [`dreamlab inbox watch · ${new Date().toISOString().slice(0, 10)}`];
+    const lines = [`DreamLab inbox watch · ${new Date().toISOString().slice(0, 10)}`];
     if (fresh.length) {
       lines.push("", `${fresh.length} new: ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", ")}`);
       // Sender-controlled text: flattened, capped and bounded (lib/digest.mjs).
@@ -376,7 +376,7 @@ async function main() {
       let res = null;
       if (operator) {
         const sk = generateSecretKey();
-        const wrap = nip17.wrapEvent(sk, { publicKey: operator }, body, "dreamlab inbox watch");
+        const wrap = nip17.wrapEvent(sk, { publicKey: operator }, body, "DreamLab inbox watch");
         res = await publish(RELAY, wrap, sk);
       }
       const outcome = deliveryOutcome(operator, res);

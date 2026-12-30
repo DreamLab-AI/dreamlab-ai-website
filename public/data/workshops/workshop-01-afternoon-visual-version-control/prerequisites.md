@@ -246,7 +246,7 @@ git config --global user.email
 
 **If you encounter issues:**
 1. Check the troubleshooting section in the relevant chapter
-2. Ask your AI assistant, pasting the error message
+2. Ask in the workshop Discord channel
 3. Note the issue and continue — most steps are independent
 
 **Common Setup Issues:**
@@ -257,7 +257,11 @@ git config --global user.email
 
 ### After the Workshop
 
-Questions about this course? [Contact dreamlab](/contact/).
+**Support Channels:**
+- Workshop Discord channel
+- Email: workshop@dreamlab.ai
+- Office Hours: Fridays 2–3pm GMT
+- Documentation: This website and linked resources
 
 ## Accessibility
 
@@ -271,7 +275,7 @@ Questions about this course? [Contact dreamlab](/contact/).
 - Caption/transcript requests for video content
 
 **Request Accommodations:**
-- Email: info@dreamlab-ai.com
+- Email: accessibility@dreamlab.ai
 - 48 hours' notice preferred
 - Alternative formats available on request
 

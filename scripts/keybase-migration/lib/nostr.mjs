@@ -1,5 +1,5 @@
 // Nostr key handling, NIP-98 admin calls, and websocket publishing against
-// the dreamlab relay. Mirrors scripts/seed/seed-forum-zones.mjs.
+// the DreamLab relay. Mirrors scripts/seed/seed-forum-zones.mjs.
 
 import { createHash } from 'node:crypto';
 import { finalizeEvent, getPublicKey, generateSecretKey } from 'nostr-tools/pure';

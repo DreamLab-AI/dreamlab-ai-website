@@ -74,7 +74,7 @@ generate_image() {
 }
 
 echo "================================"
-echo "dreamlab Hero Image Generation"
+echo "DreamLab Hero Image Generation"
 echo "FLUX2 via ComfyUI @ $COMFYUI_API"
 echo "================================"
 echo ""

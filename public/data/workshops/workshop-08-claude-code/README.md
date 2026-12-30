@@ -138,9 +138,9 @@ The exercises in Chapter 8 use your own projects — the best way to learn Claud
 
 **If you are not a developer:** Chapters 0-2 and Pattern 7 in Chapter 7 (writing and content) cover everything you need. Claude Code is a powerful tool for anyone who works with files, data, and documents — you do not need to be a programmer.
 
-### About dreamlab AI
+### About DreamLab AI
 
-dreamlab AI delivers intensive AI training programmes from our dedicated facility in the Lake District, UK. Our workshops combine hands-on practical exercises with deep technical understanding, taught by practitioners who build with these tools every day.
+DreamLab AI delivers intensive AI training programmes from our dedicated facility in the Lake District, UK. Our workshops combine hands-on practical exercises with deep technical understanding, taught by practitioners who build with these tools every day.
 
 **Explore more workshops:** [dreamlab-ai.com/workshops](https://dreamlab-ai.com/workshops)
 
@@ -152,4 +152,4 @@ dreamlab AI delivers intensive AI training programmes from our dedicated facilit
 
 ---
 
-*A dreamlab AI Self-Guided Workshop | Last Updated: June 2026 | Claude Code with Fable 5, Opus 4.8, Sonnet 4.6*
+*A DreamLab AI Self-Guided Workshop | Last Updated: June 2026 | Claude Code with Fable 5, Opus 4.8, Sonnet 4.6*

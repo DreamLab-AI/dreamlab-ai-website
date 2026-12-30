@@ -1,4 +1,4 @@
-//! Per-worker entry shims and rate-limit wiring for the dreamlab deployment.
+//! Per-worker entry shims and rate-limit wiring for the DreamLab deployment.
 //!
 //! # Rate limiting (Task: khive 799faa7c)
 //!
@@ -143,12 +143,12 @@ pub fn client_ip(req: &Request) -> String {
 // Worker entry-point documentation (khive 74a8bdb9)
 // ---------------------------------------------------------------------------
 
-/// Deployed base URLs for dreamlab workers (Cloudflare Workers).
+/// Deployed base URLs for DreamLab workers (Cloudflare Workers).
 ///
 /// These are the canonical URLs used for inter-worker communication and
 /// frontend service discovery. They match the `name` fields in the
 /// corresponding `deploy/*.wrangler.toml` manifests, deployed under the
-/// dreamlab account's `*.workers.dev` subdomain.
+/// DreamLab account's `*.workers.dev` subdomain.
 pub mod deployed_urls {
     /// Auth Worker: WebAuthn registration/login, NIP-98, admin resolution.
     /// Deployed via `deploy/auth-worker.wrangler.toml` as `dreamlab-auth-api`.

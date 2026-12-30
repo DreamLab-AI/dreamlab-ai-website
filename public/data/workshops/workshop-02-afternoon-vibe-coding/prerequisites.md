@@ -257,8 +257,9 @@ If that produces an HTML file, you're ready.
 ### During the Session
 
 1. Try describing the problem to your AI tool — it can often help
-2. Check the [troubleshooting section](06_resources.md) in resources
-3. Note the issue and move on
+2. Ask in the workshop chat or raise your hand
+3. Check the [troubleshooting section](06_resources.md) in resources
+4. Note the issue and move on — we'll cover it in office hours
 
 ### Common Pre-Session Issues
 
@@ -281,7 +282,7 @@ If that produces an HTML file, you're ready.
 - Alternative text descriptions for all diagrams
 
 **Request Accommodations:**
-- Email: info@dreamlab-ai.com
+- Email: accessibility@dreamlab.ai
 - Notice: 48 hours preferred, but same-day requests welcome
 
 ## Ready to Build?

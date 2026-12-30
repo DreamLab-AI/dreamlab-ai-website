@@ -286,7 +286,8 @@ By the end of this session, you will be able to:
 - Clear, copy-pasteable code examples that work
 - Real-world applicable patterns, not toy demonstrations
 - Honest guidance on costs, limitations, and safety
-- Patterns you can take back to your desk
+- Immediate productivity gains you can take back to your desk
+- Ongoing support through Discord and office hours
 
 ## Ready to Begin?
 

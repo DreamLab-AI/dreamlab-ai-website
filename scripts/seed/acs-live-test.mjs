@@ -1,6 +1,6 @@
 // Live Agent Control Surface test: publish a PanelDefinition + PanelState +
 // ActionRequest (kinds 31400/31401/31402) from the registered agentbox operator
-// agent to the production dreamlab relay, exercising the full ACSP pipeline:
+// agent to the production DreamLab relay, exercising the full ACSP pipeline:
 // builders -> sign -> NIP-42 AUTH -> relay agent_registry gate -> governance UI.
 // Run from dreamlab-ai-website so nostr-tools resolves:
 //   cd /home/devuser/workspace/dreamlab-ai-website && node /home/devuser/workspace/project/agentbox/scripts/acs-live-test.mjs

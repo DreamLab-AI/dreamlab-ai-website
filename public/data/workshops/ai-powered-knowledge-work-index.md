@@ -12,7 +12,7 @@ Master AI tools across 10 structured phases — from first setup to production d
 - Anyone working with documents daily
 
 ### Course Structure
-- **Duration**: 57+ hours (self-paced); residential programmes run one to three days
+- **Duration**: 57+ hours (self-paced) or 5-day residential intensive
 - **Format**: 10 phases, 16 hands-on workshops
 - **Approach**: 60% practical, 40% theory
 - **Outcome**: Complete AI-powered professional toolkit
@@ -147,7 +147,7 @@ Make what you publish findable and citable by search engines and AI answer engin
 
 ## Concept Map (ontology-grounded)
 
-How the curriculum's concepts formally relate, drawn from the dreamlab knowledge
+How the curriculum's concepts formally relate, drawn from the DreamLab knowledge
 graph (Ontology Loom, 8,100+ classes):
 
 - **AI Agent** *requires* Tool Use + Large Language Models + Memory Management;
@@ -205,17 +205,20 @@ safety controls taught in Phase 7.
 ### Time Investment
 - Each phase: 3-8 hours
 - Full curriculum: 57+ hours self-paced
-- Residential programmes: one to three days ([see the programmes](/programmes/))
+- Residential option: 5 days intensive
 
 ---
 
 ## Support Resources
 
 ### Getting Help
-- Troubleshooting guides in the lessons
-- Questions about this course? [Contact dreamlab](/contact/).
+- Workshop Discord channel
+- Office hours schedule
+- Troubleshooting guides
+- Peer community
 
 ### Additional Materials
+- Video walkthroughs
 - Template library
 - Code examples
 - Best practices guide
@@ -230,4 +233,4 @@ Ready to transform your professional practice with AI?
 
 ---
 
-*Last Updated: 2026-10-10 — Phase 10 (SEO & AI Discoverability) added; concept map grounded via the dreamlab Ontology Loom*
+*Last Updated: 2026-10-10 — Phase 10 (SEO & AI Discoverability) added; concept map grounded via the DreamLab Ontology Loom*

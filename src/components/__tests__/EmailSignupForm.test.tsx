@@ -198,7 +198,7 @@ describe("EmailSignupForm", () => {
     // wrapDm targets the admin recipient with the signup subject.
     const wrapArgs = wrapDmMock.mock.calls[0];
     expect(wrapArgs[2]).toBe(ADMIN);
-    expect(wrapArgs[3]).toBe("dreamlab website signup");
+    expect(wrapArgs[3]).toBe("DreamLab website signup");
 
     // publishGiftWrap uses the configured relay and the produced wrap.
     expect(publishGiftWrapMock).toHaveBeenCalledWith(RELAY, WRAP, {

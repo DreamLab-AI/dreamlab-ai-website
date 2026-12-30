@@ -38,7 +38,7 @@ describe('E1 profile', () => {
   const profile = JSON.parse(buildProfileContent());
   test('is named, bot-flagged and carries the NIP-05 handle', () => {
     expect(profile.name).toBe('website-info');
-    expect(profile.display_name).toBe('dreamlab website information');
+    expect(profile.display_name).toBe('DreamLab website information');
     expect(profile.bot).toBe(true);
     expect(profile.nip05).toBe('website@dreamlab-ai.com');
     expect(WEBSITE_INFO_NIP05).toBe(profile.nip05);

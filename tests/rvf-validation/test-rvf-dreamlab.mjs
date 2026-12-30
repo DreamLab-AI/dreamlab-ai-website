@@ -1,8 +1,8 @@
 /**
- * RVF Validation Test for dreamlab AI Semantic Search
+ * RVF Validation Test for DreamLab AI Semantic Search
  *
  * Tests the full lifecycle with simulated 384-dim embeddings
- * matching dreamlab's all-MiniLM-L6-v2 model output.
+ * matching DreamLab's all-MiniLM-L6-v2 model output.
  *
  * Usage: node test-rvf-dreamlab.mjs
  */
@@ -13,7 +13,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 
 // ---------------------------------------------------------------------------
-// Configuration matching dreamlab's embedding model
+// Configuration matching DreamLab's embedding model
 // ---------------------------------------------------------------------------
 
 const DIM = 384;
@@ -377,7 +377,7 @@ async function testBenchmark() {
 // ---------------------------------------------------------------------------
 
 async function main() {
-  console.log('=== RVF Validation for dreamlab AI Semantic Search ===');
+  console.log('=== RVF Validation for DreamLab AI Semantic Search ===');
   console.log(`  DIM=${DIM} METRIC=${METRIC}`);
   console.log(`  Store: ${STORE_PATH}\n`);
 

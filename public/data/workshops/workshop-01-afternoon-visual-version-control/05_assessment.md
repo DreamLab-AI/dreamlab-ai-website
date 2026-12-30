@@ -253,6 +253,34 @@ Based on your assessment results, identify 2-3 areas to focus on:
    **Action Plan:** _____________
    **Target Date:** _____________
 
+## Certification Statement
+
+Upon achieving 80% or higher:
+
+```
++----------------------------------------------+
+|                                              |
+|   CERTIFICATE OF COMPLETION                  |
+|                                              |
+|   This certifies that                        |
+|                                              |
+|   [Your Name]                                |
+|                                              |
+|   has successfully completed                 |
+|   Visual Tools & Version Control Workshop    |
+|                                              |
+|   and demonstrated mastery of:               |
+|   - Mermaid diagram creation                 |
+|   - Git version control workflows            |
+|   - Visual documentation with GitLens        |
+|   - GitHub integration and collaboration     |
+|                                              |
+|   Score: ____ / 30                           |
+|   Date: ___________                          |
+|                                              |
++----------------------------------------------+
+```
+
 ## Next Steps Based on Performance
 
 ### If You Scored 90%+
@@ -289,12 +317,21 @@ Based on your assessment results, identify 2-3 areas to focus on:
 - Review Chapters 1 and 2 carefully
 - Repeat all exercises from Chapter 3
 - Focus specifically on the areas where tasks were incomplete
+- Seek help through office hours
 
 **Recommended Actions:**
 1. Revisit the hands-on section (Chapter 2) step by step
 2. Practice creating one flowchart and one Gantt chart from scratch
 3. Complete the Git workflow exercise (Exercise 3) until it feels natural
 4. Use the Mermaid Live Editor (https://mermaid.live/) for instant feedback
+
+## Reassessment Policy
+
+If you scored below 80%:
+- You may retake after completing additional practice
+- Review the recommended materials and exercises
+- Schedule a 1:1 help session if needed
+- No penalty for retaking — learning is the goal
 
 ## Continuous Improvement
 

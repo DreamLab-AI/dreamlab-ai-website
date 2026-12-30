@@ -16,7 +16,6 @@ const Contact = lazyWithReload(() => import("./pages/Contact"));
 const WorkshopPage = lazyWithReload(() => import("./pages/WorkshopPage"));
 const WorkshopIndex = lazyWithReload(() => import("./pages/WorkshopIndex"));
 const Programmes = lazyWithReload(() => import("./pages/Programmes"));
-const AgentSecurity = lazyWithReload(() => import("./pages/AgentSecurity"));
 const CoCreate = lazyWithReload(() => import("./pages/CoCreate"));
 const Research = lazyWithReload(() => import("./pages/Research"));
 const Ecosystem = lazyWithReload(() => import("./pages/Ecosystem"));
@@ -43,7 +42,6 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/programmes" element={<Programmes />} />
-            <Route path="/agent-security" element={<AgentSecurity />} />
             <Route path="/co-create" element={<CoCreate />} />
             <Route path="/research" element={<Research />} />
             <Route path="/ecosystem" element={<Ecosystem />} />
@@ -54,8 +52,10 @@ const App = () => (
             <Route path="/workshops/:workshopId" element={<WorkshopPage />} />
             <Route path="/workshops/:workshopId/:pageSlug" element={<WorkshopPage />} />
 
+            {/* Impact Stories (formerly Testimonials) */}
             <Route path="/testimonials" element={<Testimonials />} />
 
+            {/* Venture Lab — unlinked, direct URL only */}
             <Route path="/ventures" element={<Ventures />} />
             <Route path="/chain" element={<ChainMirror />} />
             {/* Click Through partner landing — reached from the printed flyer's QR code; noindex, not in the sitemap */}

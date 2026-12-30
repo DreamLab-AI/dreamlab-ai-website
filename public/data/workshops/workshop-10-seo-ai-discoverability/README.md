@@ -8,7 +8,7 @@ People now find your work in two ways. They type a query into a search engine an
 
 The good news is that the two routes share most of their plumbing. A page that a crawler cannot fetch, cannot render, or cannot understand is invisible to both. This workshop starts with that shared foundation, then covers what is specific to AI systems: which bots exist and what they do with your content, how to decide which ones to allow, and how to write pages that answer engines can quote accurately.
 
-Throughout, we use the dreamlab website you are reading as a worked example — including the mistakes we found and fixed.
+Throughout, we use the DreamLab website you are reading as a worked example — including the mistakes we found and fixed.
 
 ### Search Engines vs Answer Engines
 
@@ -97,9 +97,9 @@ This field attracts confident claims. Where something is documented by the engin
 
 **If you only care about AI assistants:** You still need Chapters 1 and 2 — answer engines cannot cite what they cannot fetch.
 
-### About dreamlab AI
+### About DreamLab AI
 
-dreamlab AI delivers intensive AI training programmes from our dedicated facility in the Lake District, UK. Our workshops combine hands-on practical exercises with deep technical understanding, taught by practitioners who build with these tools every day.
+DreamLab AI delivers intensive AI training programmes from our dedicated facility in the Lake District, UK. Our workshops combine hands-on practical exercises with deep technical understanding, taught by practitioners who build with these tools every day.
 
 **Explore more workshops:** [dreamlab-ai.com/workshops](https://dreamlab-ai.com/workshops)
 
@@ -111,4 +111,4 @@ dreamlab AI delivers intensive AI training programmes from our dedicated facilit
 
 ---
 
-*A dreamlab AI Self-Guided Workshop | Last Updated: October 2026*
+*A DreamLab AI Self-Guided Workshop | Last Updated: October 2026*

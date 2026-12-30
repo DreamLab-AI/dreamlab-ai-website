@@ -149,4 +149,4 @@ The exercises in Chapter 8 are designed to be completed with your own projects. 
 
 ---
 
-*dreamlab AI Self-Guided Workshop | June 2026*
+*DreamLab AI Self-Guided Workshop | June 2026*

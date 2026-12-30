@@ -257,4 +257,4 @@ This pipeline combines:
 
 ---
 
-*dreamlab AI Self-Guided Workshop | June 2026*
+*DreamLab AI Self-Guided Workshop | June 2026*

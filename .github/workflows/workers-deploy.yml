@@ -1,7 +1,7 @@
 name: Deploy Cloudflare Workers
 
 # Deploys the v2 Rust Workers from the nostr-bbs kit (nostr-rust-forum), on a
-# manual dispatch only. Source is cloned at build time at KIT_REF; dreamlab-specific
+# manual dispatch only. Source is cloned at build time at KIT_REF; DreamLab-specific
 # wrangler.toml configs from forum-config/deploy/ override the kit defaults (the
 # deployed name is the toml's `name`; check-config-mirrors.mjs and the steps below
 # enforce it).
@@ -113,7 +113,7 @@ jobs:
           git clone --filter=blob:none --no-checkout ${{ env.KIT_REPO }} kit
           git -C kit checkout --detach ${{ env.KIT_REF }}
 
-      - name: Override wrangler.toml with dreamlab config
+      - name: Override wrangler.toml with DreamLab config
         env:
           CONFIG: ${{ matrix.config }}
           KIT_CRATE: ${{ matrix.kit_crate }}
@@ -289,7 +289,7 @@ jobs:
           git clone --filter=blob:none --no-checkout ${{ env.KIT_REPO }} kit
           git -C kit checkout --detach ${{ env.KIT_REF }}
 
-      - name: Override wrangler.toml with dreamlab config
+      - name: Override wrangler.toml with DreamLab config
         run: |
           set -euo pipefail
           cp "forum-config/deploy/${CONFIG}.wrangler.toml" "kit/crates/${KIT_CRATE}/wrangler.toml"

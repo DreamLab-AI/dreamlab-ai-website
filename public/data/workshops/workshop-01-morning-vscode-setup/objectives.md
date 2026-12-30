@@ -2,7 +2,7 @@
 
 ## Workshop Overview
 
-Transform your computer into a professional AI command centre. By the end of this 3-hour session, you'll have a fully configured workspace for working with AI.
+Transform your computer into a professional AI command centre. By the end of this 3-hour session, you'll have a fully configured workspace that multiplies your productivity 10x.
 
 ## Primary Learning Outcomes
 
@@ -241,7 +241,7 @@ By the end of this workshop, you will be able to:
 
 ### Long-term (1 Month)
 
-- [ ] Faster documentation, measured against your own baseline
+- [ ] 10x productivity in documentation
 - [ ] Custom workflow fully optimized
 - [ ] Team adoption (if applicable)
 - [ ] Contributing to community
@@ -331,6 +331,7 @@ By the end of this workshop, you will be able to:
 - ✅ Supportive learning environment
 - ✅ Practical, not theoretical
 - ✅ Immediate productivity gains
+- ✅ Ongoing support resources
 
 ## Ready to Begin?
 

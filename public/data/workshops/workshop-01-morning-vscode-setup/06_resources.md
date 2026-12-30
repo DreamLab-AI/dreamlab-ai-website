@@ -440,7 +440,10 @@ ping api.openai.com
 
 ## Getting Help
 
-Questions about this course? [Contact dreamlab](/contact/).
+**Workshop Support:**
+- 📧 Email: workshop@dreamlab.ai
+- 💬 Discord: [Workshop Channel]
+- 📅 Office Hours: Fridays 2-3pm GMT
 
 **Technical Issues:**
 - 🐛 [Report Bug](https://github.com/microsoft/vscode/issues)

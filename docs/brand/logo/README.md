@@ -1,7 +1,7 @@
 # DreamLab AI logo options
 
 **Chosen (October 2026): option 4, the golden field.** The live assets are in
-`public/brand/` (`mark`, `mark-animated`, `lockup`, app icons,
+`public/brand/` (`mark`, `mark-animated`, `lockup`, `lockup-animated`, app icons,
 `logo-512.png` for search engines), plus `public/favicon.svg`, `favicon.ico` and
 `apple-touch-icon.png`. Regenerate with `node docs/brand/logo/build.mjs`, then
 copy and rasterise as in the commit that introduced `public/brand/`.

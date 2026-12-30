@@ -137,7 +137,7 @@
 - **Category:** deploy-misconfig
 - **Detail:** KIT_REF and the Cargo.toml git rev are pinned to [REDACTED-hex], described in every location as 'tracks nostr-rust-forum PR #63 head — re-pin to the merge commit on merge'. Both deploy workflows do `git clone ... && git checkout --detach <SHA>` of this commit. A PR-branch head is mutable: if PR #63 is rebased, squash-merged, or its branch deleted, the commit can become un
 - **Evidence:** .github/workflows/deploy.yml:66-68; .github/workflows/workers-deploy.yml:40-41; .github/workflows/rust-ci.yml:19-20; forum-config/Cargo.toml:16,42-45; ADR-036 line 15 ('pinned `25ca8a1`')
-- **Decision:** Once PR #63 merges, re-pin all four locations to the immutable merge/tag commit and reconcile the version label (beta.3, not rc11). If a pre-merge pin is unavoidable, mirror the kit commit into a tag/release in the dreamlab fork so it cannot be GC'd.
+- **Decision:** Once PR #63 merges, re-pin all four locations to the immutable merge/tag commit and reconcile the version label (beta.3, not rc11). If a pre-merge pin is unavoidable, mirror the kit commit into a tag/release in the DreamLab fork so it cannot be GC'd.
 
 ### (stubs-adrs-quality) ADR-037 O1/O2 single-source generator deferred: ZONE_CONFIG and ADMIN_PUBKEYS hand-synced across 3-4 surfaces with no generator — *plausible*
 - **Category:** gap
@@ -276,7 +276,7 @@
 
 ### (stubs-adrs-quality) branding.rs dreamlab_zone_names() is stale and dead: returns a legacy 3-zone model contradicting the shipped 4-zone config — *plausible*
 - **Category:** stub-or-unfinished
-- **Detail:** dreamlab_zone_names() returns the fixed 3-tuple ('Lobby','dreamlab','MiniMooNoir') mapped to kit default zone ids home/members/private, but the shipped zone model is four zones public/minimoonoir/family/business (dreamlab.toml + relay ZONE_CONFIG + deploy.yml). The function is called by nothing except its own test dreamlab_zone_names_match_legacy, and the kit consumes zones via ZONE_CONFIG vars, n
+- **Detail:** dreamlab_zone_names() returns the fixed 3-tuple ('Lobby','DreamLab','MiniMooNoir') mapped to kit default zone ids home/members/private, but the shipped zone model is four zones public/minimoonoir/family/business (dreamlab.toml + relay ZONE_CONFIG + deploy.yml). The function is called by nothing except its own test dreamlab_zone_names_match_legacy, and the kit consumes zones via ZONE_CONFIG vars, n
 - **Evidence:** forum-config/src/branding.rs:29-37 (dreamlab_zone_names, 3-zone legacy) vs forum-config/dreamlab.toml:71-106 (4 zones); branding.rs:50-55 (only caller is the test); branding.rs:9-11 (deleted community-forum-rs design-tokens.css path)
 - **Decision:** Delete dreamlab_zone_names() (or regenerate zone display names from dreamlab.toml [[zones]]); fix or remove the branding.rs doc reference to the deleted design-tokens.css; fold dreamlab_branding() into the O1/O2 generator so branding is single-sourced too.
 

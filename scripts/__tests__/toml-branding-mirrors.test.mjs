@@ -110,17 +110,17 @@ describe("toml-branding-mirrors", () => {
 
   it("normalises TOML and Rust line continuations to the same welcome copy", () => {
     const expected =
-      "Welcome to the dreamlab AI Community Forum — a private space for trainers, builders, and the curious.";
+      "Welcome to the DreamLab AI Community Forum — a private space for trainers, builders, and the curious.";
     expect(readTomlBranding(ROOT).welcome_copy).toBe(expected);
     expect(readRsBranding(ROOT).welcome_copy).toBe(expected);
   });
 
   it("flags a dreamlab.toml node_name edit that branding.rs missed", () => {
-    const dir = writeFixture({ tomlEdits: (t) => t.replace("MINIMOONOIR", "dreamlab BBS") });
+    const dir = writeFixture({ tomlEdits: (t) => t.replace("MINIMOONOIR", "DREAMLAB BBS") });
     try {
       const errors = compareBranding(dir).errors.join("\n");
       expect(errors).toMatch(/toml-branding: MIRROR DRIFT - .*node_name/);
-      expect(errors).toContain("dreamlab BBS");
+      expect(errors).toContain("DREAMLAB BBS");
       expect(errors).toContain("MINIMOONOIR");
     } finally {
       rmSync(dir, { recursive: true, force: true });

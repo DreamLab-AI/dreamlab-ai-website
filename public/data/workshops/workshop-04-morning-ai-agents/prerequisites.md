@@ -271,10 +271,13 @@ If your organisation blocks outbound traffic, ensure these domains are accessibl
 
 ### During the Workshop
 1. Check the troubleshooting section above
-2. Ask your AI assistant, pasting the error message
+2. Ask in the workshop chat or Discord channel
+3. Flag the instructor -- setup issues are priority in the first 15 minutes
 
 ### After the Workshop
-- Questions about this course? [Contact dreamlab](/contact/).
+- Workshop Discord channel for ongoing support
+- Email: workshop@dreamlab.ai
+- Office hours: Fridays 14:00-15:00 GMT
 - All workshop materials remain available on this site
 
 ## What Comes Next

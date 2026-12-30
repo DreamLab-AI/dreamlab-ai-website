@@ -1,7 +1,7 @@
 /**
  * End-to-End Search API Simulation Test
  *
- * Simulates the complete dreamlab semantic search pipeline:
+ * Simulates the complete DreamLab semantic search pipeline:
  *   1. Generate 500 simulated message embeddings (384-dim, L2-normalised)
  *   2. Ingest into a mock R2 store (JSON file)
  *   3. Query with cosine similarity
@@ -129,7 +129,7 @@ async function testRvfHnsw(messages, queryVec, k) {
 // ── Main ─────────────────────────────────────────────────────────────
 
 async function main() {
-  console.log('=== dreamlab Search API End-to-End Simulation ===');
+  console.log('=== DreamLab Search API End-to-End Simulation ===');
   console.log(`  Messages: ${MESSAGE_COUNT}, DIM: ${DIM}, Channels: ${CHANNELS.length}\n`);
 
   const messages = generateMessages(MESSAGE_COUNT);

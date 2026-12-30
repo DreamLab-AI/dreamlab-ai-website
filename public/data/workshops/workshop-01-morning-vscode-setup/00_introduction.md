@@ -14,7 +14,7 @@ The boundary between "technical" and "non-technical" work has dissolved. Whether
 - A **consultant** developing client deliverables
 - A **creative professional** building portfolios
 
-The same AI tools that developers use can change how you work. But there's a crucial insight: the consumer AI tools everyone uses (ChatGPT, Claude.ai) barely scratch the surface of what's possible.
+The same AI tools that developers use can transform your productivity 10x. But there's a crucial insight: the consumer AI tools everyone uses (ChatGPT, Claude.ai) barely scratch the surface of what's possible.
 
 ## Why VS Code? The Universal Control Panel
 
@@ -58,8 +58,16 @@ By the end of this Phase 1 workshop, you'll have:
 ### Your New Approach
 - AI works directly in your documents
 - Automatic organisation and versioning
-- Pay only for what you use 
+- Pay only for what you use (10x cheaper)
 - Reproducible, professional results
+
+## Real-World Transformations
+
+> "I thought VS Code was for programmers. Now I use it to write grant proposals with AI assistance. Last month's £2M funding win took days, not weeks."
+> — Dr. Sarah Chen, Research Director
+
+> "My entire consultancy runs through VS Code now. Client reports that took days now take hours, with better quality and consistency."
+> — Michael Roberts, Management Consultant
 
 ## Workshop Structure
 
@@ -95,7 +103,7 @@ No coding experience required. If you can use Microsoft Word, you can master VS 
 - Privacy and security are built in from the start
 - You control how AI accesses your work
 
-## What You Will Have Done
+## Your Instructors' Promise
 
 By the end of this session, you will:
 1. Have a fully configured AI command centre

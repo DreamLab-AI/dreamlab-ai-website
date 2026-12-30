@@ -236,7 +236,17 @@ If you encounter setup issues:
    - [Railway Docs](https://docs.railway.app/)
    - [GitHub Docs](https://docs.github.com/)
 
-Questions about this course? [Contact dreamlab](/contact/).
+2. **Workshop Discord Channel**
+   - Ask questions in `#phase-9-help`
+   - Share error messages and screenshots
+
+3. **Office Hours**
+   - Schedule 15-minute session before workshop
+   - Available Monday-Friday, 9 AM - 5 PM
+
+4. **Day-Of Support**
+   - Arrive 15 minutes early for setup help
+   - Teaching assistants available
 
 ---
 

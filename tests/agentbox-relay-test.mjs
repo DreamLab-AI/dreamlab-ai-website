@@ -105,7 +105,7 @@ async function main() {
       tags: [],
       content: JSON.stringify({
         name: 'AgentBox-Bot',
-        display_name: 'AgentBox Bot (dreamlab)',
+        display_name: 'AgentBox Bot (DreamLab)',
         about: 'Agentbox autonomous agent — federation test',
       }),
     });
@@ -120,7 +120,7 @@ async function main() {
       tags: [],
       content: JSON.stringify({
         name: 'AgentBox-Bot',
-        display_name: 'AgentBox Bot (dreamlab)',
+        display_name: 'AgentBox Bot (DreamLab)',
         about: 'Agentbox autonomous agent — federation test',
       }),
     });

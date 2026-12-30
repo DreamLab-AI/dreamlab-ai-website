@@ -1,4 +1,4 @@
-# dreamlab Forum Operator Overlay
+# DreamLab Forum Operator Overlay
 
 This package is the **operator-specific overlay** sitting on top of the
 generic `nostr-bbs-*` kit crates living in the `nostr-rust-forum` repo.
@@ -9,7 +9,7 @@ generic `nostr-bbs-*` kit crates living in the `nostr-rust-forum` repo.
 |-------------------------------------|----------------------------------------------------------------------|
 | `Cargo.toml`                        | Exact crates.io pins on `nostr-bbs-{core,config,mesh,rate-limit}` (`=1.0.0-beta.29`); the kit commit the workers and clients build from is `KIT_REF` in the workflows |
 | `dreamlab.toml`                     | Operator-supplied config consumed by `nostr_bbs_config::load_from_*` |
-| `src/branding.rs`                   | dreamlab `BrandingConfig` populator (theme, logos, copy, zones)      |
+| `src/branding.rs`                   | DreamLab `BrandingConfig` populator (theme, logos, copy, zones)      |
 | `src/workers.rs`                    | Per-worker entry shims + rate-limit wiring (overlay applied at the wrangler routing level — there is no kit `dispatch` API; see the module doc comment) |
 | `deploy/<worker>.wrangler.toml`     | Preserved CF resource IDs for D2 zero-downtime route handover        |
 
@@ -174,9 +174,9 @@ Feature flags live in `dreamlab.toml` under `[features]`:
 
 ## Link previews
 
-The browser requests cards from `dreamlab-link-preview-v2`. The Worker caches them and fetches rich previews directly for hosts in `[preview].allowed_hosts`. For other public sites it sends the URL to the dreamlab VPS fetcher in a NIP-59 encrypted request over the forum relay. The fetcher returns the page title, description and site name. Each request expires after 12 seconds.
+The browser requests cards from `dreamlab-link-preview-v2`. The Worker caches them and fetches rich previews directly for hosts in `[preview].allowed_hosts`. For other public sites it sends the URL to the DreamLab VPS fetcher in a NIP-59 encrypted request over the forum relay. The fetcher returns the page title, description and site name. Each request expires after 12 seconds.
 
-`PREVIEW_PUBLIC_SITES` enables this path for links in encrypted threads. Opening an older thread can therefore send a previously posted URL to dreamlab’s preview service. The relay carries the URL and reply inside encrypted messages. The browser does not need to regenerate posts.
+`PREVIEW_PUBLIC_SITES` enables this path for links in encrypted threads. Opening an older thread can therefore send a previously posted URL to DreamLab’s preview service. The relay carries the URL and reply inside encrypted messages. The browser does not need to regenerate posts.
 
 The two `[[ingress]]` entries admit messages addressed to the preview services. The VPS process uses a dedicated service identity and makes outbound connections. Stratum node keys and administrator credentials are outside this path. To check the service, request a card for a public HTML page outside the direct-fetch list and verify its title in the forum. A successful relay subscription alone does not verify that the fetcher has answered.
 
@@ -209,7 +209,7 @@ agent_pubkeys = [
 The workers and clients build from the `nostr-rust-forum` commit pinned as
 `KIT_REF` (see `docs/architecture/kit-compatibility-record.md` for the current
 one), which includes the JSS Solid surface from `solid-pod-rs` (`0.5.0-alpha.24`
-as of 2026-11-22) plus the dreamlab `POD_BASE_URL` integration fix. On Cloudflare Workers the live pieces
+as of 2026-11-22) plus the DreamLab `POD_BASE_URL` integration fix. On Cloudflare Workers the live pieces
 are authenticated pod creation, federated NIP-05, TypeIndex/media provisioning,
 Solid browser headers, and correct public WebID URLs. Native-only export,
 pod-stored key provisioning, and git-init remain disabled here.
@@ -274,7 +274,7 @@ clone_url_base = "https://pods.dreamlab-ai.com"  # surfaces in forum-client
 
 | Field | Default | Operational implication |
 |-------|---------|-------------------------|
-| `enabled` | `false` on the dreamlab CF deployment | When `true`, the pod backend `git init`'s each pod at creation with `receive.denyCurrentBranch=updateInstead`. Stays `false` here because **CF Workers cannot spawn subprocesses** — see NRF `docs/adr/ADR-089-git-pods-cf-workers-limitation.md` in the nostr-rust-forum repo — and lying about it in config would be worse than disabling it. Flip on for non-CF backends (e.g. agentbox, self-hosted native solid-pod-rs). |
+| `enabled` | `false` on the DreamLab CF deployment | When `true`, the pod backend `git init`'s each pod at creation with `receive.denyCurrentBranch=updateInstead`. Stays `false` here because **CF Workers cannot spawn subprocesses** — see NRF `docs/adr/ADR-089-git-pods-cf-workers-limitation.md` in the nostr-rust-forum repo — and lying about it in config would be worse than disabling it. Flip on for non-CF backends (e.g. agentbox, self-hosted native solid-pod-rs). |
 | `auto_init` | `true` | Informational. Takes effect only when `enabled = true`; pre-armed so non-CF operators only have to flip `enabled`. |
 | `default_branch` | `"main"` | Branch name used by `git init`. Pinned per JSS #471 contract. |
 | `clone_url_base` | `https://pods.dreamlab-ai.com` | Base URL the forum-client uses to compose `git clone` instructions when surfacing the per-pod repository to members. Empty disables the UI hint. |
@@ -298,7 +298,7 @@ Three zones with cohort-based access control:
 | Zone | Display Name | Required Cohorts |
 |------|-------------|-----------------|
 | `home` | Lobby | home, lobby, approved |
-| `members` | dreamlab | members, trainers, trainees, ai-agents, agent, business, business-only |
+| `members` | DreamLab | members, trainers, trainees, ai-agents, agent, business, business-only |
 | `private` | MiniMooNoir | private, private-only, private-business |
 
 ## Status

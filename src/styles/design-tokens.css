@@ -1,92 +1,400 @@
 /* ============================================
- * dlm: the site's design tokens (every width)
- * Tailwind reads these as bg-dlm-*, text-dlm-*, border-dlm-*. The type
- * scale, spacing and widths are in tailwind.config.ts. The forum client's
- * tokens belong to the pinned kit and are not copied here.
+ * DreamLab Design System — Shared Tokens
+ * Used by both React marketing site and Leptos forum
+ *
+ * Canonical source (React marketing site): src/styles/design-tokens.css
+ * The forum client's design tokens are owned by the pinned kit
+ * (nostr-rust-forum crates/nostr-bbs-forum-client), not copied here.
+ * ============================================ */
+
+/* -- Color Tokens --------------------------------- */
+
+:root {
+  /* Zone / track accent colors */
+  --dl-accent-green: 34, 197, 94;        /* Fairfield Family / Cyber & Trust */
+  --dl-accent-purple: 168, 85, 247;      /* Minimoonoir / Immersive & XR */
+  --dl-accent-pink: 236, 72, 153;        /* DreamLab / Creative Tech */
+  --dl-accent-sky: 56, 189, 248;         /* AI Agents / AI & Autonomous */
+  --dl-accent-amber: 245, 158, 11;       /* Enterprise Innovation / Brand primary */
+  --dl-accent-blue: 96, 165, 250;        /* Engineering / Deep-tech */
+
+  /* Surface & glass primitives */
+  --dl-surface-dark: #111827;
+  --dl-card-bg: rgba(31, 41, 55, 0.5);
+  --dl-card-border: rgba(55, 65, 81, 0.5);
+  --dl-glass-bg: rgba(17, 24, 39, 0.8);
+  --dl-glass-border: rgba(55, 65, 81, 0.3);
+
+  /* Glow intensities */
+  --dl-glow-ambient: 0 0 20px rgba(var(--dl-accent-amber), 0.15);
+  --dl-glow-strong: 0 0 30px rgba(var(--dl-accent-amber), 0.25);
+}
+
+/* -- Glass Card ----------------------------------- */
+
+.glass-card {
+  background: var(--dl-card-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--dl-card-border);
+  border-radius: 12px;
+}
+
+.glass-card-interactive {
+  background: var(--dl-card-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--dl-card-border);
+  border-radius: 12px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.25s ease,
+              border-color 0.25s ease;
+  cursor: pointer;
+}
+
+.glass-card-interactive:hover {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: 0 0 24px rgba(var(--dl-accent-amber), 0.12),
+              0 8px 32px rgba(0, 0, 0, 0.3);
+  border-color: rgba(var(--dl-accent-amber), 0.3);
+}
+
+.glass-card-interactive:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+/* -- Mesh Background ------------------------------ */
+
+.mesh-bg {
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(var(--dl-accent-amber), 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(var(--dl-accent-blue), 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(var(--dl-accent-purple), 0.03) 0%, transparent 50%),
+    var(--dl-surface-dark);
+  animation: dl-mesh-drift 20s ease-in-out infinite alternate;
+}
+
+@keyframes dl-mesh-drift {
+  0% { background-position: 0% 0%, 100% 0%, 50% 100%; }
+  100% { background-position: 100% 100%, 0% 100%, 50% 0%; }
+}
+
+/* -- Aurora Shimmer ------------------------------- */
+
+.aurora-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.aurora-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(var(--dl-accent-amber), 0.04) 40%,
+    rgba(var(--dl-accent-blue), 0.06) 50%,
+    rgba(var(--dl-accent-purple), 0.04) 60%,
+    transparent 70%
+  );
+  animation: dl-aurora-sweep 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes dl-aurora-sweep {
+  0% { transform: translateX(-100%) rotate(30deg); }
+  100% { transform: translateX(200%) rotate(30deg); }
+}
+
+/* -- Ambient Orbs --------------------------------- */
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: dl-ambient-float 20s ease-in-out infinite,
+             dl-ambient-fade-in 2s ease-out forwards;
+}
+
+.ambient-orb-1 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(var(--dl-accent-amber), 0.08) 0%, transparent 70%);
+  top: -10%;
+  left: -5%;
+  animation-delay: 0s;
+}
+
+.ambient-orb-2 {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(var(--dl-accent-blue), 0.06) 0%, transparent 70%);
+  bottom: 5%;
+  right: -8%;
+  animation-delay: -7s;
+  animation-duration: 25s;
+}
+
+.ambient-orb-3 {
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(var(--dl-accent-amber), 0.05) 0%, transparent 70%);
+  top: 40%;
+  right: 15%;
+  animation-delay: -13s;
+  animation-duration: 30s;
+}
+
+@keyframes dl-ambient-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(30px, -20px) scale(1.05); }
+  50% { transform: translate(-15px, 25px) scale(0.95); }
+  75% { transform: translate(20px, 10px) scale(1.02); }
+}
+
+@keyframes dl-ambient-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* -- Ambient Breathing Glow ----------------------- */
+
+@keyframes dl-ambient-breathe {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+
+.animate-ambient-breathe {
+  animation: dl-ambient-breathe 6s ease-in-out infinite;
+}
+
+/* -- Gradient Border (Animated) ------------------- */
+
+.gradient-border {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--dl-accent-amber), 0.6),
+    rgba(var(--dl-accent-amber), 0.2),
+    rgba(var(--dl-accent-blue), 0.4),
+    rgba(var(--dl-accent-amber), 0.6)
+  );
+  background-size: 300% 300%;
+  animation: dl-gradient-border-rotate 4s ease-in-out infinite;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+}
+
+@keyframes dl-gradient-border-rotate {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* -- Candy Gradient Text -------------------------- */
+
+.candy-gradient {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--dl-accent-amber)) 0%,
+    rgb(245, 158, 11) 20%,
+    rgb(249, 115, 22) 40%,
+    rgb(239, 68, 68) 60%,
+    rgb(var(--dl-accent-purple)) 80%,
+    rgb(var(--dl-accent-amber)) 100%
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: dl-candy-shift 5s ease-in-out infinite;
+}
+
+@keyframes dl-candy-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* -- Brand Gradient Text (Amber) ------------------ */
+
+.gradient-text {
+  background: linear-gradient(135deg,
+    rgb(var(--dl-accent-amber)),
+    rgb(245, 158, 11),
+    rgb(217, 119, 6)
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* -- Skeleton Loading ----------------------------- */
+
+.skeleton {
+  background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%);
+  background-size: 200% 100%;
+  animation: dl-shimmer 1.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+@keyframes dl-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* -- Hover Lift ----------------------------------- */
+
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--dl-glow-ambient);
+}
+
+/* -- Neon Pulse (Badge / Notification) ------------ */
+
+.neon-pulse {
+  position: relative;
+}
+
+.neon-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: rgba(var(--dl-accent-amber), 0.4);
+  filter: blur(6px);
+  opacity: 0;
+  animation: dl-neon-throb 2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes dl-neon-throb {
+  0%, 100% { opacity: 0; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+/* -- Scrollbar Utilities -------------------------- */
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* -- Fade-in Utility ------------------------------ */
+
+@keyframes dl-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: dl-fade-in 0.3s ease-out;
+}
+
+/* -- Reduced Motion ------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb,
+  .aurora-shimmer::after,
+  .gradient-border::before,
+  .neon-pulse::after {
+    animation: none !important;
+  }
+
+  .ambient-orb {
+    opacity: 0.5;
+  }
+
+  .animate-ambient-breathe {
+    animation: none;
+  }
+
+  .glass-card-interactive:hover {
+    transform: none;
+  }
+
+  .candy-gradient,
+  .gradient-text {
+    animation: none;
+  }
+
+  .skeleton {
+    animation: none;
+    background: #1f2937;
+  }
+}
+
+/* ============================================
+ * MOBILE SURFACE TOKENS (≤767px) — mobile redesign
+ * Appended, never modifying the blocks above. Desktop and data
+ * visualisations keep the --dl-accent-* palette unchanged.
+ * See design_handoff_mobile_redesign / TOKENS.md §11.
  * ============================================ */
 
 :root {
-  /* Surfaces */
-  --dlm-base:       14 14 17;     /* #0E0E11 page */
-  --dlm-sunken:     11 11 14;     /* #0B0B0E footer, code */
-  --dlm-raised:     23 23 28;     /* #17171C closing band, menus */
+  /* Surfaces — base moves to the hero's warmer anthracite */
+  --dl-m-base:        #0E0E11;   /* page background */
+  --dl-m-sunken:      #0B0B0E;   /* footer, sticky action bar, code blocks */
+  --dl-m-raised:      #17171C;   /* selectable cards, media wells */
+  --dl-m-hairline:    rgba(255,255,255,.08);   /* list rules between items */
+  --dl-m-hairline-2:  rgba(255,255,255,.12);   /* chip / outline-button borders */
+  --dl-m-field:       rgba(255,255,255,.03);   /* input fill */
 
-  /* Lines: structure is drawn with these, not with boxes */
-  --dlm-hairline:   rgb(255 255 255 / 0.12);
-  --dlm-hairline-2: rgb(255 255 255 / 0.24);   /* outline controls */
-  --dlm-field:      rgb(255 255 255 / 0.03);
+  /* Text — never below .35 alpha */
+  --dl-m-fg:          #FAFAFA;                  /* headings, list titles, quotes */
+  --dl-m-body:        rgba(250,250,250,.62);    /* paragraphs */
+  --dl-m-muted:       rgba(250,250,250,.45);    /* meta, mono labels, counts */
+  --dl-m-faint:       rgba(250,250,250,.35);    /* chevrons, copyright, done-state */
 
-  /* Text: contrast on --dlm-base is about 18:1, 10:1 and 7:1 */
-  --dlm-fg:         250 250 250;
-  --dlm-body:       rgb(250 250 250 / 0.74);
-  --dlm-muted:      rgb(250 250 250 / 0.6);
-
-  /* The one action colour. Ink on action is about 7:1 */
-  --dlm-action:     6 182 212;    /* #06B6D4 fill */
-  --dlm-ink:        4 32 42;      /* #04202A label on the fill */
-  --dlm-bright:     34 211 238;   /* #22D3EE links, focus, hover */
-
-  --dlm-header-h:   3.5rem;
+  /* Action — one accent per screen; solid cyan, not the desktop gradient */
+  --dl-m-action:      #06B6D4;                  /* primary button fill */
+  --dl-m-action-ink:  #04202A;                  /* label on cyan fill (≈8.9:1) */
+  --dl-m-action-br:   #22D3EE;                  /* links, eyebrows, dots, active tab */
+  --dl-m-action-tint: rgba(34,211,238,.12);     /* selected chip / card fill */
 }
 
-@media (min-width: 1024px) {
-  :root { --dlm-header-h: 4.5rem; }
-}
-
-/* Below 1024px a floating button always sits over some text or button, so
-   inside the site shell, and on pages marked .dl-chat-inflow, the chat button is instead the last thing on the page,
-   and the menu has an entry for it. */
-@media (max-width: 1023px) {
-  body:has(.dl-site, .dl-chat-inflow) .dl-chat-button {
-    position: static;
-    display: flex;
-    width: 100%;
+@media (max-width: 767px) {
+  /* Glass cards collapse to hairline-separated rows on mobile.
+     This single block reflows every outcome / co-create card
+     without touching a .tsx file. */
+  .glass-card,
+  .glass-card-interactive {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0;
+    border-top: 1px solid var(--dl-m-hairline);
     border-radius: 0;
-    border-width: 1px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    height: calc(3.5rem + env(safe-area-inset-bottom));
   }
-  body:has(.dl-site, .dl-chat-inflow) .dl-chat-panel { bottom: calc(1rem + env(safe-area-inset-bottom)); }
-  body:has(.dl-site, .dl-chat-inflow) .dl-chat-label { position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
-}
+  .glass-card-interactive:hover { transform: none; box-shadow: none; }
 
-/* Inside the site shell (SiteLayout adds .dl-site) the shadcn variables take the
-   same palette, so form controls, toasts and dialogs match without restyling. */
-:root:has(.dl-site) {
-  --background: 240 10% 6%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 10%;
-  --popover: 240 10% 10%;
-  --primary: 189 94% 43%;
-  --primary-foreground: 196 83% 9%;
-  --muted-foreground: 240 2% 63%;
-  --border: 240 3% 17%;
-  --input: 240 3% 27%;
-  --ring: 188 86% 53%;
-  --radius: 0.5rem;
-  scroll-behavior: auto;
-  scroll-padding-top: calc(var(--dlm-header-h) + 1.5rem);
+  /* No ambient motion below md — a touch device has no hover and
+     these animations are pure paint cost. */
+  .ambient-orb,
+  .aurora-shimmer::after { display: none; }
 }
-
-/* index.css forces every link and button to 44px. In .dl-site the components
-   set their own targets, so links inside sentences flow as text. :where()
-   keeps these rules weaker than any utility class. */
-:where(.dl-site) a,
-:where(.dl-site) button { min-height: 0; min-width: 0; }
-:where(.dl-site) p a,
-:where(.dl-site) li a,
-:where(.dl-site) span a { display: inline; padding: 0; }
-
-.dl-skip-link {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 100;
-  padding: 0.75rem 1.25rem;
-  border-radius: 0.5rem;
-  background: rgb(var(--dlm-action));
-  color: rgb(var(--dlm-ink));
-  font-weight: 600;
-  transform: translateY(-200%);
-}
-.dl-skip-link:focus { transform: none; }

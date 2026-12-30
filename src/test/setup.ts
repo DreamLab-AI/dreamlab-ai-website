@@ -3,8 +3,10 @@
 // for use in all test files via the global `expect`.
 import "@testing-library/jest-dom/vitest";
 
-// jsdom does not implement matchMedia, which some dependencies read. The stub
-// answers matches:false to every query.
+// jsdom does not implement matchMedia. Components branch on useIsMobile /
+// useIsMobileSync (which read it during render), so tests need a stub. Default
+// matches:false → components render their desktop tree under test, which is what
+// the page tests assert against.
 if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
   window.matchMedia = ((query: string) => ({
     matches: false,

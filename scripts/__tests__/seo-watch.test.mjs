@@ -11,7 +11,7 @@ import { scrubSecrets, redactHeaders } from '../seo-watch/lib/safety.mjs';
 import { decideAdvise, buildPrompt, monthTokens } from '../seo-watch/lib/advise.mjs';
 
 const ORIGIN = 'https://dreamlab-ai.com';
-const page = (url, { title = 'AI & Agents Residential Training in the Lake District | dreamlab', desc = 'Residential AI and agentic training in the Lake District, Cumbria. Teams build with specialists in AI, XR, cyber trust and creative technology.', canonical = url, extraHead = '', body = `<main><h1>Applied Innovation Lab</h1><p>${'Real content. '.repeat(30)}</p></main>`, lang = 'en-GB' } = {}) => `<!doctype html><html${lang ? ` lang="${lang}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+const page = (url, { title = 'AI & Agents Residential Training in the Lake District | DreamLab', desc = 'Residential AI and agentic training in the Lake District, Cumbria. Teams build with specialists in AI, XR, cyber trust and creative technology.', canonical = url, extraHead = '', body = `<main><h1>Applied Innovation Lab</h1><p>${'Real content. '.repeat(30)}</p></main>`, lang = 'en-GB' } = {}) => `<!doctype html><html${lang ? ` lang="${lang}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${title}</title><meta name="description" content="${desc}">
 <link rel="canonical" href="${canonical}">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${ORIGIN}/images/venue/aerial.webp"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
@@ -89,7 +89,7 @@ describe('sitemap and llms.txt', () => {
     expect(r.out.map((f) => f.check).sort()).toEqual(['sitemap-duplicates', 'sitemap-foreign-origin', 'sitemap-lastmod-future', 'sitemap-small']);
   });
   test('llms.txt shape and links', () => {
-    const r = C.analyseLlms(`# dreamlab\n\n> Summary\n\n- [Programmes](${ORIGIN}/programmes/)\n- [Full](${ORIGIN}/llms-full.txt)\n`, { origin: ORIGIN });
+    const r = C.analyseLlms(`# DreamLab\n\n> Summary\n\n- [Programmes](${ORIGIN}/programmes/)\n- [Full](${ORIGIN}/llms-full.txt)\n`, { origin: ORIGIN });
     expect(r.out).toEqual([]);
     expect(r.links).toHaveLength(2);
     expect(C.analyseLlms('hello', { origin: ORIGIN }).out.map((f) => f.check)).toEqual(expect.arrayContaining(['llms-title', 'llms-summary', 'llms-no-links', 'llms-no-full']));
@@ -223,7 +223,7 @@ describe('advise decision and prompt', () => {
   });
   test('prompt carries findings, cool-down marks and the allowlisted sources, and is capped', () => {
     const audit = { findings: [C.finding('title-length', 'low', `${ORIGIN}/`, 'x')], roster: ['a'], sources: { sitemapCount: 199 }, notes: [], lighthouse: {}, parity: { pages: 1 } };
-    const p = buildPrompt({ date: '2026-10-12', origin: ORIGIN, audit, ledgerTail: [], sources: { 'public/llms.txt': '# dreamlab' }, references: { 'index.html': '<html>' }, allowlist: ['public/llms.txt'], cooldown: { 'public/robots.txt': '2026-10-30' }, blocked: 'open proposal awaits review', maxChars: 100_000 });
+    const p = buildPrompt({ date: '2026-10-12', origin: ORIGIN, audit, ledgerTail: [], sources: { 'public/llms.txt': '# DreamLab' }, references: { 'index.html': '<html>' }, allowlist: ['public/llms.txt'], cooldown: { 'public/robots.txt': '2026-10-30' }, blocked: 'open proposal awaits review', maxChars: 100_000 });
     expect(p.user).toContain('- public/robots.txt until 2026-10-30');
     expect(p.user).toContain('=== FILE: public/llms.txt ===');
     expect(p.user).toContain('=== REFERENCE: index.html ===');

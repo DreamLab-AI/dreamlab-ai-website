@@ -2,7 +2,7 @@
   "name": "keybase-to-nostr-migration",
   "private": true,
   "version": "0.1.0",
-  "description": "Local utility: migrate a Keybase team (channels, users, messages) onto the dreamlab Nostr relay",
+  "description": "Local utility: migrate a Keybase team (channels, users, messages) onto the DreamLab Nostr relay",
   "type": "module",
   "scripts": {
     "start": "node server.mjs",

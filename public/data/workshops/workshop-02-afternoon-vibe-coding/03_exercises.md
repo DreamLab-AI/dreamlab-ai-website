@@ -275,7 +275,7 @@ https://YOUR-USERNAME.github.io/my-vibe-site/
 It may take 1-2 minutes for the first deployment.
 
 **Step 5 — Share (1 minute):**
-Send the URL to a friend or colleague. You just deployed a website.
+Send the URL to a friend, colleague, or the workshop chat. You just deployed a website.
 
 ### Success Criteria
 - [ ] Page is accessible at a public URL

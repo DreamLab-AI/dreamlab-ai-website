@@ -4,7 +4,6 @@
   "always_pages": [
     "/",
     "/programmes/",
-    "/agent-security/",
     "/co-create/",
     "/research/",
     "/ecosystem/",
@@ -79,7 +78,7 @@
     "model": "sonar",
     "queries": [
       "residential AI training courses in the Lake District UK",
-      "dreamlab AI consulting Cumbria",
+      "DreamLab AI consulting Cumbria",
       "free self-guided AI agents curriculum Claude Code workshops",
       "applied innovation lab AI XR cyber trust UK team training"
     ]

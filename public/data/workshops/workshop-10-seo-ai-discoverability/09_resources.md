@@ -54,9 +54,9 @@ If a link has moved, search the vendor's site for "crawler" or the bot name; eve
 - **[Agent Orchestration & Safety](/workshops/workshop-04-afternoon-orchestration/)** — why prompt injection in web content is an attack, not a tactic.
 - **[Claude Code Mastery](/workshops/workshop-08-claude-code/)** — automate the audits in Chapter 8.
 
-## The dreamlab Case Study
+## The DreamLab Case Study
 
-The dreamlab site's own AI-visibility work is recorded in ADR-043 ("AI Search Visibility — Server-HTML Depth, Schema Hygiene, FAQ Layer") in the [site repository](https://github.com/DreamLab-AI/dreamlab-ai-website). Its live outputs are public:
+The DreamLab site's own AI-visibility work is recorded in ADR-043 ("AI Search Visibility — Server-HTML Depth, Schema Hygiene, FAQ Layer") in the [site repository](https://github.com/DreamLab-AI/dreamlab-ai-website). Its live outputs are public:
 
 - [dreamlab-ai.com/robots.txt](https://dreamlab-ai.com/robots.txt)
 - [dreamlab-ai.com/llms.txt](https://dreamlab-ai.com/llms.txt)
@@ -75,4 +75,4 @@ This module completes the self-guided curriculum. If you want to apply it to you
 
 ---
 
-*A dreamlab AI Self-Guided Workshop | Last Updated: October 2026*
+*A DreamLab AI Self-Guided Workshop | Last Updated: October 2026*

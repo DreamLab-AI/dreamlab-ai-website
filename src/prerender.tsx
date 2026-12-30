@@ -1,7 +1,6 @@
 // Build-only entry: renders the public React pages with their real source data.
 // This module is loaded by Vite's SSR transform, never imported by the client.
 import { readFileSync, existsSync } from 'node:fs';
-import type { ComponentType } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter, Routes, Route } from 'react-router';
 import { TooltipProvider } from './components/ui/tooltip';
@@ -10,7 +9,6 @@ import { mergeOGConfig, type OGMetaConfig } from './lib/og-meta';
 import { parseTeamMarkdown } from './lib/markdown';
 import Index from './pages/Index';
 import Programmes from './pages/Programmes';
-import AgentSecurity from './pages/AgentSecurity';
 import CoCreate from './pages/CoCreate';
 import Research from './pages/Research';
 import Ecosystem from './pages/Ecosystem';
@@ -24,7 +22,7 @@ import Privacy from './pages/Privacy';
 import ClickThrough from './pages/ClickThrough';
 
 const marketing = {
-  '/': Index, '/programmes': Programmes, '/agent-security': AgentSecurity, '/co-create': CoCreate,
+  '/': Index, '/programmes': Programmes, '/co-create': CoCreate,
   '/research': Research, '/ecosystem': Ecosystem, '/team': Team,
   '/workshops': Workshops, '/testimonials': Testimonials, '/ventures': Ventures,
   '/contact': Contact, '/privacy': Privacy, '/clickthrough': ClickThrough,
@@ -36,7 +34,7 @@ export const hiddenPaths = new Set(['/clickthrough']);
 
 export function renderPage(url: string) {
   let config: Partial<OGMetaConfig> | undefined;
-  const Page = (marketing as Record<string, ComponentType | undefined>)[url];
+  const Page = marketing[url as keyof typeof marketing];
   let element;
   if (url === '/team') {
     const manifest = JSON.parse(readFileSync('public/data/team/manifest.json', 'utf8'));

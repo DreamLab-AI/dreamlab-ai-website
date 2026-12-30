@@ -226,7 +226,7 @@ volumes:
 
 ---
 
-## Next Steps in the dreamlab Workshop Series
+## Next Steps in the DreamLab Workshop Series
 
 Now that you understand containerisation, you're well prepared for:
 
@@ -257,4 +257,4 @@ Happy containerising.
 
 ---
 
-*Workshop created June 2026 for dreamlab AI. Docker Engine 27.x, Docker Desktop 4.x, Dev Containers specification 0.7+.*
+*Workshop created June 2026 for DreamLab AI. Docker Engine 27.x, Docker Desktop 4.x, Dev Containers specification 0.7+.*

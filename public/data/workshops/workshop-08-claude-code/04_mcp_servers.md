@@ -293,4 +293,4 @@ This is beyond the scope of this workshop, but the [MCP documentation](https://m
 
 ---
 
-*dreamlab AI Self-Guided Workshop | June 2026*
+*DreamLab AI Self-Guided Workshop | June 2026*

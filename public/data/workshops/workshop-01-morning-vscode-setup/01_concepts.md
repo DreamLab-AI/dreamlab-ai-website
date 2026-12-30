@@ -156,7 +156,7 @@ Unlike web-based AI tools:
 
 ### The Learning Curve Reality
 
-![Learning timeline from day-one confusion to month-one mastery](/data/workshops/workshop-01-morning-vscode-setup/diagrams/01-learning-curve.svg)
+![Learning timeline from day-one confusion to month-one mastery, compounding into tenfold productivity](/data/workshops/workshop-01-morning-vscode-setup/diagrams/01-learning-curve.svg)
 
 ## Key Takeaways
 
@@ -173,7 +173,7 @@ Before moving to hands-on setup:
 
 1. What repetitive tasks in your work could benefit from AI automation?
 2. How much time do you currently spend copying between AI tools and documents?
-3. What would you do with the time you get back?
+3. What would you do with 10x more productive hours?
 
 ## Ready for Hands-On?
 

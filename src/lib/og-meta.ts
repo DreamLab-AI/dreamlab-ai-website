@@ -4,7 +4,6 @@
  */
 
 import { SITE_FACTS } from "@/data/site-facts";
-import { VENUE, type VenuePhoto } from "@/data/venue";
 
 export interface OGMetaConfig {
   title: string;
@@ -28,128 +27,109 @@ export interface OGMetaConfig {
 }
 
 const DEFAULT_CONFIG: Partial<OGMetaConfig> = {
-  siteName: 'dreamlab AI Consulting Ltd.',
+  siteName: 'DreamLab AI Consulting Ltd.',
   locale: 'en_GB',
   twitterCard: 'summary_large_image',
   twitterSite: '@thedreamlab',
   twitterCreator: '@thedreamlab',
+  imageWidth: 1200,
+  imageHeight: 630,
   type: 'website',
 };
 
 const BASE_URL = 'https://dreamlab-ai.com';
 
-type SocialImage = Pick<OGMetaConfig, 'image' | 'imageAlt' | 'imageWidth' | 'imageHeight'>;
-
-/** A photograph from src/data/venue.ts as a social card, with its real size. */
-const photo = ({ src, alt, width, height }: VenuePhoto): SocialImage => ({
-  image: `${BASE_URL}${src}`,
-  imageAlt: alt,
-  imageWidth: width,
-  imageHeight: height,
-});
-
-const DEFAULT_IMAGE = photo(VENUE.aerialHouseWide);
-
-/** Size assumed for a page that names its own image without giving one. */
-const CARD_SIZE = { imageWidth: 1200, imageHeight: 630 };
+// Social-card images must point at files that actually exist in public/.
+// There is no OG-image generation pipeline; we reuse site imagery.
+const OG_IMAGES = {
+  default: `${BASE_URL}/images/venue/aerial.webp`,
+  programmes: `${BASE_URL}/images/heroes/ai-commander-week.webp`,
+  coCreate: `${BASE_URL}/images/venue/labview2.webp`,
+  research: `${BASE_URL}/images/showcase/showcase-9.webp`,
+  workshops: `${BASE_URL}/images/heroes/creative-technology-fundamentals.webp`,
+  team: `${BASE_URL}/images/venue/fairfield-front.webp`,
+} as const;
 
 /**
- * Title, description and social card of every page. The titles and descriptions
- * are what search results show, so they follow the wording on the pages.
+ * Page-specific OG configurations
  */
-export const PAGE_OG_CONFIGS = {
+export const PAGE_OG_CONFIGS: Record<string, OGMetaConfig> = {
   home: {
-    title: 'AI & Agents Residential Training in the Lake District | dreamlab',
-    description: `Bring your team to the Lake District. Leave with a working prototype. One to three days, up to ${SITE_FACTS.teamMax} people, from ${SITE_FACTS.priceResidentialFrom} ${SITE_FACTS.priceResidentialUnit}. Led by Dr John O'Hare.`,
+    title: 'AI & Agents Residential Training in the Lake District | DreamLab',
+    description: `Residential AI and agentic training in the Lake District, Cumbria. DreamLab is an Applied Innovation Lab: teams build with ${SITE_FACTS.specialists} specialists in AI, XR, cyber trust and creative technology. Free self-guided AI curriculum.`,
     url: `${BASE_URL}/`,
-    ...DEFAULT_IMAGE,
+    image: OG_IMAGES.default,
+    imageAlt: 'DreamLab AI residential training facility in the Lake District',
   },
   programmes: {
-    title: 'AI Training Programmes, Lake District | dreamlab',
-    description: `Residential AI training in the Lake District, led by Dr John O'Hare. ${SITE_FACTS.programmes} programmes in AI agents, agent security, data, immersive work and creative technology, from ${SITE_FACTS.priceResidentialFrom} ${SITE_FACTS.priceResidentialUnit}.`,
+    title: 'Programmes | DreamLab Applied Innovation Lab',
+    description: 'Outcome-based residential programmes: scale innovation, operationalise AI, unlock geospatial intelligence, create immersive experiences, secure infrastructure, and modernise creative production. TRL 2-8, Lake District.',
     url: `${BASE_URL}/programmes`,
-    ...photo(VENUE.openPlan),
-  },
-  agentSecurity: {
-    title: 'AI Agent Security Training, Lake District | dreamlab',
-    description: `Secure your AI agents before you give them real access. One to three days for up to four people: threat model, permissions and approval design, and prioritised findings. From ${SITE_FACTS.priceResidentialFrom} per person per day.`,
-    url: `${BASE_URL}/agent-security`,
-    ...photo(VENUE.dining),
+    image: OG_IMAGES.programmes,
+    imageAlt: 'DreamLab Programme Tracks',
+    type: 'website',
   },
   coCreate: {
-    title: 'Build Sprints, Consulting and Co-creation | dreamlab',
-    description: `Build it with us: one-day build sprints from ${SITE_FACTS.priceSprintFrom}, and longer consulting and co-creation priced to scope. Led by Dr John O'Hare, with specialists brought in for your problem.`,
+    title: 'Co-Create With Us | DreamLab Applied Innovation Lab',
+    description: 'Embed your team in our Lake District innovation lab. Enterprise residencies, SME innovation sprints, and Innovate UK KTP partnerships for deep tech co-creation.',
     url: `${BASE_URL}/co-create`,
-    ...photo(VENUE.lounge),
+    image: OG_IMAGES.coCreate,
+    imageAlt: 'DreamLab Co-Creation Model',
   },
   research: {
-    title: 'Research: the Octave lab and AI agents | dreamlab',
-    description:
-      "Footage from Octave, the University of Salford mixed-reality lab where Dr John O'Hare was Technical Director from 2007 to 2022, with his co-authored book and the source of his agent work.",
+    title: 'Research Lineage | DreamLab Applied Innovation Lab',
+    description: '16 years of deep tech research (Octave 2007-2023) powering applied innovation. Multi-viewpoint immersive AI, nuclear decommissioning, collaborative intelligence.',
     url: `${BASE_URL}/research`,
-    image: `${BASE_URL}/images/showcase/showcase-0.webp`,
-    imageAlt: 'People standing inside a projected network of data in the Octave lab',
-    imageWidth: 1920,
-    imageHeight: 1085,
+    image: OG_IMAGES.research,
+    imageAlt: 'DreamLab Research Heritage',
   },
   ecosystem: {
-    title: 'VisionFlow, the agent stack behind dreamlab',
-    description:
-      'VisionFlow, the agent stack behind dreamlab, with public source: how agents sign requests, how people review changes, what can be checked, and the code for each part.',
+    title: 'VisionFlow Ecosystem | DreamLab AI',
+    description: 'The open software stack behind DreamLab: VisionClaw knowledge reasoning, the Loom model-swappable grounding façade, the Stratum shared sovereign node, solid-pod-rs data pods, the nostr-rust-forum community substrate, and the DreamLab edge deployment — one DID:Nostr identity spine.',
     url: `${BASE_URL}/ecosystem`,
-    ...DEFAULT_IMAGE,
+    image: OG_IMAGES.research,
+    imageAlt: 'VisionFlow six-substrate software ecosystem',
   },
   workshops: {
-    title: 'Free Self-Guided AI Workshops | dreamlab',
+    title: 'Self-Guided Workshops | DreamLab Applied Innovation Lab',
     description: 'Free self-guided AI curriculum covering AI APIs, Claude Code, Codex, local AI, RAG, agents, testing, publishing and AI search discovery. No registration required.',
     url: `${BASE_URL}/workshops`,
-    ...DEFAULT_IMAGE,
+    image: OG_IMAGES.workshops,
+    imageAlt: 'DreamLab Workshops - AI-Powered Knowledge Work',
   },
   team: {
-    title: "Dr John O'Hare and the Specialist Team | dreamlab",
-    description:
-      "Dr John O'Hare founded and leads dreamlab. Meet him, and the specialists in AI, security, immersive work, sound and engineering who join for your problem.",
+    title: 'Our Team | DreamLab Applied Innovation Lab',
+    description: 'Meet the DreamLab specialist network across AI, XR, cyber trust, audio and creative technology. Read biographies and choose expertise for your project.',
     url: `${BASE_URL}/team`,
-    ...photo(VENUE.front),
-  },
-  testimonials: {
-    title: 'Testimonials | dreamlab',
-    description:
-      'What a course attendee, Gorton Monastery and others have said about working with dreamlab, in their own words.',
-    url: `${BASE_URL}/testimonials`,
-    ...DEFAULT_IMAGE,
-  },
-  ventures: {
-    title: 'Ventures: Build Your Product With Us | dreamlab',
-    description:
-      "For founders and small teams with a hard technical problem: a one-day build sprint, a residential in the Lake District or longer work with Dr John O'Hare.",
-    url: `${BASE_URL}/ventures`,
-    ...photo(VENUE.back),
+    image: OG_IMAGES.team,
+    imageAlt: 'DreamLab Team - Multi-Disciplinary Expertise',
   },
   contact: {
-    title: 'Request a Call | dreamlab',
-    description:
-      'Tell us what your team wants to build, fix or understand. Request a call by form or email, and we usually reply within two working days.',
+    title: 'Contact Us | DreamLab Applied Innovation Lab',
+    description: 'Get in touch with DreamLab. Book a discovery call, schedule a lab visit, or enquire about programme tracks and co-creation engagements.',
     url: `${BASE_URL}/contact`,
-    ...photo(VENUE.front),
+    image: OG_IMAGES.team,
+    imageAlt: 'Contact DreamLab',
   },
   privacy: {
-    title: 'Privacy Policy | dreamlab',
-    description: 'What this website sends, who can read it, where it goes and how to have it removed.',
+    title: 'Privacy Policy | DreamLab AI Consulting',
+    description: 'DreamLab AI Consulting privacy policy. Learn how we protect your data and maintain your privacy.',
     url: `${BASE_URL}/privacy`,
-    ...DEFAULT_IMAGE,
+    image: OG_IMAGES.default,
+    imageAlt: 'DreamLab AI Privacy Policy',
   },
-} satisfies Record<string, OGMetaConfig>;
+};
 
 /**
  * Generates workshop-specific OG config
  */
 export function getWorkshopOGConfig(workshopId: string, workshopTitle: string, workshopDescription: string, pageSlug?: string): OGMetaConfig {
   return {
-    title: `${workshopTitle} | dreamlab AI Workshops`,
+    title: `${workshopTitle} | DreamLab AI Workshops`,
     description: workshopDescription,
     url: `${BASE_URL}/workshops/${workshopId}${pageSlug ? `/${pageSlug}` : ''}`,
-    ...DEFAULT_IMAGE,
+    image: OG_IMAGES.workshops,
+    imageAlt: `DreamLab AI Workshop - ${workshopTitle}`,
     type: 'article',
     section: 'Workshops',
   };
@@ -161,9 +141,8 @@ export function getWorkshopOGConfig(workshopId: string, workshopTitle: string, w
 export function mergeOGConfig(config: Partial<OGMetaConfig>): OGMetaConfig {
   const merged = {
     ...DEFAULT_CONFIG,
-    ...(config.image ? CARD_SIZE : DEFAULT_IMAGE),
     ...config,
-    image: config.image || DEFAULT_IMAGE.image,
+    image: config.image || OG_IMAGES.default,
   } as OGMetaConfig;
   return merged.url ? { ...merged, url: canonicalUrl(merged.url) } : merged;
 }
@@ -217,8 +196,8 @@ export function updateOGMetaTags(config: Partial<OGMetaConfig>): void {
   setMetaTag('og:title', mergedConfig.title);
   setMetaTag('og:description', mergedConfig.description);
   setMetaTag('og:image', mergedConfig.image || '');
-  setMetaTag('og:image:width', String(mergedConfig.imageWidth));
-  setMetaTag('og:image:height', String(mergedConfig.imageHeight));
+  setMetaTag('og:image:width', String(mergedConfig.imageWidth || 1200));
+  setMetaTag('og:image:height', String(mergedConfig.imageHeight || 630));
   setMetaTag('og:image:alt', mergedConfig.imageAlt || mergedConfig.title);
   setMetaTag('og:site_name', mergedConfig.siteName || DEFAULT_CONFIG.siteName!);
   setMetaTag('og:locale', mergedConfig.locale || DEFAULT_CONFIG.locale!);

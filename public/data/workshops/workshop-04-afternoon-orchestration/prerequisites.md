@@ -242,8 +242,9 @@ The final project asks you to build a multi-agent system. It is most effective w
 ### During the Session
 
 1. Check the troubleshooting section below first
-2. Ask your AI assistant, pasting the error message
-3. Note the issue and carry on if it is not blocking
+2. Ask in the workshop chat channel
+3. Flag for facilitator attention
+4. Note issues for office hours if they are not blocking
 
 ### Common Setup Issues
 
@@ -272,8 +273,9 @@ The final project asks you to build a multi-agent system. It is most effective w
 ### After the Session
 
 - **Documentation:** Review the [Resources](06_resources.md) page
-- **Community:** The Anthropic Discord
-- Questions about this course? [Contact dreamlab](/contact/).
+- **Community:** Join the Anthropic Discord for ongoing support
+- **Office Hours:** Fridays 2--3pm GMT
+- **Email:** workshop@dreamlab.ai
 
 ## Accessibility
 
@@ -282,9 +284,10 @@ The final project asks you to build a multi-agent system. It is most effective w
 - Screen reader compatible materials
 - High-contrast themes supported in VS Code
 - All code examples available as plain text (no images of code)
+- Session recording available for review at your own pace
 - Alternative formats on request (48 hours notice preferred)
 
-**Request accommodations:** info@dreamlab-ai.com
+**Request accommodations:** accessibility@dreamlab.ai
 
 ## Pre-Session Checklist
 

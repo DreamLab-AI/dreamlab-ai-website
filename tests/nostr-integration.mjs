@@ -84,8 +84,8 @@ async function publishEvent(ws, sk, event) {
 async function testSetProfile(ws) {
   console.log('1. Setting admin profile (kind 0)...');
   const profile = {
-    name: 'dreamlab Admin',
-    display_name: 'dreamlab Admin',
+    name: 'DreamLab Admin',
+    display_name: 'DreamLab Admin',
     about: 'Forum administrator — automated test profile',
     picture: '',
     nip05: 'admin@dreamlab-ai.com',
@@ -125,7 +125,7 @@ async function testPostNote(ws) {
     kind: 1,
     created_at: Math.floor(Date.now() / 1000),
     tags: [],
-    content: `Forum integration test post from dreamlab Admin — ${new Date().toISOString()}. community-forum-rs frozen, kit on crates.io v3.0.0-rc4, all workers healthy.`,
+    content: `Forum integration test post from DreamLab Admin — ${new Date().toISOString()}. community-forum-rs frozen, kit on crates.io v3.0.0-rc4, all workers healthy.`,
   });
   console.log(`  Result: ${result.type} accepted=${result.accepted} ${result.message || ''}`);
   return result;

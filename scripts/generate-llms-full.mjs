@@ -12,9 +12,8 @@ const origin = 'https://dreamlab-ai.com';
 const PAGES = [
   ['/', 'Home'],
   ['/programmes/', 'Programmes'],
-  ['/agent-security/', 'Agent security'],
   ['/co-create/', 'Co-create'],
-  ['/ventures/', 'Ventures'],
+  ['/ventures/', 'Venture Lab'],
   ['/workshops/', 'Free self-guided workshops'],
   ['/research/', 'Research'],
   ['/ecosystem/', 'Ecosystem'],
@@ -44,7 +43,7 @@ const text = (html) => {
 };
 
 const parts = [
-  '# dreamlab AI — full site text',
+  '# DreamLab AI — full site text',
   '',
   `> The main pages of ${origin} as plain text, generated at build time from the published HTML. ` +
     `The short index is ${origin}/llms.txt; every free lesson has a Markdown source listed in ${origin}/workshops/llms.txt.`,

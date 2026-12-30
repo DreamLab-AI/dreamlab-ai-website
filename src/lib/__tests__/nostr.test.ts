@@ -187,7 +187,7 @@ describe("buildEnquiryRumor", () => {
       source: "website_contact_form",
       pageUrl: "https://dreamlab-ai.com/contact",
     });
-    const wrap = wrapDm(rumor.content, sender.sk, recipient.pk, "dreamlab website enquiry");
+    const wrap = wrapDm(rumor.content, sender.sk, recipient.pk, "DreamLab website enquiry");
     expect(wrap.kind).toBe(1059);
     // The wrap is addressed to the recipient via a ['p', pk] tag.
     expect(wrap.tags.some((t) => t[0] === "p" && t[1] === recipient.pk)).toBe(true);

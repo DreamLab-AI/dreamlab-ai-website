@@ -7,7 +7,7 @@
 ```html
 <html lang="en-GB">
 <head>
-  <title>SEO & AI Discoverability | dreamlab AI Workshops</title>
+  <title>SEO & AI Discoverability | DreamLab AI Workshops</title>
   <meta name="description" content="Free six-hour workshop: technical SEO, structured data, AI crawler controls and writing for answer engines." />
   <link rel="canonical" href="https://dreamlab-ai.com/workshops/workshop-10-seo-ai-discoverability" />
 </head>
@@ -36,17 +36,17 @@ When someone pastes your link into Slack, LinkedIn, WhatsApp, Teams, Discord or 
 ```html
 <meta property="og:type" content="article" />
 <meta property="og:title" content="SEO & AI Discoverability" />
-<meta property="og:description" content="Free self-guided workshop from dreamlab AI." />
+<meta property="og:description" content="Free self-guided workshop from DreamLab AI." />
 <meta property="og:url" content="https://dreamlab-ai.com/workshops/workshop-10-seo-ai-discoverability" />
 <meta property="og:image" content="https://example.com/images/og/workshops-1200x630.png" />
-<meta property="og:image:alt" content="dreamlab AI workshops" />
+<meta property="og:image:alt" content="DreamLab AI workshops" />
 <meta name="twitter:card" content="summary_large_image" />
 ```
 
 Rules that save hours of debugging:
 
 - **Absolute URLs** for `og:image` and `og:url`.
-- **The image must exist.** A preview pointing at a missing file silently shows nothing. The dreamlab codebase has an explicit rule: OG image URLs must reference files that are actually in `public/`, because there is no image-generation pipeline to create them.
+- **The image must exist.** A preview pointing at a missing file silently shows nothing. The DreamLab codebase has an explicit rule: OG image URLs must reference files that are actually in `public/`, because there is no image-generation pipeline to create them.
 - Around **1200 × 630** pixels works across most platforms. Some platforms handle WebP poorly; PNG or JPEG is the safest choice.
 - Platforms cache previews aggressively. Use their debuggers (LinkedIn Post Inspector, Facebook Sharing Debugger) to refresh after changes.
 
@@ -56,7 +56,7 @@ In a client-rendered app, a hook like this updates the head after navigation:
 
 ```tsx
 useEffect(() => {
-  document.title = `${lesson.title} | dreamlab AI Workshops`;
+  document.title = `${lesson.title} | DreamLab AI Workshops`;
   setMeta('og:title', lesson.title);
 }, [lesson]);
 ```

@@ -68,6 +68,7 @@ By completing this workshop, you will:
    - Knowledge checks on diagrams and Git concepts
    - Practical tasks demonstrating your skills
    - Self-assessment and reflection
+   - Certification preparation
 
 7. **[Resources](06_resources.md)** — Continue Your Journey
    - Curated tool and extension lists
@@ -143,8 +144,9 @@ Or jump directly to:
 
 ## Support
 
+- **Questions?** Use the workshop Discord channel
 - **Stuck?** Reference the troubleshooting sections in each chapter
-- Questions about this course? [Contact dreamlab](/contact/).
+- **Share Success**: Post your diagrams in #phase-2-wins
 
 ---
 

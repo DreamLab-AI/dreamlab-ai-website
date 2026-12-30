@@ -1,51 +1,95 @@
-import { Plus } from "lucide-react";
+import { useState, memo, useMemo } from "react";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-export interface TeamMemberProps {
+interface TeamMemberProps {
   id: string;
-  name: string;
-  role: string;
   imageSrc: string;
-  /** The bio, one string per paragraph. */
-  bio: string[];
+  headline: string;
+  fullDetails: string;
+  isSelected: boolean;
+  onToggleSelect: () => void;
 }
 
-/**
- * One specialist: portrait, name, role, and the bio in a native disclosure.
- * The portrait sits outside the summary so its alt text is not read as part of
- * the control's name.
- */
-export const TeamMember = ({ id, name, role, imageSrc, bio }: TeamMemberProps) => (
-  <li
-    id={`team-${id}`}
-    className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-start gap-x-4 border-t border-dlm-hairline py-4 lg:grid-cols-[5rem_minmax(0,1fr)]"
-  >
-    <img
-      src={imageSrc}
-      alt={`Portrait of ${name}`}
-      width={512}
-      height={512}
-      loading="lazy"
-      decoding="async"
-      className="aspect-square h-auto w-full rounded-frame bg-dlm-raised object-cover"
-    />
-    <details className="group">
-      <summary className="flex min-h-[4.5rem] cursor-pointer list-none items-start justify-between gap-3 lg:min-h-20 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-0">
-          <span className="block font-medium text-dlm-fg transition-colors group-hover:text-dlm-bright">{name}</span>{" "}
-          {role && <span className="mt-0.5 block text-pretty text-small text-dlm-muted">{role}</span>}
-        </span>
-        <Plus
-          className="mt-1 h-4 w-4 shrink-0 text-dlm-bright transition-transform group-open:rotate-45"
-          aria-hidden="true"
+export const TeamMember = memo(({
+  id,
+  imageSrc,
+  headline,
+  fullDetails,
+  isSelected,
+  onToggleSelect
+}: TeamMemberProps) => {
+  const [popoverOpen, setPopoverOpen] = useState(false);
+
+  const paragraphs = useMemo(() =>
+    fullDetails.split('\n\n').filter(p => p.trim() !== ''),
+    [fullDetails]
+  );
+
+  return (
+    <div
+      id={id === '04' ? 'john-ohare' : `team-${id}`}
+      className="group relative overflow-hidden rounded-xl bg-background/50 backdrop-blur-sm border border-purple-500/20 shadow-lg transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/20 hover:scale-[1.02] hover:border-purple-500/40"
+      onClick={(e) => {
+        // Only toggle selection when clicking on the image
+        if (e.target === e.currentTarget.querySelector('img')) {
+          onToggleSelect();
+        }
+      }}
+    >
+      {/* Selection indicator */}
+      {isSelected && (
+        <div className="absolute top-3 right-3 z-20 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 p-1.5 shadow-lg shadow-purple-500/50 animate-scale-in">
+          <Check className="h-4 w-4 text-white" />
+        </div>
+      )}
+
+      {/* Team member image */}
+      <div className="relative aspect-square overflow-hidden">
+        <img
+          src={imageSrc}
+          alt={`Portrait of ${headline}`}
+          loading="lazy"
+          decoding="async"
+          className={`h-full w-full object-cover transition-all duration-500 ${isSelected ? 'opacity-90 scale-105' : 'opacity-100 group-hover:scale-110'} cursor-pointer`}
         />
-      </summary>
-      <div className="space-y-3 pb-3 pt-2 text-small text-dlm-body">
-        {bio.map((paragraph) => (
-          <p key={paragraph} className="text-pretty">
-            {paragraph}
-          </p>
-        ))}
+        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
       </div>
-    </details>
-  </li>
-);
+
+      {/* Team member headline */}
+      <div className="p-5">
+        <h3 className="text-lg font-semibold break-words hyphens-auto bg-gradient-to-r from-blue-400 to-purple-400 text-transparent bg-clip-text group-hover:from-purple-400 group-hover:to-pink-400 transition-all duration-300">{headline}</h3>
+        
+        {/* Expandable details */}
+        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+          <PopoverTrigger asChild>
+            <button
+              className="mt-3 flex items-center text-sm text-muted-foreground/80 hover:text-purple-400 transition-all duration-300 group/btn focus:outline-none focus:ring-2 focus:ring-ring rounded"
+              onClick={(e) => e.stopPropagation()}
+              aria-expanded={popoverOpen}
+              aria-label={`${popoverOpen ? 'Hide' : 'Show'} details for ${headline}`}
+            >
+              <span className="font-medium">Details</span>
+              {popoverOpen ? (
+                <ChevronUp className="ml-1.5 h-4 w-4 group-hover/btn:translate-y-[-2px] transition-transform" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="ml-1.5 h-4 w-4 group-hover/btn:translate-y-[2px] transition-transform" aria-hidden="true" />
+              )}
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            collisionPadding={16}
+            className="w-[min(20rem,calc(100vw-2rem))] max-h-80 overflow-y-auto p-5 bg-background/95 backdrop-blur-xl border-purple-500/30 shadow-xl shadow-purple-500/10 rounded-xl"
+            onInteractOutside={() => setPopoverOpen(false)}
+          >
+            <div className="space-y-3 text-sm text-muted-foreground/90 leading-relaxed">
+              {paragraphs.map((paragraph, index) => (
+                <p key={index} className="animate-slide-up" style={{ animationDelay: `${index * 0.05}s` }}>{paragraph}</p>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+    </div>
+  );
+}); 

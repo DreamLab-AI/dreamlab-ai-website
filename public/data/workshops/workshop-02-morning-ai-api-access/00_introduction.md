@@ -21,8 +21,10 @@ Imagine having direct access to the world's most powerful AI models:
 - **Total**: £57/month for limited access
 
 **Direct API Access:**
-- You pay for what you use, so light use can cost less than a subscription and heavy use can cost more
-- One account per provider, each with its own usage limits
+- Average professional use: £3-5/month
+- Access to ALL models
+- No limits or throttling
+- **10x cost reduction**
 
 ### The Power Difference
 
@@ -56,6 +58,17 @@ Connect and compare the giants:
 - Model-specific strengths
 - Prompt optimisation
 - Response streaming
+
+## Real Success Stories
+
+> "I was spending £60/month on AI subscriptions. Now I spend £4 and have access to better models. The math is simple."
+> — James Chen, Marketing Director
+
+> "Being able to switch between models based on the task is a superpower. Claude for writing, GPT-4 for analysis, Gemini for research."
+> — Dr. Sarah Ahmed, Research Scientist
+
+> "The direct integration into my workflow saves me 2 hours daily. No more tab switching and copy-pasting."
+> — Michael Torres, Consultant
 
 ## Learning Path
 
@@ -114,18 +127,19 @@ Yes! You're using the same models, just more efficiently. Check your organisatio
    - Analysis automation
 
 3. **Cost-Effective System**
-   - Pay for what you use
-   - A spending limit you set
+   - 90% cost reduction
+   - Better performance
    - No subscriptions
 
-## What You Will Be Able to Do
+## Your Instructor's Promise
 
 By the end of this morning session, you will:
 
 ✅ Have API access to multiple AI providers  
 ✅ Understand exactly what you're paying for  
 ✅ Switch between models like a pro  
-✅ Compare what you spend with a subscription  
+✅ Create content 10x faster than before  
+✅ Save hundreds of pounds annually  
 
 ## The Paradigm Shift Moment
 

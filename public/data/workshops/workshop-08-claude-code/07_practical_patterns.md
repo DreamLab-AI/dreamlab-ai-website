@@ -346,4 +346,4 @@ One session, six patterns, a complete feature delivered.
 
 ---
 
-*dreamlab AI Self-Guided Workshop | June 2026*
+*DreamLab AI Self-Guided Workshop | June 2026*

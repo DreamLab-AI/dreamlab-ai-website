@@ -18,7 +18,7 @@ Put the direct answer in the first sentence under a heading, then elaborate.
 
 > **Weak:** "There are many factors to consider when thinking about residential training, and every organisation is different…"
 >
-> **Strong:** "dreamlab's residential programmes run for one to three days at our house in the Lake District. Each group has up to four people…"
+> **Strong:** "DreamLab's residential programmes run for five days at a dedicated facility in the Lake District. Each cohort…"
 
 ### Question-shaped headings
 
@@ -46,7 +46,7 @@ Linking to primary sources makes your page more trustworthy to human readers, an
 
 ## A Visible FAQ — Done Properly
 
-A short FAQ answering the questions people actually ask is one of the most practical additions you can make. The dreamlab homepage carries a short set of question-and-answer pairs in its pre-rendered HTML, mirrored word-for-word in `FAQPage` JSON-LD (ADR-043). One answers the query the site most wants to be found for — "AI and agentic training in the Lake District" — in a single quotable paragraph. The word-for-word part matters: structured data must match visible content (Chapter 3).
+A short FAQ answering the questions people actually ask is one of the most practical additions you can make. The DreamLab homepage carries a short set of question-and-answer pairs in its pre-rendered HTML, mirrored word-for-word in `FAQPage` JSON-LD (ADR-043). One answers the query the site most wants to be found for — "AI and agentic training in the Lake District" — in a single quotable paragraph. The word-for-word part matters: structured data must match visible content (Chapter 3).
 
 Good FAQ questions come from real sources: sales enquiries, support emails, the "People also ask" box, and the questions you hear on calls.
 
@@ -73,20 +73,19 @@ Practical steps:
 
 The proposal also suggests offering clean Markdown versions of important pages.
 
-dreamlab publishes one. Here is its opening:
+DreamLab publishes one. Here is its opening:
 
 ```markdown
-# dreamlab
+# DreamLab
 
-> Bring your team to the Lake District. Leave with a working prototype.
-> dreamlab runs residential programmes of one to three days for up to four
-> people, from £995 per person per day full-board, led by Dr John O'Hare,
-> Founder, with others from a 40+ specialist network joining for your
-> problem.
+> DreamLab is an Applied Innovation Lab in the UK Lake District. Teams co-create
+> with 40+ deep tech specialists across AI, immersive XR, cyber trust and
+> creative technology through residential programmes, embedded R&D residencies
+> and free self-guided courses.
 
 ## Core pages
 
-- [Programmes](https://dreamlab-ai.com/programmes): 18 programmes in six tracks, run as residentials of one to three days
+- [Programmes](https://dreamlab-ai.com/programmes): Residential deep tech training programmes
 ```
 
 **Be clear about its status.** Google's guidance for AI features says no new AI-specific files are needed, and Google has not said it uses `llms.txt`. No major AI search vendor has documented using it as a ranking or retrieval signal. It is cheap to publish, it is useful to tools and agents that choose to read it (including coding agents fetching documentation), and it costs nothing if ignored — but do not expect it to change your visibility on its own.

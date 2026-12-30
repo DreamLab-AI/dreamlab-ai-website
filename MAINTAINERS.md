@@ -1,6 +1,6 @@
 # Maintainers
 
-dreamlab AI Website is maintained by a small group with commit access, working in the open.
+DreamLab AI Website is maintained by a small group with commit access, working in the open.
 Decisions are recorded in issues and PRs.
 
 ## Current maintainers

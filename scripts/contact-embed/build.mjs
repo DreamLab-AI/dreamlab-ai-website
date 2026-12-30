@@ -26,7 +26,7 @@ const result = await build({
   write: false,
   legalComments: "none",
 });
-const banner = `/* dreamlab Nostr contact embed — vendored build of dreamlab-ai-website src/lib/nostr.ts @ ${commit}.\n   Regenerate with: node scripts/contact-embed/build.mjs (in DreamLab-AI/dreamlab-ai-website). Do not hand-edit. */\n`;
+const banner = `/* DreamLab Nostr contact embed — vendored build of dreamlab-ai-website src/lib/nostr.ts @ ${commit}.\n   Regenerate with: node scripts/contact-embed/build.mjs (in DreamLab-AI/dreamlab-ai-website). Do not hand-edit. */\n`;
 const code = banner + result.outputFiles[0].text;
 for (const t of TARGETS) {
   fs.mkdirSync(path.dirname(t), { recursive: true });

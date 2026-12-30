@@ -307,4 +307,4 @@ You now have a solid understanding of Claude Code's core capabilities. The next 
 
 ---
 
-*dreamlab AI Self-Guided Workshop | June 2026*
+*DreamLab AI Self-Guided Workshop | June 2026*

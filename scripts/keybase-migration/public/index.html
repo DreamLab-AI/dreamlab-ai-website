@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Keybase → Nostr migration · dreamlab</title>
+<title>Keybase → Nostr migration · DreamLab</title>
 <style>
   :root {
     --bg: #1a1a2e; --panel: #20203a; --panel2: #262648; --line: #34345c;
@@ -64,7 +64,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Keybase → Nostr migration <small>dreamlab community relay</small></h1>
+  <h1>Keybase → Nostr migration <small>DreamLab community relay</small></h1>
   <div class="hint">Runs entirely on this machine. Paper key and admin key are kept in memory only.
     Generated member keys are written to <span class="mono">work/keys.json</span> (gitignored) and the CSV export.</div>
 
@@ -130,7 +130,7 @@
 
   <!-- STEP 5 -->
   <div class="step">
-    <h2><span class="n">5</span>Publish to dreamlab</h2>
+    <h2><span class="n">5</span>Publish to DreamLab</h2>
     <div class="hint">Whitelists members and creates channels via the relay's NIP-98 admin API, then
       bulk-writes signed events. <b>Direct D1</b> inserts straight into the
       <span class="mono">dreamlab-relay</span> database via wrangler (needs
@@ -325,7 +325,7 @@ $('btn-plan').onclick = async () => {
 
 $('btn-publish').onclick = async () => {
   $('pub-error').textContent = '';
-  if (!confirm('Publish the plan to the LIVE dreamlab relay?')) return;
+  if (!confirm('Publish the plan to the LIVE DreamLab relay?')) return;
   try {
     const { jobId } = await api('/api/publish', {
       adminKey: $('admin-key').value.trim() || undefined,

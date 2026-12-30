@@ -153,7 +153,7 @@
 - **Operator action before deploy:** `wrangler secret put CALIBRATION_SELECTION_KEY --name dreamlab-nostr-relay` (HMAC key for calibration sampling); without it the relay refuses to mark calibration samples.
 
 
-All notable changes to the dreamlab AI website will be documented in this file.
+All notable changes to the DreamLab AI website will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -221,14 +221,14 @@ available".
 ### Changed
 
 - **Pinned forum kit to `nostr-rust-forum` `a7c9c40`** for the JSS v0.0.197
-  Solid surface and dreamlab's public `POD_BASE_URL` fix. The operator overlay
+  Solid surface and DreamLab's public `POD_BASE_URL` fix. The operator overlay
   now consumes the same upstream code that exposes authenticated `POST /.pods`,
   JSS-compatible CORS/auth headers, `Updates-Via`, TypeIndex/media
   provisioning, and public WebID URLs on `pods.dreamlab-ai.com`.
 - **Corrected Cloudflare feature flags**: pod creation and federated NIP-05 are
   live, but pod-stored private keys, native JSON-LD export, and git-init remain
   disabled on the CF Workers tier until those upstream paths are Worker-portable.
-- **Forum build endpoints now use custom dreamlab domains** (`api.`,
+- **Forum build endpoints now use custom DreamLab domains** (`api.`,
   `pods.`, `search.`, `preview.`, `relay.`) instead of `workers.dev` URLs.
 
 ## [JSS Phase 1 Sprint] - 2026-05-16
@@ -310,7 +310,7 @@ upstream for Worker portability.
 
 ## [Security Audit Sprint] - 2026-05-11
 
-dreamlab ecosystem-wide security audit. 10 fixes applied to
+DreamLab ecosystem-wide security audit. 10 fixes applied to
 dreamlab-ai-website covering P0 critical, P1 high, P2 medium, and P3
 housekeeping findings.
 

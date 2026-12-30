@@ -91,7 +91,7 @@ What the project does, what it is built with, and who uses it.
 
 ```markdown
 ## Overview
-dreamlab's marketing website and community forum. React 18 SPA
+DreamLab's marketing website and community forum. React 18 SPA
 (Vite + TypeScript + Tailwind) served via GitHub Pages. The forum
 is a separate Leptos/WASM app at /community/.
 ```
@@ -295,4 +295,4 @@ This configuration lets Claude run your test and lint commands without asking, w
 
 ---
 
-*dreamlab AI Self-Guided Workshop | June 2026*
+*DreamLab AI Self-Guided Workshop | June 2026*

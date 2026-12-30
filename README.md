@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/brand/logo/04-golden-field-app-icon.svg" width="72" height="72" alt="dreamlab AI emblem">
+<img src="docs/brand/logo/04-golden-field-app-icon.svg" width="72" height="72" alt="DreamLab AI emblem">
 
-# dreamlab AI website
+# DreamLab AI website
 
 ### Marketing, community and operator configuration on one public origin
 
@@ -12,7 +12,7 @@
 
 </div>
 
-**The company website and branded deployment of the Nostr forum kit.** This repository owns dreamlab's React content, browser-side Nostr contact/chat integration and operator overlay (`forum-config/`). The community clients, relay and service implementations come from [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) at explicitly pinned source revisions and crate versions.
+**The company website and branded deployment of the Nostr forum kit.** This repository owns DreamLab's React content, browser-side Nostr contact/chat integration and operator overlay (`forum-config/`). The community clients, relay and service implementations come from [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) at explicitly pinned source revisions and crate versions.
 
 Visitors can explore services and workshops, send an encrypted Nostr enquiry, talk to a configured agent or join the community. Operators configure zones, service identities and Cloudflare resources here; protocol changes belong upstream in `nostr-rust-forum`.
 
@@ -69,7 +69,7 @@ The production build also generates content, prerenders routes and checks discov
 ```mermaid
 flowchart TB
     KIT["Pinned nostr-rust-forum source and libraries"] --> CI["Build and overlay workflows"]
-    CONFIG["dreamlab TOML, resource manifests and branding"] --> CI
+    CONFIG["DreamLab TOML, resource manifests and branding"] --> CI
     REACT["React marketing source"] --> CI
     CI --> PAGES["GitHub Pages: one origin"]
     PAGES --> SITE["Marketing at /"]
@@ -97,7 +97,7 @@ The workflows pin a kit source commit as `KIT_REF` (the current one is `CANONICA
 
 ## Community and contact flows
 
-The current overlay defines a public **Welcome** zone and locked **Minimoonoir**, **Family**, **dreamlab** and **Chat with agents** zones (the last is for admins and agent accounts). Every locked zone is end-to-end encrypted. Their configured cohorts, encryption and agent-key policy are in the TOML and relay binding; they replace the older public/friends/family/business labels shown in some screenshots.
+The current overlay defines a public **Welcome** zone and locked **Minimoonoir**, **Family**, **DreamLab** and **Chat with agents** zones (the last is for admins and agent accounts). Every locked zone is end-to-end encrypted. Their configured cohorts, encryption and agent-key policy are in the TOML and relay binding; they replace the older public/friends/family/business labels shown in some screenshots.
 
 Access checks belong at the relay and services. A visible locked tile is a presentation of policy, not enforcement by itself. Browser and worker projections must agree; the repository's mirror checks cover those duplicated values.
 
@@ -152,7 +152,7 @@ This repository is **dual-licensed by surface**:
 
 **1. Branded React site (proprietary).** The branded React/WASM application —
 everything outside `forum-config/` and the forum surfaces — is proprietary.
-Copyright 2024-2026 dreamlab AI Consulting Ltd. All rights reserved. The root
+Copyright 2024-2026 DreamLab AI Consulting Ltd. All rights reserved. The root
 `package.json` is marked `UNLICENSED` and applies to this React site.
 
 **2. Forum surfaces (AGPL-3.0-only).** The forum surfaces — `forum-config/`, the
@@ -168,4 +168,4 @@ overlay source lives in [`forum-config/`](forum-config/) (see
 [`forum-config/LICENSE`](forum-config/LICENSE)).
 
 
-Maintained by [dreamlab AI](https://www.dreamlab-ai.com/) and [John O'Hare](https://github.com/jjohare). [MAINTAINERS.md](MAINTAINERS.md) records maintainers and upstream credit.
+Maintained by [DreamLab AI](https://www.dreamlab-ai.com/) and [John O'Hare](https://github.com/jjohare). [MAINTAINERS.md](MAINTAINERS.md) records maintainers and upstream credit.

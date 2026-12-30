@@ -364,9 +364,9 @@ Regardless of which path you chose:
 
 ## Showcase Your Creation
 
-### Share It
+### Share With the Group
 
-1. Send your live URL to a friend or colleague
+1. Post your live URL in the workshop chat
 2. Briefly describe:
    - What you built
    - Which path you chose

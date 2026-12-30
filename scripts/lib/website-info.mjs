@@ -13,9 +13,9 @@ import { finalizeEvent } from 'nostr-tools/pure';
 
 export const WEBSITE_INFO = Object.freeze({
   name: 'website-info',
-  displayName: 'dreamlab website information',
+  displayName: 'DreamLab website information',
   about:
-    'Receives enquiries, signups and chat messages sent from the dreamlab websites, '
+    'Receives enquiries, signups and chat messages sent from the DreamLab websites, '
     + 'end-to-end encrypted. Read by a nightly digest for the operator. Not a person, '
     + 'posts nothing, and has no zone access.',
   description:

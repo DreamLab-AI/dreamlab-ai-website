@@ -353,4 +353,4 @@ If you completed all five exercises and want more:
 
 ---
 
-*dreamlab AI Self-Guided Workshop | June 2026*
+*DreamLab AI Self-Guided Workshop | June 2026*

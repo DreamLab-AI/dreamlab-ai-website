@@ -1,4 +1,4 @@
-# dreamlab AI Community Forum — operator config (PRD-012 X1, ADR-085).
+# DreamLab AI Community Forum — operator config (PRD-012 X1, ADR-085).
 #
 # Consumed at startup by `nostr_bbs_config::load_from_path`.
 #
@@ -10,7 +10,7 @@ search_archivists = ["5ec4b75971fd029374e321b581850606071f64ae06df838d80c80808e3
 
 # ─── Deployment ──────────────────────────────────────────────────────────────
 [deployment]
-name     = "dreamlab Community Forum"
+name     = "DreamLab Community Forum"
 hostname = "https://dreamlab-ai.com"   # unchanged at the switch; test origin https://forum-v2.dreamlab-ai.com
 
 # ─── WebAuthn ────────────────────────────────────────────────────────────────
@@ -59,7 +59,7 @@ location      = "Lake District, UK"     # BBS status-bar location string
 banner_url    = ""                       # optional ASCII-art / image banner
 logo_url      = "/brand/mark.svg"        # golden-field mark (docs/brand/logo, option 4)
 welcome_copy  = """
-Welcome to the dreamlab AI Community Forum — \
+Welcome to the DreamLab AI Community Forum — \
 a private space for trainers, builders, and the curious.\
 """
 
@@ -121,7 +121,7 @@ kanban            = true   # per-zone collaborative task board (kinds 30301/3030
 [[zones]]
 id                = "zone4"
 slug              = "dreamlab"
-display_name      = "dreamlab"
+display_name      = "DreamLab"
 required_cohorts  = ["zone4", "dreamlab"]  # dual-accept id + legacy slug (see zone2)
 visibility        = "locked"
 banner_image_url  = "/images/heroes/business-hero.webp"
@@ -190,7 +190,7 @@ governance   = true
 poker        = true   # poker tables; parameters in [poker] below
 
 # ─── Key provisioning (JSS Phase 1) ─────────────────────────────────────────
-# dreamlab's CF tier provisions the Solid pod itself through the Worker-native
+# DreamLab's CF tier provisions the Solid pod itself through the Worker-native
 # `POST /.pods` / `/pods/{pubkey}/.provision` paths. Private keys are generated
 # on-device by the forum client and never written to R2. The upstream
 # solid-pod-rs-idp `provision-keys` helper remains native/tokio-only.
@@ -213,7 +213,7 @@ pod_base_url  = "https://dreamlab-pod-api-v2.solitary-paper-764d.workers.dev"
 
 # ─── Pod data export (JSS Phase 1) ──────────────────────────────────────────
 # The native solid-pod-rs export surface is tokio/Storage based and is not
-# reachable from the Cloudflare Worker target yet. Keep disabled on dreamlab's
+# reachable from the Cloudflare Worker target yet. Keep disabled on DreamLab's
 # CF deployment; enable only on a native pod backend that serves /api/exports/*.
 [export]
 enabled                  = false           # CF tier: native export route unavailable
@@ -224,7 +224,7 @@ rate_limit_per_min       = 6                # per-IP; export is bandwidth-heavy
 # When enabled at the pod backend (e.g. agentbox or a non-CF solid-pod-rs
 # deployment), each pod is `git init`'d at creation with main branch and
 # receive.denyCurrentBranch=updateInstead (solid_pod_rs_git::init::GitAutoInit,
-# parity rows 199-200, shipped 2026-05-16). dreamlab's Cloudflare deployment
+# parity rows 199-200, shipped 2026-05-16). DreamLab's Cloudflare deployment
 # cannot auto-init (CF Workers can't spawn subprocesses; see NRF ADR-089),
 # so this stays disabled here; flip on for non-CF deployments (e.g. agentbox
 # which has [sovereign_mesh.git].enabled = true as of agentbox commit ea64824b).
@@ -348,7 +348,7 @@ max_seats = 6
 # redeploy the preview worker. Typed by the kit as [preview] from kit #116.
 [preview]
 allowed_hosts = [
-  # dreamlab's own sites
+  # DreamLab's own sites
   "dreamlab-ai.com", "narrativegoldmine.com",
   # The forum's own pod storage (member-uploaded pictures; the retro BBS turns
   # them into text art through this worker).
@@ -515,7 +515,7 @@ cohorts  = ["home", "dreamlab", "minimoonoir", "private", "members"]
 
 # ─── Operator custody tier ───────────────────────────────────────────────────
 [custody]
-operator = "tier-2"   # CF Workers Secrets — dreamlab deployment uses Cloudflare
+operator = "tier-2"   # CF Workers Secrets — DreamLab deployment uses Cloudflare
 
 [[ingress]]
 label = "preview-worker"

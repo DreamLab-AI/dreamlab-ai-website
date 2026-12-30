@@ -432,8 +432,9 @@ Or provide specific hex codes from [Coolors](https://coolors.co/) for precision.
 ## Getting Help
 
 ### Workshop Support
-
-Questions about this course? [Contact dreamlab](/contact/).
+- **Email:** workshop@dreamlab.ai
+- **Discord:** Workshop Channel
+- **Office Hours:** Fridays 2-3pm GMT
 
 ### AI Tool Support
 - **Claude Code:** [Anthropic Support](https://support.anthropic.com)

@@ -328,7 +328,7 @@ Here's a complete Dev Container setup for a serious AI development project with 
 
 ```json
 {
-  "name": "dreamlab AI Dev",
+  "name": "DreamLab AI Dev",
   "image": "mcr.microsoft.com/devcontainers/python:3.11",
 
   "features": {
