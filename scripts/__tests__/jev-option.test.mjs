@@ -342,7 +342,12 @@ describe('DW-06 seeded claims register (real README + docs/claims-register.json)
     const off = await checkClaims(claims, register, { env: {} });
     expect(off.jev).toBe('flag-off');
     expect(off.advisory).toEqual([]);
-    expect(off.results.filter((r) => r.status === 'supported_here').map((r) => r.line)).toEqual([80, 83]);
+    // by the claims' own text, so that an edit elsewhere in the README moves nothing here
+    const readme = rd('README.md').toLowerCase().split('\n');
+    const cited = register.claims.map((c) => readme.findIndex((l) => l.includes(c.match.toLowerCase())) + 1);
+    expect(cited).toHaveLength(2);
+    expect(Math.min(...cited)).toBeGreaterThan(0);
+    expect(off.results.filter((r) => r.status === 'supported_here').map((r) => r.line)).toEqual(cited.sort((x, y) => x - y));
     expect(off.results.filter((r) => r.status === 'unclassified')).toHaveLength(claims.length - 2);
   });
 

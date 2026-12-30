@@ -1,5 +1,5 @@
 {
-  "_note": "Seeded only with README claims that cite a concrete in-repo file:line. Uncited claims (README.md:81 kit updates, :82 RELAYURL binding, :84 route normalisation/branding) are deliberately absent and report as unclassified. Deterministic classification here is authoritative; Jev output is advisory only.",
+  "_note": "Seeded only with README claims that cite a concrete in-repo file:line. Uncited claims (kit updates, the RELAY_URL binding, route normalisation/branding) are deliberately absent and report as unclassified. Deterministic classification here is authoritative; Jev output is advisory only.",
   "features": [
     {
       "id": "web-push-relay",
