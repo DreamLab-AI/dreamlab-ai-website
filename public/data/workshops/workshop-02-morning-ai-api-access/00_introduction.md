@@ -59,17 +59,6 @@ Connect and compare the giants:
 - Prompt optimisation
 - Response streaming
 
-## Real Success Stories
-
-> "I was spending £60/month on AI subscriptions. Now I spend £4 and have access to better models. The math is simple."
-> — James Chen, Marketing Director
-
-> "Being able to switch between models based on the task is a superpower. Claude for writing, GPT-4 for analysis, Gemini for research."
-> — Dr. Sarah Ahmed, Research Scientist
-
-> "The direct integration into my workflow saves me 2 hours daily. No more tab switching and copy-pasting."
-> — Michael Torres, Consultant
-
 ## Learning Path
 
 ![Workshop roadmap: concepts, API setup, model testing, exercises, project and assessment, with timings](/data/workshops/workshop-02-morning-ai-api-access/diagrams/00-roadmap.svg)

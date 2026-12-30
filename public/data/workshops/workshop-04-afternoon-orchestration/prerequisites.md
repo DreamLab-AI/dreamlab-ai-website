@@ -275,7 +275,7 @@ The final project asks you to build a multi-agent system. It is most effective w
 - **Documentation:** Review the [Resources](06_resources.md) page
 - **Community:** Join the Anthropic Discord for ongoing support
 - **Office Hours:** Fridays 2--3pm GMT
-- **Email:** workshop@dreamlab.ai
+- **Email:** info@dreamlab-ai.com
 
 ## Accessibility
 
@@ -287,7 +287,7 @@ The final project asks you to build a multi-agent system. It is most effective w
 - Session recording available for review at your own pace
 - Alternative formats on request (48 hours notice preferred)
 
-**Request accommodations:** accessibility@dreamlab.ai
+**Request accommodations:** info@dreamlab-ai.com
 
 ## Pre-Session Checklist
 

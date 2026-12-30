@@ -12,7 +12,7 @@ Master AI tools across 10 structured phases — from first setup to production d
 - Anyone working with documents daily
 
 ### Course Structure
-- **Duration**: 57+ hours (self-paced) or 5-day residential intensive
+- **Duration**: 57+ hours (self-paced); residential programmes run one to three days
 - **Format**: 10 phases, 16 hands-on workshops
 - **Approach**: 60% practical, 40% theory
 - **Outcome**: Complete AI-powered professional toolkit
@@ -205,7 +205,7 @@ safety controls taught in Phase 7.
 ### Time Investment
 - Each phase: 3-8 hours
 - Full curriculum: 57+ hours self-paced
-- Residential option: 5 days intensive
+- Residential programmes: one to three days ([see the programmes](/programmes/))
 
 ---
 

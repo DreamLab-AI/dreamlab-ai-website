@@ -349,7 +349,7 @@ Your journey doesn't end here. Set goals for ongoing development:
 **Questions about assessment?**
 - Review answer key provided
 - Check discussion forum
-- Email workshop@dreamlab.ai
+- Email info@dreamlab-ai.com
 - Schedule office hours
 
 **Want to go further?**

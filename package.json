@@ -33,6 +33,8 @@
     "postbuild": "node scripts/prerender.mjs && node scripts/generate-llms-full.mjs && node scripts/check-discovery.mjs && node scripts/check-claims.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/geist-mono": "^6.0.2",
     "@hookform/resolvers": "^5.9.2",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -87,6 +89,7 @@
     "sonner": "^1.5.0",
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7",
+    "three": "0.188.0",
     "vaul": "^0.9.3",
     "yaml": "^2.8.2",
     "zod": "^4.6.7"
@@ -103,6 +106,7 @@
     "@types/node": "^25.2.3",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^5.1.2",
     "@vitejs/plugin-react-swc": "^3.11.0",
     "autoprefixer": "^10.4.24",

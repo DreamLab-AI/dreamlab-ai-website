@@ -350,33 +350,86 @@
 }
 
 /* ============================================
- * MOBILE SURFACE TOKENS (≤767px) — mobile redesign
- * Appended, never modifying the blocks above. Desktop and data
- * visualisations keep the --dl-accent-* palette unchanged.
- * See design_handoff_mobile_redesign / TOKENS.md §11.
+ * dlm: the site's design tokens (every width)
+ * Tailwind reads these as bg-dlm-*, text-dlm-*, border-dlm-*. The type
+ * scale, spacing and widths are in tailwind.config.ts. Everything above
+ * this block is legacy and goes when the last page has been rebuilt.
  * ============================================ */
 
 :root {
-  /* Surfaces — base moves to the hero's warmer anthracite */
-  --dl-m-base:        #0E0E11;   /* page background */
-  --dl-m-sunken:      #0B0B0E;   /* footer, sticky action bar, code blocks */
-  --dl-m-raised:      #17171C;   /* selectable cards, media wells */
-  --dl-m-hairline:    rgba(255,255,255,.08);   /* list rules between items */
-  --dl-m-hairline-2:  rgba(255,255,255,.12);   /* chip / outline-button borders */
-  --dl-m-field:       rgba(255,255,255,.03);   /* input fill */
+  /* Surfaces */
+  --dlm-base:       14 14 17;     /* #0E0E11 page */
+  --dlm-sunken:     11 11 14;     /* #0B0B0E footer, code */
+  --dlm-raised:     23 23 28;     /* #17171C closing band, menus */
 
-  /* Text — never below .35 alpha */
-  --dl-m-fg:          #FAFAFA;                  /* headings, list titles, quotes */
-  --dl-m-body:        rgba(250,250,250,.62);    /* paragraphs */
-  --dl-m-muted:       rgba(250,250,250,.45);    /* meta, mono labels, counts */
-  --dl-m-faint:       rgba(250,250,250,.35);    /* chevrons, copyright, done-state */
+  /* Lines: structure is drawn with these, not with boxes */
+  --dlm-hairline:   rgb(255 255 255 / 0.12);
+  --dlm-hairline-2: rgb(255 255 255 / 0.24);   /* outline controls */
+  --dlm-field:      rgb(255 255 255 / 0.03);
 
-  /* Action — one accent per screen; solid cyan, not the desktop gradient */
-  --dl-m-action:      #06B6D4;                  /* primary button fill */
-  --dl-m-action-ink:  #04202A;                  /* label on cyan fill (≈8.9:1) */
-  --dl-m-action-br:   #22D3EE;                  /* links, eyebrows, dots, active tab */
-  --dl-m-action-tint: rgba(34,211,238,.12);     /* selected chip / card fill */
+  /* Text: contrast on --dlm-base is about 18:1, 10:1 and 7:1 */
+  --dlm-fg:         250 250 250;
+  --dlm-body:       rgb(250 250 250 / 0.74);
+  --dlm-muted:      rgb(250 250 250 / 0.6);
+
+  /* The one action colour. Ink on action is about 7:1 */
+  --dlm-action:     6 182 212;    /* #06B6D4 fill */
+  --dlm-ink:        4 32 42;      /* #04202A label on the fill */
+  --dlm-bright:     34 211 238;   /* #22D3EE links, focus, hover */
+
+  --dlm-header-h:   3.5rem;
+  --dlm-chat-offset: 1rem;        /* bottom offset of the floating chat button */
 }
+
+@media (min-width: 1024px) {
+  :root { --dlm-header-h: 4.5rem; }
+}
+
+/* The chat button clears MobileActionBar only on pages that have one. */
+@media (max-width: 767px) {
+  body:has([data-action-bar]) { --dlm-chat-offset: 6rem; }
+}
+
+/* On rebuilt pages (SiteLayout adds .dl-site) the shadcn variables take the
+   same palette, so form controls, toasts and dialogs match without restyling. */
+:root:has(.dl-site) {
+  --background: 240 10% 6%;
+  --foreground: 0 0% 98%;
+  --card: 240 10% 10%;
+  --popover: 240 10% 10%;
+  --primary: 189 94% 43%;
+  --primary-foreground: 196 83% 9%;
+  --muted-foreground: 240 2% 63%;
+  --border: 240 3% 17%;
+  --input: 240 3% 27%;
+  --ring: 188 86% 53%;
+  --radius: 0.5rem;
+  scroll-behavior: auto;
+  scroll-padding-top: calc(var(--dlm-header-h) + 1.5rem);
+}
+
+/* index.css forces every link and button to 44px. In .dl-site the components
+   set their own targets, so links inside sentences flow as text. :where()
+   keeps these rules weaker than any utility class. */
+:where(.dl-site) a,
+:where(.dl-site) button { min-height: 0; min-width: 0; }
+:where(.dl-site) p a,
+:where(.dl-site) li a,
+:where(.dl-site) span a { display: inline; padding: 0; }
+
+.dl-skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  background: rgb(var(--dlm-action));
+  color: rgb(var(--dlm-ink));
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.dl-skip-link:focus { transform: none; }
 
 @media (max-width: 767px) {
   /* Glass cards collapse to hairline-separated rows on mobile.
@@ -388,7 +441,7 @@
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     border: 0;
-    border-top: 1px solid var(--dl-m-hairline);
+    border-top: 1px solid var(--dlm-hairline);
     border-radius: 0;
   }
   .glass-card-interactive:hover { transform: none; box-shadow: none; }

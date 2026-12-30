@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import workshopList from '@/data/workshop-list.json';
 import { SITE_FACTS } from "@/data/site-facts";
+import { PROGRAMMES as programmes, TRACKS } from "@/data/programmes";
 import { useLocation } from "react-router";
 import { Link } from "@/components/SlashLink";
 import { Header } from "@/components/Header";
@@ -24,264 +25,18 @@ import {
   Shield,
   Landmark,
 } from "lucide-react";
+import { jsonLd } from "@/lib/json-ld";
 import { useOGMeta } from "@/hooks/useOGMeta";
 import { useIsMobileSync } from "@/hooks/use-mobile";
 import { MobileActionBar, BarPrimary } from "@/components/MobileActionBar";
 
 // ──────────────────────────────────────────────────────────────
-// Flat programme catalogue — single source of truth
-// ──────────────────────────────────────────────────────────────
-
-interface Programme {
-  id: string;
-  title: string;
-  duration: string;
-  format: string;
-  description: string;
-  instructors: string;
-  outcomes: string[];
-  trl: string;
-  categories: string[];      // outcome categories this appears in
-  sectors: string[];          // sector lenses
-  partnership?: { name: string; logo: string };
-}
-
-const programmes: Programme[] = [
-  // ── Enterprise Innovation ──
-  {
-    id: "enterprise-residency",
-    title: "Enterprise Innovation Residency",
-    duration: "1-3 Days",
-    format: "Residential, bespoke",
-    description: "Tailored executive experience combining strategic AI briefings, hands-on technology demonstrations, innovation facilitation, team building, and strategic roadmap development. Every engagement is scoped to your industry and challenge.",
-    instructors: "Dr Jessica Symons (VisioningLab), Dr John O'Hare, Dr Andy Bennett, plus domain specialists",
-    outcomes: ["Innovation strategy document", "Technology adoption roadmap", "Proof-of-concept prototypes"],
-    trl: "5-8",
-    categories: ["scale-innovation", "operationalise-ai"],
-    sectors: ["construction", "defence", "manufacturing"],
-    partnership: { name: "VisioningLab", logo: "/images/partners/visioninglab-dark.png" },
-  },
-  {
-    id: "enterprise-intro",
-    title: "Introduction to Enterprise Innovation using AI",
-    duration: "1 Day",
-    format: "Open or private, up to 12",
-    description: "Tailored 'hack' day for individuals and teams to explore the potential for using AI in their organisations. Combines AI strategy exploration, hands-on demonstrations, innovation facilitation, and roadmap development.",
-    instructors: "Dr Jessica Symons (VisioningLab), Dr John O'Hare, plus domain specialists",
-    outcomes: ["Insight into AI potential for your organisation", "AI adoption roadmap", "Proof-of-concept prototypes"],
-    trl: "5-8",
-    categories: ["scale-innovation"],
-    sectors: ["construction", "defence", "manufacturing", "media"],
-    partnership: { name: "VisioningLab", logo: "/images/partners/visioninglab-dark.png" },
-  },
-  // ── Geospatial & Space Data ──
-  {
-    id: "geo-earth-observation",
-    title: "Geospatial AI & Earth Observation",
-    duration: "1-3 Days",
-    format: "Residential, up to 8",
-    description: "Satellite imagery analysis with deep learning, multi-spectral classification, change detection, and geospatial feature extraction. Integrating Sentinel, Landsat, and commercial EO data with AI pipelines for environmental monitoring, agriculture, and infrastructure assessment.",
-    instructors: "Dr Andy Bennett (PhD Geology), Dr John O'Hare, plus domain specialists",
-    outcomes: ["EO data processing pipeline", "Geospatial AI classification model", "Change detection workflow"],
-    trl: "3-7",
-    categories: ["data-decisions", "operationalise-ai"],
-    sectors: ["construction", "defence", "manufacturing"],
-  },
-  {
-    id: "geo-digital-twins",
-    title: "Space Data Analytics & Digital Twins",
-    duration: "1-3 Days",
-    format: "Residential, up to 8",
-    description: "Building digital twin environments from satellite, drone survey, LiDAR, and Gaussian splatting capture data. Real-time geospatial dashboards, predictive environmental modelling, and cloud-native geospatial stacks.",
-    instructors: "Dr Andy Bennett (PhD Geology), Dr John O'Hare, Pete Woodbridge",
-    outcomes: ["Geospatial digital twin prototype", "Predictive environmental model", "Cloud-native GIS deployment"],
-    trl: "3-7",
-    categories: ["data-decisions", "immersive-experiences"],
-    sectors: ["construction", "defence", "manufacturing"],
-  },
-  {
-    id: "drone-gaussian",
-    title: "Drone Survey & Gaussian Capture",
-    duration: "1-3 Days",
-    format: "Residential, up to 8",
-    description: "End-to-end drone survey operations for terrain mapping, environmental monitoring, and site inspection. Combines photogrammetry, LiDAR processing, and Gaussian splatting to produce photo-realistic 3D reconstructions from aerial capture data. Covers CAA regulations, flight planning, and data processing pipelines.",
-    instructors: "Dr Andy Bennett (PhD Geology), Dr John O'Hare, Will Sheridan, Zack Lewis",
-    outcomes: ["Drone survey capture workflow", "Gaussian splat terrain reconstruction", "Photogrammetry processing pipeline"],
-    trl: "3-7",
-    categories: ["data-decisions", "immersive-experiences", "creative-production"],
-    sectors: ["construction", "defence", "manufacturing"],
-  },
-  {
-    id: "location-intelligence",
-    title: "Location Intelligence for Enterprise",
-    duration: "1 Day",
-    format: "Open or private, up to 12",
-    description: "Practical introduction to geospatial AI for business decision-making. Spatial data strategy, location analytics, supply chain optimisation, site selection, and environmental risk assessment using accessible tools and open data.",
-    instructors: "Dr Andy Bennett (PhD Geology), Dr John O'Hare, plus domain specialists",
-    outcomes: ["Location intelligence strategy", "Spatial analytics proof-of-concept", "Open data integration roadmap"],
-    trl: "3-7",
-    categories: ["data-decisions", "scale-innovation"],
-    sectors: ["construction", "manufacturing"],
-  },
-  // ── AI & Autonomous Systems ──
-  {
-    id: "ai-commander",
-    title: "AI Commander Week",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Agentic architecture, multi-agent orchestration, LLM integration, production deployment, and human-AI collaboration interfaces.",
-    instructors: "Pete Woodbridge (CTO), Dr John O'Hare (CHO), Jing Li, Kriss Dunk",
-    outcomes: ["Working multi-agent system", "Production deployment pipeline", "Strategic AI roadmap"],
-    trl: "3-7",
-    categories: ["operationalise-ai"],
-    sectors: ["defence", "manufacturing"],
-  },
-  {
-    id: "visionclaw",
-    title: "VisionClaw Power User",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Ontology-grounded 3D knowledge graphs, built and queried by autonomous AI agent teams. OWL 2 EL reasoning, GPU-accelerated graph physics, and immersive XR visualisation, deployed on-premise.",
-    instructors: "Pete Woodbridge (CTO), Kriss Dunk, Jing Li",
-    outcomes: ["Deployed knowledge graph system", "OWL 2 EL ontology pipeline", "GPU-accelerated 3D visualisation"],
-    trl: "3-7",
-    categories: ["operationalise-ai", "secure-infrastructure"],
-    sectors: ["defence", "manufacturing"],
-  },
-  {
-    id: "neural-content",
-    title: "Neural Content Creation",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Gaussian splatting capture, NeRF implementation, photogrammetry pipelines, and real-time neural rendering for production assets.",
-    instructors: "Will Sheridan, Zack Lewis, James Berry",
-    outcomes: ["Neural rendering pipeline", "Production-ready 3D assets", "Capture methodology"],
-    trl: "3-7",
-    categories: ["immersive-experiences", "creative-production", "data-decisions"],
-    sectors: ["media", "construction"],
-  },
-  // ── Immersive & XR ──
-  {
-    id: "virtual-production",
-    title: "Virtual Production Master",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "LED volume operations, Unreal Engine for real-time production, motion control, camera tracking, real-time compositing, and colour science.",
-    instructors: "Pete Woodbridge, Roger McKinley, Thadeous Letitia, Bradley Harris (Emmy-nom)",
-    outcomes: ["End-to-end VP workflow", "ICVFX pipeline", "Production-ready skills"],
-    trl: "4-7",
-    categories: ["immersive-experiences", "creative-production"],
-    sectors: ["media"],
-  },
-  {
-    id: "xr-intensive",
-    title: "XR Innovation Intensive",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Apple Vision Pro and Meta Quest development, industrial XR training systems, mixed reality interface design, and healthcare/engineering applications.",
-    instructors: "Dr Arpana Sherpa (PhD), Christian Frost, Dr David Tully, Lewis Hackett",
-    outcomes: ["XR application prototype", "Cross-platform deployment", "Industrial training system"],
-    trl: "4-7",
-    categories: ["immersive-experiences", "scale-innovation"],
-    sectors: ["manufacturing", "defence", "media"],
-  },
-  {
-    id: "digital-human",
-    title: "Digital Human & MoCap",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Motion capture system operation, performance capture and retargeting, MetaHuman creation, and real-time character animation.",
-    instructors: "Bradley Harris (Emmy-nom), Garth Williams, Christian Frost",
-    outcomes: ["MoCap pipeline", "Digital human assets", "Real-time animation setup"],
-    trl: "4-7",
-    categories: ["immersive-experiences", "creative-production"],
-    sectors: ["media"],
-  },
-  // ── Cyber & Trust ──
-  {
-    id: "securing-ai-agents",
-    title: "Securing AI Agents",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Every AI agent you deploy can read, decide and act on your behalf. Map what yours can reach, then test it: threat modelling, prompt injection, agent identity and permissions, human approval for high-risk actions, and a red-team exercise on a workflow you bring. Worked examples come from VisionFlow, our open-source agent stack, where agents hold their own cryptographic identities and people approve changes to shared knowledge. Led by the co-chair of the W3C Semantic Agent Communication Community Group.",
-    instructors: "Dr John O'Hare, John Donlon and team",
-    outcomes: ["Agent threat model", "Permissions and approval design", "Red-team findings with prioritised fixes"],
-    trl: "4-7",
-    categories: ["secure-infrastructure", "operationalise-ai"],
-    sectors: ["defence", "manufacturing"],
-  },
-  {
-    id: "cyber-infra",
-    title: "Cyber Infrastructure",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Enterprise network architecture, zero-trust security implementation, and cloud and hybrid infrastructure.",
-    instructors: "John Donlon and team",
-    outcomes: ["Security architecture blueprint", "Zero-trust implementation", "Incident response playbook"],
-    trl: "3-6",
-    categories: ["secure-infrastructure"],
-    sectors: ["defence", "manufacturing"],
-  },
-  {
-    id: "decentralised-agents",
-    title: "Decentralised Agent Infrastructure",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Bitcoin and Lightning for agent payments, RGB protocol, did:nostr identity for autonomous agents, private contract negotiation, and sovereign agent-first architecture.",
-    instructors: "Pete Woodbridge, Kriss Dunk, Jing Li",
-    outcomes: ["Decentralised agent system", "did:nostr identity implementation", "Cryptographic payment rails"],
-    trl: "3-6",
-    categories: ["secure-infrastructure", "operationalise-ai"],
-    sectors: ["defence"],
-  },
-  // ── Creative Technology ──
-  {
-    id: "creative-fundamentals",
-    title: "Creative Technology Fundamentals",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Development environment setup, Git workflows, AI-assisted development with Claude and Copilot, project structure, and deployment. Designed for career changers and newcomers.",
-    instructors: "Pete Woodbridge, Dr Arpana Sherpa, Marcus Sherpa",
-    outcomes: ["Full development environment", "Portfolio project", "AI-assisted workflow"],
-    trl: "2-5",
-    categories: ["creative-production"],
-    sectors: ["media"],
-  },
-  {
-    id: "spatial-audio",
-    title: "Spatial Audio Production",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "Dolby Atmos mixing and mastering, binaural audio for VR/AR, spatial audio engine implementation, field recording for immersive media.",
-    instructors: "Bernard Steer (Dolby Atmos), Noelle Nurdin, Dr Sean Hill",
-    outcomes: ["Atmos mix deliverable", "Binaural audio pipeline", "Spatial audio engine"],
-    trl: "2-5",
-    categories: ["creative-production", "immersive-experiences"],
-    sectors: ["media"],
-  },
-  {
-    id: "engineering-viz",
-    title: "Engineering Visualisation",
-    duration: "1-3 Days",
-    format: "Residential, up to 4",
-    description: "CAE/CFD data import and optimisation, real-time scientific visualisation in Unreal Engine, interactive simulation interfaces.",
-    instructors: "Marco Ghilardi (PhD Nuclear), Dr Sean Hill, Daniel Maktabi",
-    outcomes: ["Interactive engineering viz", "Data pipeline", "Nuclear sector application"],
-    trl: "2-5",
-    categories: ["creative-production", "data-decisions"],
-    sectors: ["manufacturing", "defence"],
-  },
-];
-
-// ──────────────────────────────────────────────────────────────
 // Outcome categories — the primary navigation
 // ──────────────────────────────────────────────────────────────
 
-const outcomeCategories = [
+const trackStyles = [
   {
     id: "scale-innovation",
-    title: "Scale Innovation Organisation-Wide",
-    value: "Build internal capability to drive sustained innovation across your teams.",
     icon: Rocket,
     gradient: "from-amber-600 to-orange-400",
     accentColor: "text-amber-400",
@@ -291,8 +46,6 @@ const outcomeCategories = [
   },
   {
     id: "operationalise-ai",
-    title: "Operationalise AI Workflows",
-    value: "Move beyond pilots — deploy autonomous systems that power real operations.",
     icon: Brain,
     gradient: "from-sky-600 to-cyan-400",
     accentColor: "text-sky-400",
@@ -302,8 +55,6 @@ const outcomeCategories = [
   },
   {
     id: "data-decisions",
-    title: "Unlock Data-Driven Decisions",
-    value: "Transform spatial, earth observation, and location data into competitive intelligence.",
     icon: Globe,
     gradient: "from-teal-600 to-emerald-400",
     accentColor: "text-teal-400",
@@ -313,8 +64,6 @@ const outcomeCategories = [
   },
   {
     id: "immersive-experiences",
-    title: "Create Immersive Experiences",
-    value: "Build XR, virtual production, and digital twin capabilities that captivate.",
     icon: Glasses,
     gradient: "from-purple-600 to-violet-400",
     accentColor: "text-purple-400",
@@ -324,8 +73,6 @@ const outcomeCategories = [
   },
   {
     id: "secure-infrastructure",
-    title: "Secure Infrastructure & Trust",
-    value: "Secure the AI agents your business relies on, and the networks and cloud they run on.",
     icon: ShieldCheck,
     gradient: "from-green-600 to-emerald-400",
     accentColor: "text-green-400",
@@ -335,8 +82,6 @@ const outcomeCategories = [
   },
   {
     id: "creative-production",
-    title: "Modernise Creative Production",
-    value: "Future-proof creative workflows with spatial audio, neural rendering, and emerging tech.",
     icon: Palette,
     gradient: "from-pink-600 to-rose-400",
     accentColor: "text-pink-400",
@@ -345,6 +90,12 @@ const outcomeCategories = [
     alsoSee: ["immersive-experiences", "operationalise-ai"],
   },
 ];
+
+// Titles and copy come from the data file; only the styling lives here.
+const outcomeCategories = TRACKS.map((track) => ({
+  ...track,
+  ...trackStyles.find((s) => s.id === track.id)!,
+}));
 
 // ──────────────────────────────────────────────────────────────
 // Sector lenses
@@ -385,7 +136,7 @@ const TRLBadge = ({ range }: { range: string }) => {
 // Course ideas for a track = the programmes tagged with that outcome category.
 // No sector filtering on mobile (eight items don't need it — SCREENS.md §03).
 const coursesForTrack = (categoryId: string) =>
-  programmes.filter((p) => p.categories.includes(categoryId));
+  programmes.filter((p) => p.categories.some((c) => c === categoryId));
 
 /* §03 · Programmes list — pushed intro + one detail row per track. */
 const ProgrammesListMobile = () => (
@@ -465,7 +216,7 @@ const TrackDetailMobile = ({ track }: { track: (typeof outcomeCategories)[number
       {/* Course detail rows — real programme data */}
       <section className="px-6" aria-label="Course ideas">
         {courses.map((prog) => (
-          <div key={prog.id} className="py-[18px] border-t border-dlm-hairline">
+          <div key={prog.slug} className="py-[18px] border-t border-dlm-hairline">
             <h2 className="text-[17px] font-semibold text-[#FAFAFA] leading-snug">
               {prog.title}
             </h2>
@@ -532,7 +283,7 @@ const ProgrammesDesktop = () => {
 
   // Get programmes for a category
   const programmesForCategory = (categoryId: string) =>
-    filteredProgrammes.filter(p => p.categories.includes(categoryId));
+    filteredProgrammes.filter(p => p.categories.some((c) => c === categoryId));
 
   // Count all visible programmes (deduplicated)
   const visibleCount = filteredProgrammes.length;
@@ -668,7 +419,7 @@ const ProgrammesDesktop = () => {
                     const otherCategories = prog.categories.filter(c => c !== cat.id);
                     return (
                       <div
-                        key={prog.id}
+                        key={prog.slug}
                         className={`relative bg-white/5 backdrop-blur border ${cat.borderColor} rounded-xl p-6 hover:bg-white/10 transition-all`}
                       >
                         {/* TRL badge — in flow on mobile (the badge is wider than
@@ -862,7 +613,7 @@ const ProgrammesDesktop = () => {
 
 // Course list for search engines; mirrors the visible catalogue. Price is POA,
 // so offers carry no amount.
-const COURSES_JSON_LD = JSON.stringify({
+const COURSES_JSON_LD = jsonLd({
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   itemListElement: programmes.map((p, i) => ({
@@ -887,7 +638,7 @@ const COURSES_JSON_LD = JSON.stringify({
       },
     },
   })),
-}).replaceAll('<', '\\u003c');
+});
 
 const Programmes = () => {
   useOGMeta({

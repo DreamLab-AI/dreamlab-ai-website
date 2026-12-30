@@ -261,7 +261,7 @@ This structure helps you organise test outputs, comparison notes, and your final
 ### After the Workshop
 
 **Support Channels:**
-- 📧 Email: workshop@dreamlab.ai
+- 📧 Email: info@dreamlab-ai.com
 - 💬 Discord: Workshop Channel
 - 📅 Office Hours: Fridays 2-3pm GMT
 - 📖 Documentation: Chapter 6 (Resources)
@@ -278,7 +278,7 @@ This structure helps you organise test outputs, comparison notes, and your final
 - Step-by-step written instructions for every visual step
 
 **Request Accommodations:**
-- Email: accessibility@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - Notice: 48 hours preferred
 - Alternative formats available on request
 

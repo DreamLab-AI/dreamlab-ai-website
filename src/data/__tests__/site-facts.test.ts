@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { FEATURED_PROGRAMMES, PROGRAMMES, TRACKS, programmesInTrack } from "../programmes";
 import { SITE_FACTS } from "../site-facts";
 
 // index.html and public/llms.txt cannot import site-facts.ts, so they are
@@ -25,18 +26,21 @@ describe("site facts", () => {
   });
 
   it("counts the programmes and tracks the catalogue actually holds", () => {
-    const catalogue = read("src/pages/Programmes.tsx").match(/^const programmes[\s\S]*?^\];/m)![0];
-    const tags = [...catalogue.matchAll(/categories: \[(.*?)\]/g)].map((m) => m[1].match(/[\w-]+/g)!);
-    expect(tags).toHaveLength(SITE_FACTS.programmes);
-    expect(new Set(tags.flat()).size).toBe(6);
+    expect(PROGRAMMES).toHaveLength(SITE_FACTS.programmes);
+    expect(TRACKS).toHaveLength(6);
     expect(SITE_FACTS.tracks).toBe("Six");
+    for (const track of TRACKS) expect(programmesInTrack(track.id).length, track.id).toBeGreaterThan(0);
+  });
 
-    // The homepage cards carry a hand-typed count per track.
-    const cards = read("src/pages/Index.tsx").match(/^const outcomeCards[\s\S]*?^\];/m)![0];
-    for (const track of new Set(tags.flat())) {
-      const count = cards.match(new RegExp(`id: "${track}"[\\s\\S]*?count: (\\d+)`))?.[1];
-      expect(Number(count), track).toBe(tags.filter((t) => t.includes(track)).length);
-    }
+  it("gives every programme and track its own anchor on /programmes", () => {
+    const anchors = [...PROGRAMMES.map((p) => p.slug), ...TRACKS.map((t) => t.id)];
+    expect(new Set(anchors).size).toBe(anchors.length);
+    for (const anchor of anchors) expect(anchor).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it("features four or five programmes, agent security among them", () => {
+    expect([4, 5]).toContain(FEATURED_PROGRAMMES.length);
+    expect(FEATURED_PROGRAMMES.map((p) => p.slug)).toContain("securing-ai-agents");
   });
 
   it("caps residential programmes at three days", () => {

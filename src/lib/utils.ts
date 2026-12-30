@@ -1,5 +1,22 @@
 import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
+
+// Teach tailwind-merge the font sizes added in tailwind.config.ts; without
+// this it reads `text-title` as a colour and drops it beside `text-dlm-fg`.
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "font-size": [
+        {
+          text: [
+            "display", "title", "heading", "lede", "read", "small", "meta", "figure",
+            "m-h1", "m-h1s", "m-h2", "m-quote", "m-title", "m-read", "m-body", "m-sub", "m-meta",
+          ],
+        },
+      ],
+    },
+  },
+})
 
 /**
  * Combines multiple class values using clsx and tailwind-merge

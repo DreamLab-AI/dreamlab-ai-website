@@ -259,7 +259,7 @@ git config --global user.email
 
 **Support Channels:**
 - Workshop Discord channel
-- Email: workshop@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - Office Hours: Fridays 2–3pm GMT
 - Documentation: This website and linked resources
 
@@ -275,7 +275,7 @@ git config --global user.email
 - Caption/transcript requests for video content
 
 **Request Accommodations:**
-- Email: accessibility@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - 48 hours' notice preferred
 - Alternative formats available on request
 

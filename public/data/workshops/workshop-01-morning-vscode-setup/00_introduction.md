@@ -61,14 +61,6 @@ By the end of this Phase 1 workshop, you'll have:
 - Pay only for what you use (10x cheaper)
 - Reproducible, professional results
 
-## Real-World Transformations
-
-> "I thought VS Code was for programmers. Now I use it to write grant proposals with AI assistance. Last month's £2M funding win took days, not weeks."
-> — Dr. Sarah Chen, Research Director
-
-> "My entire consultancy runs through VS Code now. Client reports that took days now take hours, with better quality and consistency."
-> — Michael Roberts, Management Consultant
-
 ## Workshop Structure
 
 This Phase 1 workshop is carefully designed for maximum impact:

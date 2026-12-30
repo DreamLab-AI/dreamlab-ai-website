@@ -5,6 +5,11 @@ import fs from 'fs';
 
 export default defineConfig({
   base: '/',
+  server: {
+    // Git worktrees symlink node_modules, and the self-hosted Geist fonts are
+    // served from it. Vite refuses files outside the root unless they are listed.
+    fs: { allow: ['.', fs.realpathSync('node_modules')] },
+  },
   optimizeDeps: {
     // Force development mode for React JSX runtime
     esbuildOptions: {

@@ -18,7 +18,7 @@ Put the direct answer in the first sentence under a heading, then elaborate.
 
 > **Weak:** "There are many factors to consider when thinking about residential training, and every organisation is different…"
 >
-> **Strong:** "dreamlab's residential programmes run for five days at a dedicated facility in the Lake District. Each cohort…"
+> **Strong:** "dreamlab's residential programmes run for one to three days at our house in the Lake District. Each group has up to four people…"
 
 ### Question-shaped headings
 
@@ -78,14 +78,15 @@ dreamlab publishes one. Here is its opening:
 ```markdown
 # dreamlab
 
-> dreamlab is an Applied Innovation Lab in the UK Lake District. Teams co-create
-> with 40+ deep tech specialists across AI, immersive XR, cyber trust and
-> creative technology through residential programmes, embedded R&D residencies
-> and free self-guided courses.
+> Bring your team to the Lake District. Leave with a working prototype.
+> dreamlab runs residential programmes of one to three days for up to four
+> people, from £995 per person per day full-board, led by Dr John O'Hare,
+> Founder, with others from a 40+ specialist network joining for your
+> problem.
 
 ## Core pages
 
-- [Programmes](https://dreamlab-ai.com/programmes): Residential deep tech training programmes
+- [Programmes](https://dreamlab-ai.com/programmes): 18 programmes in six tracks, run as residentials of one to three days
 ```
 
 **Be clear about its status.** Google's guidance for AI features says no new AI-specific files are needed, and Google has not said it uses `llms.txt`. No major AI search vendor has documented using it as a ranking or retrieval signal. It is cheap to publish, it is useful to tools and agents that choose to read it (including coding agents fetching documentation), and it costs nothing if ignored — but do not expect it to change your visibility on its own.

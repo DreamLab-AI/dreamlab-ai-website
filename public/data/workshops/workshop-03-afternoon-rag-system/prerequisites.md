@@ -235,7 +235,7 @@ ollama pull llama3.3:8b
 ### After the Workshop
 
 - Workshop Discord channel (pinned in your welcome email)
-- Email: workshop@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - Office hours: Fridays 14:00-15:00 GMT
 - Resources page: [06_resources.md](06_resources.md)
 

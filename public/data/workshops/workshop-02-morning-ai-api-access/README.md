@@ -126,17 +126,6 @@ By completing this phase, you will:
 - **Breaks**: Take as needed between chapters
 - **Practice**: 70% hands-on, 30% concepts
 
-## Success Stories
-
-> "I was paying £57 a month for three AI subscriptions. Now I spend about £4 and have access to better models with more control."
-> — James Chen, Marketing Director
-
-> "Being able to switch between Claude for writing and Gemini for long documents is a genuine superpower. The cost comparison exercise alone was worth the morning."
-> — Dr. Sarah Ahmed, Research Scientist
-
-> "I had no idea you could talk to these models directly. The setup took 20 minutes and I've already saved a month's subscription cost."
-> — Michael Torres, Management Consultant
-
 ## Ready to Start?
 
 ### Quick Readiness Check:

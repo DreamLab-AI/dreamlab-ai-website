@@ -25,6 +25,7 @@ export function MobileActionBar({
 }) {
   return (
     <div
+      data-action-bar=""
       className={cn(
         "md:hidden fixed bottom-0 inset-x-0 z-40 px-6 pt-3",
         "pb-[calc(20px+env(safe-area-inset-bottom))]",

@@ -131,17 +131,6 @@ By completing this workshop, you will:
 - **Breaks**: Take as needed—this is dense material
 - **Practice**: 60% hands-on, 40% concepts
 
-## 🏆 Success Stories
-
-> "I thought VS Code was for programmers. Now I write grant proposals in a fraction of the time. Just won £2M in funding!"
-> — Dr. Sarah Chen, University Research Director
-
-> "My consulting reports that took days now take hours. The quality is better and clients are amazed."
-> — Michael Roberts, Management Consultant
-
-> "I've automated 80% of my documentation work. VS Code + AI changed everything."
-> — Lisa Zhang, Technical Writer
-
 ## 🚦 Ready to Start?
 
 ### Quick Readiness Check:

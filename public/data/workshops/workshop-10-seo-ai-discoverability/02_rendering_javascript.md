@@ -81,7 +81,7 @@ The lightest fix, and the one dreamlab used first. Put meaningful HTML — headi
     <nav>
       <a href="/programmes">Programmes</a>
       <a href="/workshops">Free self-guided workshops</a>
-      <a href="/contact">Book a discovery call</a>
+      <a href="/contact">Request a call</a>
     </nav>
   </header>
 </div>

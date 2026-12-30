@@ -486,7 +486,7 @@ export const AIChatFab = () => {
       {/* Chat Panel */}
       {isOpen && (
         <div
-          className="fixed bottom-[calc(160px+env(safe-area-inset-bottom))] md:bottom-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] bg-background/95 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-500/20 flex flex-col overflow-hidden animate-scale-in"
+          className="fixed bottom-[calc(var(--dlm-chat-offset)+4rem+env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] bg-background/95 backdrop-blur-xl border border-purple-500/30 rounded-2xl shadow-2xl shadow-purple-500/20 flex flex-col overflow-hidden animate-scale-in"
           role="dialog"
           aria-label="AI Chat"
         >
@@ -673,18 +673,15 @@ export const AIChatFab = () => {
       {/* FAB */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        // Sits above the 82px mobile action bar (MobileActionBar) instead of covering its right-hand button.
-        className={`fixed bottom-[calc(96px+env(safe-area-inset-bottom))] md:bottom-4 right-4 sm:right-6 z-50 w-14 h-14 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center ${
-          isOpen
-            ? "bg-background/90 border border-purple-500/30 hover:bg-purple-500/20 shadow-purple-500/20"
-            : "bg-gradient-to-r from-purple-600 to-cyan-500 hover:shadow-xl hover:shadow-purple-500/40 hover:scale-110"
-        }`}
+        // --dlm-chat-offset (design-tokens.css) lifts it above MobileActionBar
+        // on the pages that mount one.
+        className="fixed bottom-[calc(var(--dlm-chat-offset)+env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-dlm-hairline2 bg-dlm-raised text-dlm-bright transition-colors hover:border-dlm-bright"
         aria-label={isOpen ? "Close AI chat" : "Talk to AI"}
       >
         {isOpen ? (
           <X className="w-5 h-5" />
         ) : (
-          <MessageSquare className="w-5 h-5 text-white" />
+          <MessageSquare className="w-5 h-5" />
         )}
       </button>
     </>

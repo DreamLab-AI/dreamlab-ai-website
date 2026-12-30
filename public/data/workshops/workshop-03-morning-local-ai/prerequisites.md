@@ -252,7 +252,7 @@ Create this structure before the session so you have a clean workspace.
 - All content available as text (no video-only instructions)
 
 **Request Accommodations:**
-- Email: accessibility@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - 48 hours notice preferred
 
 ## FAQ

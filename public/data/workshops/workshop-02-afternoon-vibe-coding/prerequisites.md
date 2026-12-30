@@ -282,7 +282,7 @@ If that produces an HTML file, you're ready.
 - Alternative text descriptions for all diagrams
 
 **Request Accommodations:**
-- Email: accessibility@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - Notice: 48 hours preferred, but same-day requests welcome
 
 ## Ready to Build?

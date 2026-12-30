@@ -276,7 +276,7 @@ If your organisation blocks outbound traffic, ensure these domains are accessibl
 
 ### After the Workshop
 - Workshop Discord channel for ongoing support
-- Email: workshop@dreamlab.ai
+- Email: info@dreamlab-ai.com
 - Office hours: Fridays 14:00-15:00 GMT
 - All workshop materials remain available on this site
 

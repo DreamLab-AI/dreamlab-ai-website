@@ -434,7 +434,7 @@ Track these metrics for one week after the workshop:
 **Questions about the assessment?**
 - Review the answer explanations provided above
 - Check the discussion forum
-- Email workshop@dreamlab.ai
+- Email info@dreamlab-ai.com
 - Schedule office hours: Fridays 2-3pm GMT
 
 **Want to go further?**

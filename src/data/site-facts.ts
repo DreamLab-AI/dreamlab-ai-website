@@ -9,7 +9,7 @@
 export const SITE_FACTS = {
   /** Size of the specialist network, as a display figure. */
   specialists: "40+",
-  /** Programmes in the catalogue in src/pages/Programmes.tsx, and the tracks they sit in. */
+  /** Counts of the catalogue in src/data/programmes.ts. */
   programmes: 18,
   tracks: "Six",
   /** Residential accommodation at the Lake District facility. */
@@ -19,6 +19,12 @@ export const SITE_FACTS = {
   /** Residential programmes run one to three days; longer is draining. */
   residentialDays: "1–3 days",
   residentialMaxDays: 3,
+  /** People per residential team; the house sleeps this many. */
+  teamMax: 4,
+  /** The house, as it is named in the footer and captions. */
+  house: "Fairfield House",
+  locality: "Eskdale Green, Lake District",
+  email: "info@dreamlab-ai.com",
   /** Indicative prices; every engagement is scoped and priced per client. */
   priceResidentialFrom: "£995",
   priceResidentialUnit: "per person per day, full-board",

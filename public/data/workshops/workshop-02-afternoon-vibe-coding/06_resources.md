@@ -432,7 +432,7 @@ Or provide specific hex codes from [Coolors](https://coolors.co/) for precision.
 ## Getting Help
 
 ### Workshop Support
-- **Email:** workshop@dreamlab.ai
+- **Email:** info@dreamlab-ai.com
 - **Discord:** Workshop Channel
 - **Office Hours:** Fridays 2-3pm GMT
 
