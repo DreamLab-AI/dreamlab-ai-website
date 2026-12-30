@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Forum kit 1.0.0-beta.30: the four library crates are published again from the pinned commit, so the published crates and the kit source match. Each signed request now carries its own token. Kit PRs #281 and #277.
 - Relay: section lists put far less work on the forum's database, because it keeps each topic's reply count instead of counting again for every list. Kit PR #280. The relay now stores its logs in Cloudflare (Workers Logs), so an error can be looked up afterwards. The relay follows by a separate dispatch.
 - Forum: opening a thread no longer freezes the page while the wallet checks its chains, and threads opened together are no longer refused with "try again". Kit PR #279. With it come kit PRs #275 and #276: a pod's owner can put right an access rule that cannot be read, a report is shown only to its writer and to admins in good standing, and a pod's root is not deleted. The relay, auth and pod workers follow by a separate dispatch.
 - Forum kit 1.0.0-beta.29: the relay, auth and pod workers follow one rule on what a suspended or silenced admin can do, and on-device search uses `candle-core` 0.11.1. The workers follow by a separate dispatch; see the compatibility record.
