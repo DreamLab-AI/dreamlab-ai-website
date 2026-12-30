@@ -26,6 +26,12 @@ binding = "REPLAY_DB"
 database_name = "dreamlab-auth-v2"
 database_id = "a53a49db-beec-4ee5-b09b-a2573923d21f"
 
+# The relay's database, read only, for the rule on an admin's standing (kit #277).
+[[d1_databases]]
+binding = "RELAY_DB"
+database_name = "dreamlab-relay-v2"
+database_id = "eb33cf2f-44db-433c-9771-6db850d8b64c"
+
 [vars]
 JEV_SEARCH_RERANK = "1"
 JEV_ENDPOINT = "https://api.typesafe.ai/v1/systemone"

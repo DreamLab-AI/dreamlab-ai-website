@@ -123,7 +123,7 @@ Consult the current configuration and compatibility history for exact flags and 
 | Sibling | Relationship |
 |---|---|
 | [VisionFlow](https://github.com/DreamLab-AI/VisionFlow) | Ecosystem canon, compatibility matrix and public research showcase |
-| [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) (`1.0.0-beta.29`) | Upstream community kit, Cloudflare workers, Leptos forum client and retro BBS pinned by this overlay |
+| [nostr-rust-forum](https://github.com/DreamLab-AI/nostr-rust-forum) (`1.0.0-beta.30`) | Upstream community kit, Cloudflare workers, Leptos forum client and retro BBS pinned by this overlay |
 | [Stratum](https://github.com/DreamLab-AI/stratum) (`0.1.0-alpha.31`) | Sovereign agent runtime (replaced retired `agentbox`); some legacy operator-host jobs await migration ([details](docs/deployment/README.md#operator-host-jobs)) |
 | [solid-pod-rs](https://github.com/DreamLab-AI/solid-pod-rs) (`0.5.0-alpha.30`) | Solid pod primitives underlying the Worker pod surface |
 | [Loom](https://github.com/DreamLab-AI/loom) & [knowledgeGraph](https://github.com/DreamLab-AI/knowledgeGraph) | Separate corpus grounding and public knowledge publication services |
