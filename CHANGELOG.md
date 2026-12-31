@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Forum kit 1.0.0-beta.31 (`5351e7d`): the four library crates are pinned at 1.0.0-beta.31.
 - Forum kit `6e8b5a5`, crates unchanged at 1.0.0-beta.30: relay: an answer is built only from events its reader may read; no schema change.
 - Forum kit 1.0.0-beta.30: the four library crates are published again from the pinned commit, so the published crates and the kit source match. Each signed request now carries its own token. Kit PRs #281 and #277.
 - Relay: section lists put far less work on the forum's database, because it keeps each topic's reply count instead of counting again for every list. Kit PR #280. The relay now stores its logs in Cloudflare (Workers Logs), so an error can be looked up afterwards. The relay follows by a separate dispatch.
