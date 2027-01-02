@@ -3,7 +3,7 @@ id: ADR-2005
 title: Accept hand-synced config mirrors; defer the single-source generator
 date: 2026-08-31
 decision_status: accepted
-implementation_status: partial
+implementation_status: complete
 activation_status: live
 supersedes: []
 superseded_by: []
@@ -13,9 +13,13 @@ review_trigger: a pubkey/zone rotation that proves too error-prone, or shipping 
 repo: dreamlab-ai-website
 domain: BASELINE-architecture.md
 lineage: distils legacy 037-config-single-source-of-truth (whose single-source claim is unmet) and 040-gap-close-edge-decisions O1/O2/O3.
+evidence_class: source+test+ci+deployment
+acceptance_boundary: The config-mirrors CI job (scripts/check-config-mirrors.mjs, tests in scripts/__tests__/config-mirrors.test.mjs) enumerates the mirrors and compares them, and the site deployed on 31 December 2026 (run 52952374621) was built from them. Not established - a full rotation exercise, and the value of the auth worker secret, which CI cannot read.
 ---
 
 # ADR-2005 — Accept hand-synced config mirrors; defer the single-source generator
+
+> Owner decision, 2 January 2027: hand-synchronised mirrors with a CI comparison are accepted as the finished form. The generator is not part of this decision, so implementation is complete.
 
 ## External review qualification — 2026-11-02
 
