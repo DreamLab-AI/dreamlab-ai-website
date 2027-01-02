@@ -17,6 +17,8 @@ acceptance_boundary:
 
 # ADR-2012 — DreamLab's first agent board is ontology review, activated only after the admin key split and panel binding
 
+> Owner decision, 2 January 2027: held. The native-tier clause of decision 4 is withdrawn and its text kept; the store for prompt versions and run records is chosen when this record is taken up again. It stays proposed.
+
 > **Note, 2026-12-21 (checked at `828d66ef`).** Still proposed and not built. Before
 > anyone acts on it:
 >
@@ -50,7 +52,7 @@ acceptance_boundary:
    (e) at least one named `reviewer` exists besides the admin, so cases can be delegated;
    (f) the board's approval criteria exist as `EvalCase` resources (solid-pod-rs ADR-2012) linked to the agent's production `PromptVersion`, so what counts as a good ontology change is written down for the agent to apply before it runs.
 3. The board lives in the `family` zone unless the agent is granted the `dreamlab` zone key. Choosing the zone is part of activation, not this record.
-4. Prompt versions and run records go in the agent's pod on the native tier (`[native_pod]`, `git_enabled = true`), so each write carries a git-mark (solid-pod-rs ADR-2012).
+4. *(Native-tier clause withdrawn 2 January 2027; no store is chosen.)* Prompt versions and run records go in the agent's pod on the native tier (`[native_pod]`, `git_enabled = true`), so each write carries a git-mark (solid-pod-rs ADR-2012).
 5. Success is one ontology change that runs end to end from a card move to an `applied` receipt (ADR-2010 stages), with three figures reported weekly for the first 30 days: the probe catch rate, the median decision time and the peak review backlog (forum ADR-2035 Decision 6). Until then nothing on the website claims that DreamLab runs governed agent workflows.
 
 ## Consequences
