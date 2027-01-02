@@ -175,7 +175,7 @@ const capabilities = [
   { icon: Network, title: "Distributed Infrastructure", description: "Zero-trust architecture, edge computing, decentralised identity, cryptographic protocols" },
   { icon: Layers, title: "XR & Spatial Computing", description: "Apple Vision Pro, Meta Quest, digital twins, virtual production, 3D reconstruction" },
   { icon: BarChart3, title: "Geospatial Intelligence", description: "Satellite imagery, drone survey, location analytics, environmental monitoring" },
-  { icon: Shield, title: "Cyber & Compliance", description: "Enterprise security, SOC 2 readiness, industrial control systems, secure remote operations" },
+  { icon: Shield, title: "Cyber & Compliance", description: "AI agent security, zero-trust architecture, network and cloud security, secure remote operations" },
   { icon: Lightbulb, title: "Neural Rendering & Creative Tech", description: "Gaussian splatting, NeRF, spatial audio, motion capture, real-time compositing" },
 ];
 

@@ -43,14 +43,14 @@ type MenuLink = {
   to: string;
   /** external destinations (the /community/ SPA, social) render as <a> */
   external?: boolean;
-  /** right-aligned count, e.g. "38 ideas" */
+  /** right-aligned count, e.g. "18 ideas" */
   count?: string;
   /** cyan mono treatment for the count, e.g. Community forum "SIGN IN" */
   action?: boolean;
 };
 
 const LAB_LINKS: MenuLink[] = [
-  { label: "Programmes", to: "/programmes", count: "38 ideas" },
+  { label: "Programmes", to: "/programmes", count: `${SITE_FACTS.programmes} ideas` },
   { label: "Co-create", to: "/co-create", count: "3 routes" },
   { label: "Research", to: "/research" },
   { label: "Software ecosystem", to: "/ecosystem" },

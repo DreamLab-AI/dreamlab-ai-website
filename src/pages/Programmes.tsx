@@ -199,12 +199,24 @@ const programmes: Programme[] = [
   },
   // ── Cyber & Trust ──
   {
+    id: "securing-ai-agents",
+    title: "Securing AI Agents",
+    duration: "1-3 Days",
+    format: "Residential, up to 4",
+    description: "Every AI agent you deploy can read, decide and act on your behalf. Map what yours can reach, then test it: threat modelling, prompt injection, agent identity and permissions, human approval for high-risk actions, and a red-team exercise on a workflow you bring. Worked examples come from VisionFlow, our open-source agent stack, where agents hold their own cryptographic identities and people approve changes to shared knowledge. Led by the co-chair of the W3C Semantic Agent Communication Community Group.",
+    instructors: "Dr John O'Hare, John Donlon and team",
+    outcomes: ["Agent threat model", "Permissions and approval design", "Red-team findings with prioritised fixes"],
+    trl: "4-7",
+    categories: ["secure-infrastructure", "operationalise-ai"],
+    sectors: ["defence", "manufacturing"],
+  },
+  {
     id: "cyber-infra",
     title: "Cyber Infrastructure",
     duration: "1-3 Days",
     format: "Residential, up to 4",
-    description: "Enterprise network architecture, zero-trust security implementation, cloud and hybrid infrastructure, industrial control system security.",
-    instructors: "Ste Moyler (CCO), David Sherpa, Pete Woodbridge",
+    description: "Enterprise network architecture, zero-trust security implementation, and cloud and hybrid infrastructure.",
+    instructors: "John Donlon and team",
     outcomes: ["Security architecture blueprint", "Zero-trust implementation", "Incident response playbook"],
     trl: "3-6",
     categories: ["secure-infrastructure"],
@@ -313,7 +325,7 @@ const outcomeCategories = [
   {
     id: "secure-infrastructure",
     title: "Secure Infrastructure & Trust",
-    value: "Build cyber-resilient, zero-trust foundations that scale with confidence.",
+    value: "Secure the AI agents your business relies on, and the networks and cloud they run on.",
     icon: ShieldCheck,
     gradient: "from-green-600 to-emerald-400",
     accentColor: "text-green-400",
@@ -381,7 +393,7 @@ const ProgrammesListMobile = () => (
     {/* Intro */}
     <section id="main-content" className="pt-11 px-6 pb-6" aria-label="Programmes intro">
       <h1 className="text-m-h1s text-[#FAFAFA] [text-wrap:pretty]">
-        38 residential ideas to spark your own.
+        {SITE_FACTS.programmes} residential ideas to spark your own.
       </h1>
       <p className="text-m-body text-white/[0.62] mt-4">
         Agentics, spatial computing, rapid prototyping and distributed systems — every course

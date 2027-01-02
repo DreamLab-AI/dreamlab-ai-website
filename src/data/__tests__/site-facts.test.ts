@@ -24,6 +24,21 @@ describe("site facts", () => {
     expect(text).not.toMatch(/\b(2-5|1-5|5 intensive) days\b/i);
   });
 
+  it("counts the programmes and tracks the catalogue actually holds", () => {
+    const catalogue = read("src/pages/Programmes.tsx").match(/^const programmes[\s\S]*?^\];/m)![0];
+    const tags = [...catalogue.matchAll(/categories: \[(.*?)\]/g)].map((m) => m[1].match(/[\w-]+/g)!);
+    expect(tags).toHaveLength(SITE_FACTS.programmes);
+    expect(new Set(tags.flat()).size).toBe(6);
+    expect(SITE_FACTS.tracks).toBe("Six");
+
+    // The homepage cards carry a hand-typed count per track.
+    const cards = read("src/pages/Index.tsx").match(/^const outcomeCards[\s\S]*?^\];/m)![0];
+    for (const track of new Set(tags.flat())) {
+      const count = cards.match(new RegExp(`id: "${track}"[\\s\\S]*?count: (\\d+)`))?.[1];
+      expect(Number(count), track).toBe(tags.filter((t) => t.includes(track)).length);
+    }
+  });
+
   it("caps residential programmes at three days", () => {
     expect(SITE_FACTS.residentialMaxDays).toBe(3);
     expect(SITE_FACTS.residentialDays).toContain("3");

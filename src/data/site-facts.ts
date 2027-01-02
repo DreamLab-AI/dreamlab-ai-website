@@ -9,6 +9,9 @@
 export const SITE_FACTS = {
   /** Size of the specialist network, as a display figure. */
   specialists: "40+",
+  /** Programmes in the catalogue in src/pages/Programmes.tsx, and the tracks they sit in. */
+  programmes: 18,
+  tracks: "Six",
   /** Residential accommodation at the Lake District facility. */
   bedrooms: 3,
   beds: 4,
