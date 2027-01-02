@@ -18,9 +18,11 @@ path = "src/lib.rs"
 # roster tab wired to the nine /api/governance/* endpoints, F1 member read-only view, COM-16/COM-17 decision
 # integrity + graduated escalation, REC-6 escalation-default projection. Consumed by this deployment as a thin
 # overlay (D1/D2, ADR-040). Cutover provenance is recorded in docs/architecture/kit-compatibility-record.md.
-# All four library crates are pinned at 1.0.0-beta.29 (see the CRATES.IO note below);
+# All four library crates are pinned at 1.0.0-beta.31 (see the CRATES.IO note below);
 # a client-only KIT_REF bump does not move these versions, a library change does (the
-# kit's v1.0.0-beta.29 release, a853cfe, moves all four together; core and rate-limit gain the module admin_standing;
+# kit's v1.0.0-beta.31 release, 5351e7d, moves all four together;
+# 5977c33 (beta.30) moved all four together; core gains nip98::create_token_with_nonce;
+# a853cfe (beta.29) added the module admin_standing to core and rate-limit;
 # b33032e (beta.28) added to core's moderation events module;
 # 5de3c09 (beta.27) added the kanban approval-request rules and strict on/off switches;
 # 138f63a (beta.26) encrypts attachments and tightens event verification;
@@ -54,10 +56,10 @@ path = "src/lib.rs"
 # .github/workflows/{deploy,workers-deploy,rust-ci}.yml still pins the SOURCE
 # CLONE the client/workers are Trunk/worker-built from; the CI pin-check keeps
 # this version in lockstep with CANONICAL_KIT_VERSION in the compatibility record.
-nostr-bbs-core = "=1.0.0-beta.29"
-nostr-bbs-config = "=1.0.0-beta.29"
-nostr-bbs-mesh = "=1.0.0-beta.29"
-nostr-bbs-rate-limit = "=1.0.0-beta.29"
+nostr-bbs-core = "=1.0.0-beta.31"
+nostr-bbs-config = "=1.0.0-beta.31"
+nostr-bbs-mesh = "=1.0.0-beta.31"
+nostr-bbs-rate-limit = "=1.0.0-beta.31"
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
